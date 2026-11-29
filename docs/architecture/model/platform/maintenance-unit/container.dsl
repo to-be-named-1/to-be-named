@@ -3,19 +3,19 @@ maintenanceUnit = container "Maintenance unit" "Runs the platform's own jobs in 
         "decisions" "D65"
     }
 
-    probe = component "Probe" "Asks external sources for their current version or position and their schema when a run starts or a dataset is registered, checks and scans existing data at adoption, and observes external producers." "Python" {
+    probe = component "Probe" "Asks external sources for their current version or position and their contract when a run starts or a dataset is registered, checks and scans existing data at adoption, and observes external producers." "Python" {
         properties {
-            "decisions" "D49, D51, D62, D63"
+            "decisions" "D49, D51, D62, D63, D69, D70, D72, D74"
         }
     }
     projection = component "Projection" "Writes Iceberg metadata for every version of a managed dataset that becomes current, and registers it in a catalog." "Python, PyIceberg" {
         properties {
-            "decisions" "D42, D44"
+            "decisions" "D42, D44, D74"
         }
     }
     publication = component "Publication" "Commits versions made current by the platform to storage targets that have their own commit: Iceberg and Delta tables and Hive-style tables." "Python" {
         properties {
-            "decisions" "D15, D55"
+            "decisions" "D15, D55, D70"
         }
     }
     sampleBuilding = component "Sample building" "Builds and stores the samples that sample runs read." "Python, DuckDB" {
@@ -33,9 +33,9 @@ maintenanceUnit = container "Maintenance unit" "Runs the platform's own jobs in 
             "decisions" "D64"
         }
     }
-    integrityCheck = component "Integrity check" "Compares the files of chosen dataset versions with their manifests, by size, ETag and modification time or by full digests, and reports files changed or deleted out of band." "Python" {
+    integrityCheck = component "Integrity check" "Compares the files of chosen dataset versions with their manifests, by size, ETag and modification time or by checksums, and reports files changed or deleted out of band." "Python" {
         properties {
-            "decisions" "D64"
+            "decisions" "D64, D71"
         }
     }
     logReading = component "Log reading" "Reads the log chunks of a finished attempt from its staging, for pools whose storage browsers cannot reach." "Python" {

@@ -10,6 +10,8 @@ Accepted
 Amended by [35. Ephemeral extraction](0035-ephemeral-extraction.md)
 Amended by [44. Minimum technology stack](0044-minimum-technology-stack.md)
 Amended by [51. Adoption of existing data](0051-adoption-of-existing-data.md)
+Amended by [69. Format types and their implementations](0069-format-types-and-their-implementations.md)
+Amended by [72. Contracts, probes and drift](0072-contracts-probes-and-drift.md)
 
 ## Context
 
@@ -30,6 +32,6 @@ Datasets are domain objects with their own identity, versions, partitions, schem
 - **Adoption.** Registering in place means taking a table over in place or adopting existing files under a manifest of the platform's own ([D51](0051-adoption-of-existing-data.md)). A managed dataset may then reference files outside the platform-managed prefix, read-only, with size, ETag and modification time recorded in place of checksums, and deleted only if their retention is handed to the platform. Hive-style tables are storage targets.
 - **Delivery.** Separately, a sink node may deliver a copy of a dataset into a customer system. A delivered copy is an export, not the dataset: it is neither versioned nor protected by the platform.
 - **Uploads.** A file uploaded through the browser, CLI or SDK becomes a managed dataset whose producer is the upload action rather than a workflow. From then on it is versioned, validated, classified, retained and consumed like any other dataset. A dataset is either upload-fed or workflow-fed, never both ([D13](0013-partitioning-intervals-and-dataset-ownership.md)).
-- **Upload path.** Bytes go directly to the project's storage target through pre-signed, resumable multipart transfers and never pass through the interface or control planes ([D21](0021-architecture-planes.md)). Checksums are verified on arrival; each upload is a new version, and an identical re-upload is recognized by its digest and recorded as a no-op. The family plugin validates the file at publication, and the schema starts in observed mode ([DE 5.8]({workspace}/documentation#4)).
+- **Upload path.** Bytes go directly to the project's storage target through pre-signed, resumable multipart transfers and never pass through the interface or control planes ([D21](0021-architecture-planes.md)). Checksums are verified on arrival; each upload is a new version, and an identical re-upload is recognized by its digest and recorded as a no-op. Its format implementation validates the file at publication ([D69](0069-format-types-and-their-implementations.md)), and its contract starts as observed ([DE 5.8]({workspace}/documentation#4), [D72](0072-contracts-probes-and-drift.md)).
 - **Originals.** The uploaded file is kept unchanged as the source of truth. Where it helps performance, an optimized copy such as Parquet is produced as a derived artifact, never as a replacement. Amended by [D44](0044-minimum-technology-stack.md): where the Iceberg projection is on, a tabular upload always has a derived Parquet copy, and the copy, not the original, is projected.
 - **Intended use.** Uploads suit reference, sample and labeled data and models. Bulk data is connected or registered in place; very large files use the CLI or SDK with the same mechanism. The cloud edition caps the size of browser uploads.
