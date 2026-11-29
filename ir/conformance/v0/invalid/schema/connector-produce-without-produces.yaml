@@ -1,0 +1,15 @@
+# Invalid: a connector that produces data names its format type.
+ir_version: 0
+kind: connector
+name: example
+version: 1
+image: platform-base
+entry_point: example:Example
+capabilities: [produce]
+storage_kinds:
+  s3:
+    address: { type: object }
+    pinning: object_version
+    narrowing: [session_policy]
+    in_place: [duckdb]
+    create_only: true

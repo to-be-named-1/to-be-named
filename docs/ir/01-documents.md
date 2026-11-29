@@ -4,7 +4,7 @@ What every IR document shares: its kind, its envelope and IR version, the form o
 
 ## Kinds of document
 
-There are two classes of IR document: the project documents, which a project commits, and node-type documents.
+There are two classes of IR document: the project documents, which a project commits, and the documents that describe node types, format types, format implementations and connectors.
 
 A project commits five kinds of project document, each at a fixed location ([D41](../architecture/decisions/0041-ir-text-form-round-trip-and-structure.md)):
 
@@ -18,7 +18,16 @@ A project commits five kinds of project document, each at a fixed location ([D41
 
 `<name>` and `<env>` are identifiers, and `<path>` is one or more identifiers separated by `/`. Files under `code/` are referenced by path from workflows and are not IR documents.
 
-A **node-type document**, of kind `node_type`, describes one version of a node type ([Node types](03-node-types.md)). Projects do not commit node-type documents; they belong to the platform's catalog of built-in node types and to plugins, and the rule of locations does not apply to them.
+Four kinds of document each describe one version of a node type, a format type, a format implementation or a connector:
+
+| Kind | Describes | Specified in |
+|---|---|---|
+| `node_type` | A node type: its contract and a reference to its implementation | [Node types](03-node-types.md) |
+| `format_type` | A format type: the roles of its items' files, its contract schema, size measures, hub and preview kinds | [Format types and connectors](04-format-types-and-connectors.md) |
+| `format_implementation` | An implementation of a format type: its class, capabilities, role patterns and settings | [Format types and connectors](04-format-types-and-connectors.md) |
+| `connector` | A connector: its class, capabilities, the storage kinds it serves and the settings of its connections | [Format types and connectors](04-format-types-and-connectors.md) |
+
+Projects do not commit these documents; they belong to the platform's catalog of built-in node types, format types, implementations and connectors and to plugins, and the rule of locations does not apply to them.
 
 A document file MUST have the extension `.yaml`. A reader MUST NOT treat a file with any other extension, such as `.yml`, as an IR document.
 
@@ -27,7 +36,7 @@ A document file MUST have the extension `.yaml`. A reader MUST NOT treat a file 
 Every document MUST contain the keys `ir_version` and `kind`. The fields of its kind follow at the top level, beside them.
 
 - `ir_version` is the document's IR version.
-- `kind` is one of the six kinds above. The kind of a project document MUST match its location; a reader MUST reject a project document whose kind does not.
+- `kind` is one of the nine kinds above. The kind of a project document MUST match its location; a reader MUST reject a project document whose kind does not.
 
 Writers MUST write the keys of each mapping in the order in which the document's schema lists its properties, beginning with `ir_version` and `kind`. Readers MUST NOT depend on the order of keys.
 
@@ -54,7 +63,7 @@ The IR version is the version of the document format, distinct from node-type ve
 
 ## Identifiers
 
-An **identifier** is a name chosen for a node, a parameter, a value output, a carried value, a workflow, an environment or a segment of a dataset path. An identifier:
+An **identifier** is a name chosen for a node, a parameter, a value output, a carried value, a workflow, an environment or a segment of a dataset path, and the name of a node type, format type, format implementation, connector, role, link, size measure, setting or storage kind. An identifier:
 
 - MUST match `[a-z][a-z0-9_]{0,62}`: a lowercase letter, then up to 62 lowercase letters, digits or underscores. Lowercase avoids collisions on file systems that ignore case.
 - MUST NOT be one of the CEL keywords and reserved words, `false`, `in`, `null`, `true`, `as`, `break`, `const`, `continue`, `else`, `for`, `function`, `if`, `import`, `let`, `loop`, `package`, `namespace`, `return`, `var`, `void` and `while`, which CEL does not accept where identifiers are expected.

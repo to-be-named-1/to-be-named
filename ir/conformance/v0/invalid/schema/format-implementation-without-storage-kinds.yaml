@@ -1,0 +1,9 @@
+# Invalid: an implementation names the storage kinds in which it represents data.
+ir_version: 0
+kind: format_implementation
+name: example
+version: 1
+implements: tabular@1
+image: platform-base
+entry_point: example:Example
+capabilities: [validate, metadata]

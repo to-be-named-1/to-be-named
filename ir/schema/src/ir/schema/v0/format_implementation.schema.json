@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Format-implementation document, IR version 0",
+  "description": "One version of one implementation of a format type: its class, capabilities, storage kinds, role patterns, settings and the encodings engines read and write for it (docs/ir/04-format-types-and-connectors.md).",
+  "type": "object",
+  "required": [
+    "ir_version",
+    "kind",
+    "name",
+    "version",
+    "implements",
+    "image",
+    "entry_point",
+    "capabilities",
+    "storage_kinds"
+  ],
+  "properties": {
+    "ir_version": true,
+    "kind": {
+      "const": "format_implementation"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "implements": {
+      "$ref": "common.schema.json#/$defs/versioned_format_type"
+    },
+    "image": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entry_point": {
+      "$ref": "#/$defs/class"
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "validate",
+          "metadata",
+          "open",
+          "encode",
+          "preview",
+          "profile",
+          "compare",
+          "canonicalize",
+          "splits"
+        ]
+      },
+      "uniqueItems": true,
+      "allOf": [
+        {
+          "contains": {
+            "const": "validate"
+          }
+        },
+        {
+          "contains": {
+            "const": "metadata"
+          }
+        }
+      ]
+    },
+    "storage_kinds": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/identifier"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "patterns": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/pattern"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/pattern"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        ]
+      }
+    },
+    "roles": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "$ref": "format_type.schema.json#/$defs/role"
+      }
+    },
+    "settings": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/setting"
+      }
+    },
+    "in_place": {
+      "$ref": "#/$defs/encoding"
+    },
+    "engine_write": {
+      "$ref": "#/$defs/encoding"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "class": {
+      "description": "A Python class, written module:Class.",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "pattern": {
+      "description": "A path relative to a partition's location in which {item} stands for the item key, exactly once.",
+      "type": "string",
+      "pattern": "^[^{}]*\\{item\\}[^{}]*$"
+    },
+    "encoding": {
+      "description": "An encoding from the SDK's vocabulary of encodings that engines read or write in place.",
+      "enum": [
+        "parquet",
+        "iceberg",
+        "delta",
+        "postgres"
+      ]
+    },
+    "setting": {
+      "description": "A setting: the parameter profile without the formats that refer to ports, bindings or secrets.",
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/parameter"
+        },
+        {
+          "not": {
+            "required": [
+              "format"
+            ],
+            "properties": {
+              "format": {
+                "enum": [
+                  "column",
+                  "column_selector",
+                  "binding",
+                  "secret"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

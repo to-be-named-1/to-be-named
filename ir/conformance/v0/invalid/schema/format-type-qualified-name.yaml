@@ -1,0 +1,6 @@
+# Invalid: a format type's name is an identifier; names qualified by a publisher are not defined.
+ir_version: 0
+kind: format_type
+name: genomics/bam
+version: 1
+contract: { type: object }

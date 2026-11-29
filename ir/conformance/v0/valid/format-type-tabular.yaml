@@ -1,0 +1,77 @@
+# Valid: the tabular format type, as docs/ir/04-format-types-and-connectors.md shows it.
+ir_version: 0
+kind: format_type
+name: tabular
+version: 1
+title: Tables
+description: Rows of named, typed columns.
+roles:
+  data: { kind: primary, required: true, count: one }
+contract:
+  type: object
+  required: [columns]
+  additionalProperties: false
+  properties:
+    columns:
+      type: array
+      keyed_by: name
+      order: display
+      items: { $ref: "#/$defs/column" }
+  $defs:
+    column:
+      $ref: "#/$defs/field"
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+      unevaluatedProperties: false
+    element:
+      $ref: "#/$defs/field"
+      unevaluatedProperties: false
+    field:
+      type: object
+      required: [type]
+      properties:
+        type:
+          enum: [boolean, int8, int16, int32, int64, uint8, uint16, uint32, uint64, float32, float64,
+            decimal, date, time, timestamp, string, binary, list, struct, map, "null"]
+          widens:
+            - [int8, int16, int32, int64]
+            - [uint8, uint16, uint32, uint64]
+            - [uint8, int16]
+            - [uint16, int32]
+            - [uint32, int64]
+            - [float32, float64]
+        nullable: { type: boolean, default: true, loosens: true }
+      allOf:
+        - if: { required: [type], properties: { type: { const: decimal } } }
+          then:
+            required: [precision, scale]
+            properties:
+              precision: { type: integer, minimum: 1, maximum: 38, widens: increasing }
+              scale: { type: integer, minimum: 0, maximum: 38 }
+        - if: { required: [type], properties: { type: { const: timestamp } } }
+          then:
+            required: [unit, zoned]
+            properties:
+              unit: { enum: [s, ms, us, ns] }
+              zoned: { type: boolean }
+        - if: { required: [type], properties: { type: { const: list } } }
+          then:
+            required: [items]
+            properties:
+              items: { $ref: "#/$defs/element" }
+        - if: { required: [type], properties: { type: { const: struct } } }
+          then:
+            required: [fields]
+            properties:
+              fields: { type: array, keyed_by: name, order: display, items: { $ref: "#/$defs/column" } }
+        - if: { required: [type], properties: { type: { const: map } } }
+          then:
+            required: [keys, values]
+            properties:
+              keys: { $ref: "#/$defs/element", required: [nullable], properties: { nullable: { const: false } } }
+              values: { $ref: "#/$defs/element" }
+size_measures:
+  rows: { description: Rows of the table. }
+hub: arrow
+previews: [table]

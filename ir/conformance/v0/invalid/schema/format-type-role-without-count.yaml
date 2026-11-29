@@ -1,0 +1,8 @@
+# Invalid: a role states its kind, whether it is required and its count.
+ir_version: 0
+kind: format_type
+name: example
+version: 1
+roles:
+  data: { kind: primary, required: true }
+contract: { type: object }

@@ -3,15 +3,113 @@
   "title": "IR document, IR version 0",
   "description": "The envelope every IR document carries, and the schema of each kind (docs/ir/01-documents.md).",
   "type": "object",
-  "required": ["ir_version", "kind"],
+  "required": [
+    "ir_version",
+    "kind"
+  ],
   "properties": {
-    "ir_version": { "const": 0 },
-    "kind": { "enum": ["project", "workflow", "layout", "dataset", "environment", "node_type"] }
+    "ir_version": {
+      "const": 0
+    },
+    "kind": {
+      "enum": [
+        "project",
+        "workflow",
+        "layout",
+        "dataset",
+        "environment",
+        "node_type",
+        "format_type",
+        "format_implementation",
+        "connector"
+      ]
+    }
   },
-  "if": { "properties": { "kind": { "const": "node_type" } } },
-  "then": { "$ref": "node_type.schema.json" },
-  "else": {
-    "properties": { "ir_version": true, "kind": true },
-    "additionalProperties": false
-  }
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "node_type"
+          }
+        }
+      },
+      "then": {
+        "$ref": "node_type.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "format_type"
+          }
+        }
+      },
+      "then": {
+        "$ref": "format_type.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "format_implementation"
+          }
+        }
+      },
+      "then": {
+        "$ref": "format_implementation.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "connector"
+          }
+        }
+      },
+      "then": {
+        "$ref": "connector.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "project",
+              "workflow",
+              "layout",
+              "dataset",
+              "environment"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "ir_version": true,
+          "kind": true
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
 }

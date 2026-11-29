@@ -1,0 +1,15 @@
+# Invalid: the engines that read in place are duckdb and polars.
+ir_version: 0
+kind: connector
+name: example
+version: 1
+image: platform-base
+entry_point: example:Example
+capabilities: [list, read]
+storage_kinds:
+  s3:
+    address: { type: object }
+    pinning: object_version
+    narrowing: [session_policy]
+    in_place: [spark]
+    create_only: true

@@ -1,0 +1,10 @@
+# Invalid: an implementation names the version of the format type it implements.
+ir_version: 0
+kind: format_implementation
+name: example
+version: 1
+implements: tabular
+image: platform-base
+entry_point: example:Example
+capabilities: [validate, metadata]
+storage_kinds: [s3]

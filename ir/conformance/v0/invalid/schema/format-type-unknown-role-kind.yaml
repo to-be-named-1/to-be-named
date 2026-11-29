@@ -1,0 +1,8 @@
+# Invalid: a role's kind is primary, index or sidecar.
+ir_version: 0
+kind: format_type
+name: example
+version: 1
+roles:
+  data: { kind: data, required: true, count: one }
+contract: { type: object }

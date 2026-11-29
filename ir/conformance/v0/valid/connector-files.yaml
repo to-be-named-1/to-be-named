@@ -1,0 +1,37 @@
+# Valid: a connector serving an object store and a filesystem.
+ir_version: 0
+kind: connector
+name: files
+version: 1
+title: Files on object stores and filesystems
+image: platform-base
+entry_point: connectors.files:Files
+capabilities: [list, read, write, engine_config, discover, probe]
+storage_kinds:
+  s3:
+    address:
+      type: object
+      required: [bucket, key]
+      additionalProperties: false
+      properties:
+        bucket: { type: string }
+        key: { type: string }
+    pinning: object_version
+    narrowing: [session_policy]
+    in_place: [duckdb, polars]
+    create_only: true
+  filesystem:
+    address:
+      type: object
+      required: [root, path]
+      additionalProperties: false
+      properties:
+        root: { type: string }
+        path: { type: string }
+    pinning: modified_size
+    narrowing: [mount]
+    in_place: [duckdb, polars]
+    create_only: true
+connection:
+  endpoint: { type: string, default: "" }
+  region: { type: string, default: "" }

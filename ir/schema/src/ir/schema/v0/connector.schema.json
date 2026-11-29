@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Connector document, IR version 0",
+  "description": "One version of one connector: its class, capabilities, the storage kinds it serves and the settings of its connections (docs/ir/04-format-types-and-connectors.md).",
+  "type": "object",
+  "required": [
+    "ir_version",
+    "kind",
+    "name",
+    "version",
+    "image",
+    "entry_point",
+    "capabilities",
+    "storage_kinds"
+  ],
+  "properties": {
+    "ir_version": true,
+    "kind": {
+      "const": "connector"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "image": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entry_point": {
+      "$ref": "format_implementation.schema.json#/$defs/class"
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "list",
+          "read",
+          "write",
+          "engine_config",
+          "discover",
+          "probe",
+          "commit_target",
+          "produce"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "storage_kinds": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/storage_kind"
+      },
+      "minProperties": 1
+    },
+    "connection": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/connection_setting"
+      }
+    },
+    "produces": {
+      "$ref": "common.schema.json#/$defs/versioned_format_type"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "storage_kind": {
+      "type": "object",
+      "required": [
+        "address",
+        "pinning",
+        "narrowing",
+        "in_place",
+        "create_only"
+      ],
+      "properties": {
+        "address": {
+          "$ref": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object"
+        },
+        "pinning": {
+          "enum": [
+            "object_version",
+            "entity_tag",
+            "modified_size",
+            "snapshot",
+            "none"
+          ]
+        },
+        "narrowing": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "session_policy",
+              "access_boundary",
+              "signature",
+              "mount"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "in_place": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "duckdb",
+              "polars"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "create_only": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "connection_setting": {
+      "description": "A setting of a connection: the parameter profile without the formats that refer to ports or bindings; a secret setting is supplied by a secret provider.",
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/parameter"
+        },
+        {
+          "not": {
+            "required": [
+              "format"
+            ],
+            "properties": {
+              "format": {
+                "enum": [
+                  "column",
+                  "column_selector",
+                  "binding"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "if": {
+    "required": [
+      "capabilities"
+    ],
+    "properties": {
+      "capabilities": {
+        "contains": {
+          "const": "produce"
+        }
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "produces"
+    ]
+  },
+  "else": {
+    "not": {
+      "required": [
+        "produces"
+      ]
+    }
+  }
+}

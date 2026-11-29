@@ -1,0 +1,8 @@
+# Invalid: bytes are always reported and never listed among the size measures.
+ir_version: 0
+kind: format_type
+name: example
+version: 1
+contract: { type: object }
+size_measures:
+  bytes: { description: Bytes. }

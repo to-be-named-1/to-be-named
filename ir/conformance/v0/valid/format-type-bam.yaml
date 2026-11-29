@@ -1,0 +1,31 @@
+# Valid: a format type of files with an index, and a contract whose list keeps its order.
+ir_version: 0
+kind: format_type
+name: bam
+version: 1
+title: BAM alignments
+description: Sequencing reads aligned to a reference, one sample per item.
+roles:
+  alignment: { kind: primary, required: true, count: one }
+  index:     { kind: index, required: false, count: one }
+contract:
+  type: object
+  additionalProperties: false
+  properties:
+    reference: { type: string }
+    sort_order: { enum: [coordinate, queryname, unsorted] }
+    sequences:
+      type: array
+      keyed_by: name
+      order: identity
+      items:
+        type: object
+        required: [name, length]
+        additionalProperties: false
+        properties:
+          name: { type: string }
+          length: { type: integer, minimum: 1 }
+          md5: { type: string, pattern: "^[0-9a-f]{32}$" }
+size_measures:
+  reads: { description: Aligned and unaligned reads. }
+previews: [table]

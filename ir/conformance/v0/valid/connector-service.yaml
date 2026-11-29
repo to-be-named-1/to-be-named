@@ -1,0 +1,24 @@
+# Valid: a connector to a service whose data has no stored representation.
+ir_version: 0
+kind: connector
+name: messages
+version: 1
+title: Messages of a chat service
+image: platform-base
+entry_point: connectors.messages:Messages
+capabilities: [probe, produce]
+storage_kinds:
+  chat:
+    address:
+      type: object
+      required: [channel]
+      properties:
+        channel: { type: string }
+    pinning: none
+    narrowing: []
+    in_place: []
+    create_only: false
+connection:
+  workspace: { type: string }
+  token: { type: string, format: secret }
+produces: tabular@1
