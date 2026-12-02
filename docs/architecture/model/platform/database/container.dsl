@@ -2,7 +2,7 @@ database = container "Control-plane database" "The control plane's only stateful
     !docs docs
 
     properties {
-        "decisions" "D5, D12, D30, D42, D44, D45, D47, D48, D50, D59, D62, D64, D65, D69, D70, D71, D72, D73"
+        "decisions" "D5, D12, D30, D42, D44, D45, D47, D48, D50, D59, D62, D64, D65, D69, D70, D71, D72, D73, D74, D76"
     }
 
     // One schema per bounded context (D47), grouped like the control-plane components that own them;
@@ -18,7 +18,7 @@ database = container "Control-plane database" "The control plane's only stateful
         registry = component "Plugin registry schema" "Format types, implementations, connectors, node types, the implementations and connectors allowed, and images." "Postgres schema" "Database"
     }
     group "Catalog" {
-        catalog = component "Catalog schema" "Datasets, versions, partition versions, manifests, positions, frontiers, read records, the cache index, projection state and collection marks." "Postgres schema" "Database"
+        catalog = component "Catalog schema" "Datasets, versions, partition versions, manifests, contracts, the field IDs of tabular datasets, positions, frontiers, read records, the cache index, projection state and collection marks." "Postgres schema" "Database"
     }
     group "Orchestration" {
         orchestration = component "Orchestration schema" "Triggers, materialization requests, backfills, runs and their plans, task runs, attempts with their side-effect intents, map groups and work rows." "Postgres schema" "Database"

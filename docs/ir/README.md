@@ -1,6 +1,6 @@
 # IR specification
 
-The intermediate representation (IR) is the platform's description of the work to be done: the files a project commits, which the canvas edits, the compiler reads and git holds ([D3](../architecture/decisions/0003-ir-and-execution-engines.md), [D41](../architecture/decisions/0041-ir-text-form-round-trip-and-structure.md)). This specification states their normative detail. The decisions in the architecture record (`docs/architecture/decisions/`) state the choices and their reasons; this specification cites them and never contradicts them, and where the two disagree the decision prevails until it is amended.
+The intermediate representation (IR) is the platform's description of the work to be done: the files a project commits, which the canvas edits, the compiler reads and git holds, and the documents that describe plugins: node types, format types, format implementations and connectors ([D3](../architecture/decisions/0003-ir-and-execution-engines.md), [D18](../architecture/decisions/0018-format-types-plugin-implementations-and-bindings.md), [D41](../architecture/decisions/0041-ir-text-form-round-trip-and-structure.md), [D69](../architecture/decisions/0069-format-types-and-their-implementations.md)). This specification states their normative detail. The decisions in the architecture record (`docs/architecture/decisions/`) state the choices and their reasons; this specification cites them and never contradicts them, and where the two disagree the decision prevails until it is amended.
 
 This specification describes IR version 0.
 
@@ -27,4 +27,4 @@ A **reader** is any implementation that parses IR documents, such as the compile
 
 ## Scope
 
-The specification covers every file a project commits as IR and what a document means when it runs. It does not cover the unit specification sent to agents ([D40](../architecture/decisions/0040-protocol-between-the-control-and-data-planes.md)), the platform's API, the catalog's storage or the canvas's user interface.
+The specification covers every file a project commits as IR, the documents that describe plugins, and what a document means when it runs. It does not cover the unit specification sent to agents ([D40](../architecture/decisions/0040-protocol-between-the-control-and-data-planes.md)), the platform's API, the catalog's storage or the canvas's user interface.
