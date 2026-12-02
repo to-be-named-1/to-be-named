@@ -1,0 +1,22 @@
+# Valid: a connector to a service, which reads the bodies of responses for an implementation to interpret.
+ir_version: 0
+kind: connector
+name: messages
+version: 1
+title: Messages of a chat service
+image: platform-base
+entry_point: connectors.messages:Messages
+capabilities: [read]
+storage_kinds:
+  chat:
+    category: service
+    address:
+      type: object
+      required: [channel]
+      properties:
+        channel: { type: string }
+    engine_read: []
+    engine_write: []
+connection:
+  workspace: { type: string }
+  token: { type: string, format: secret }

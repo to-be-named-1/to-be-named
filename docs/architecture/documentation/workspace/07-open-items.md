@@ -204,13 +204,13 @@ A declared region on a dataset, constraining where it is stored and where the un
 
 Nodes whose output columns depend on the data — a pivot or one-hot encoding over values not known in advance — break design-time schema propagation through the IR, on which validation, the canvas, contracts and column-level lineage all rely.
 
-- **Outcome.** Static, derived and dynamic output-schema modes; dynamic nodes may declare expected columns, otherwise downstream schemas are pending until a sample run; contracts are checked at publication and authoring never refuses. See [D41]({workspace}/decisions/Platform#41).
+- **Outcome.** Static, derived and dynamic output-schema modes; dynamic nodes may declare expected columns, otherwise downstream schemas are the last observed and pending only until a run observes them; declared contracts are checked as their mode states, and authoring never refuses. See [D41]({workspace}/decisions/Platform#41) and [D72]({workspace}/decisions/Platform#72).
 
 ### S26 · Plugin identity and distribution
 
 **Status:** Open
 
-Third-party plugins provide node types, format types and their implementations ([D18]({workspace}/decisions/Platform#18), [CORE 1.9](03-capabilities-core.md)), and tools may add keys of their own to IR documents. Both need names that cannot collide with one another or with the platform's own. The names the IR specification and the platform define never contain `.` or `/` ([D56]({workspace}/decisions/Platform#56)), so names qualified by a publisher can be added without colliding with them.
+Third-party plugins provide node types, format types and their implementations ([D18]({workspace}/decisions/Platform#18), [CORE 1.9](03-capabilities-core.md)), and tools may add keys of their own to IR documents. Both need names that cannot collide with one another or with the platform's own. The names the IR specification and the platform define never contain `.` or `/` ([D56]({workspace}/decisions/Platform#56)), so names qualified by a publisher can be added without colliding with them. A third party publishes a format type only in a bundle with at least one implementation that passes its conformance suite, under such a qualified name ([D69]({workspace}/decisions/Platform#69)). What a bundle holds, and that other publishers may publish implementations of such a type and node types over it separately, are recorded there; what remains here is how bundles and plugins are named, versioned and distributed.
 
 - **To settle.** Publishers and packages, such as a publisher account unique within a registry and packages named after it. A public registry, private registries per installation, and mirrors for installations without internet access ([D22]({workspace}/decisions/Platform#22)). Uniqueness of publishers across registries used by one installation. Publisher verification and package signing. Semantic versions for packages, and how a package version relates to node-type versions and image digests ([D18]({workspace}/decisions/Platform#18), [D41]({workspace}/decisions/Platform#41)). Where the registry protocol and a hosted registry fall relative to the open-core line ([D53]({workspace}/decisions/Platform#53)). What a package may declare, including keys added to IR documents and the namespaced annotations on ports ([D41]({workspace}/decisions/Platform#41)).
 
@@ -226,8 +226,9 @@ Expressions inside a loop may reference `loop.index`, `loop.carried.<name>` and 
 
 ### S25 · Single-machine object storage
 
-**Status:** Open
+**Status:** Partial · [D75]({workspace}/decisions/Platform#75)
 
 Self-hosted distributions bundle an S3-compatible store as the default storage target for installations without object storage of their own, so that casual users need not provide one. Any S3-compatible or cloud object storage can be configured instead ([D4]({workspace}/decisions/Platform#4)). A bundled S3-compatible store, rather than the local filesystem, keeps one storage path in every deployment: browser uploads through pre-signed URLs ([D4]({workspace}/decisions/Platform#4), [D21]({workspace}/decisions/Platform#21)), credentials scoped by the agent ([D40]({workspace}/decisions/Platform#40)) and external readability of projected tables ([D44]({workspace}/decisions/Platform#44)).
 
-- **To settle.** The product: SeaweedFS (Apache-2.0), Garage (AGPLv3) and RustFS (Apache-2.0, version 1.0 in September 2026) are candidates; MinIO's community edition was archived upstream in February 2026. Scoped short-lived credentials on the chosen store ([D40]({workspace}/decisions/Platform#40)). License compatibility, reviewed with the license ([D5]({workspace}/decisions/Platform#5)). Moving existing datasets from the bundled store to another storage target. Consistent backup of the store together with Postgres.
+- **Settled.** RustFS is the bundled store, with scoped short-lived credentials, rules for moving datasets to another storage target and for backing the store up together with Postgres ([D75]({workspace}/decisions/Platform#75)).
+- **To settle.** License compatibility, reviewed with the license ([D5]({workspace}/decisions/Platform#5)).

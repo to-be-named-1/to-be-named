@@ -1,0 +1,6 @@
+# Invalid: a contract schema is a JSON Schema.
+ir_version: 0
+kind: format_type
+name: example
+version: 1
+contract: { type: 5 }

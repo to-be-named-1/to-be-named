@@ -10,6 +10,7 @@ Accepted
 Amends [25. Processing engines and runtimes](0025-processing-engines-and-runtimes.md)
 Amended by [47. Control-plane structure](0047-control-plane-structure.md)
 Amended by [57. Node-type contract](0057-node-type-contract.md)
+Amended by [69. Format types and their implementations](0069-format-types-and-their-implementations.md)
 
 ## Context
 
@@ -21,7 +22,7 @@ The reasoning on engine selection by location, not size, in [D25](0025-processin
 
 No maximum size is declared on datasets. Capacity is not a property of a dataset but of the operation, the data and the resources of the unit that runs it: a filter streams through any volume, a large join or aggregation is bounded by disk and time once DuckDB spills, and a non-spilling operation is bounded by memory. Because most units process one partition or one bucket ([D13](0013-partitioning-intervals-and-dataset-ownership.md), [D25](0025-processing-engines-and-runtimes.md)), the size that matters is each unit's input slice. The planner therefore observes sizes and checks them against capacity.
 
-- **Observed sizes.** Byte and row counts per partition are mandatory statistics on every artifact manifest ([D23](0023-artifact-storage-layout.md)). Sizes of outputs not yet produced are estimated from upstream statistics or the previous run, and marked unknown where neither exists.
+- **Observed sizes.** Bytes and the size measures of the artifact's format type, such as rows for tables, per partition are mandatory statistics on every artifact manifest ([D23](0023-artifact-storage-layout.md), [D69](0069-format-types-and-their-implementations.md)). Sizes of outputs not yet produced are estimated from upstream statistics or the previous run, and marked unknown where neither exists.
 - **Memory class.** Every node has a memory class — streaming, blocking and spilling, or blocking and non-spilling — derived from its compiled expression where it is an Ibis or SQL plan, otherwise blocking and non-spilling by default, and declared by its node type only as a hint ([D57](0057-node-type-contract.md)).
 - **Capacity ceilings.** Administrators declare, per backend, the largest memory and ephemeral disk a single unit may be granted.
 - **Capacity check.** The planner estimates each unit's working set from observed sizes and memory classes and compares it with the ceiling. Where it does not fit, the planner repartitions and fans out if the node declares a grouping key ([D25](0025-processing-engines-and-runtimes.md), [CORE 2.26]({workspace}/documentation#3)), otherwise requests a larger allocation up to the ceiling, and otherwise flags the unit before the run with its reason. The result is recorded in the plan like any placement ([D26](0026-placement-constraints.md), Seam 3). This replaces the informal single-node guideline of [D25](0025-processing-engines-and-runtimes.md).

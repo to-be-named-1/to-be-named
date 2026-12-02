@@ -8,10 +8,11 @@ Applies to: platform.controlPlane, platform.unitRuntime
 Accepted
 
 Amended by [47. Control-plane structure](0047-control-plane-structure.md)
+Amended by [71. Storage layout and file checksums](0071-storage-layout-and-file-checksums.md)
 
 ## Context
 
-**Hybrid cache key** (D8). Input-addressed keys give a plan before the run; content-addressed keys give early cutoff. Canonical hashing costs a re-read, hence the 1 GB default threshold; byte digests are free because they are streamed during the write.
+**Hybrid cache key** (D8). Input-addressed keys give a plan before the run; content-addressed keys give early cutoff. Canonical hashing costs a re-read, hence the 1 GB default threshold; byte digests cost nothing where they are streamed during the write.
 
 **Cache keys chained through nodes** (D8, amended). Keys chained through units depend on how nodes happen to be grouped, and automatic fusion moves unit boundaries whenever the policy, a pinned boundary or a resource ceiling changes, which would cause misses without any change in computation. Keys of intermediates are computed at plan time and never stored, so fusion's savings in storage and I/O are kept.
 
@@ -24,7 +25,7 @@ Hybrid. Every node gets an **input-addressed** key, built from its own semantic 
 - **Node-level chaining.** Keys of intermediates inside a unit are computed at plan time and discarded, never stored or looked up, so fusion's savings are unaffected, and the key of a stored output does not change when automatic fusion regroups nodes ([D33](0033-automatic-fusion.md)).
 - **Follows.** Early cutoff where it is cheap: an upstream unit that reran but produced identical output no longer forces expensive downstream work to repeat.
 - **Follows.** A lookup is a lookup, not a check — caching trusts that a unit is a function of its key. Confirming that a rerun matches is the job of verification runs ([CORE 5.7]({workspace}/documentation#3)).
-- **Byte digests.** A byte-level digest is computed for every file as it is written, at negligible cost because it is streamed alongside the write. No threshold applies.
+- **Byte digests.** A SHA-256 checksum is computed for every file written through the platform's storage layer, at negligible cost because it is streamed alongside the write, and the full-object checksum a store keeps of a file is recorded beside it; no file is read back to compute one unless its dataset's owner asks for it ([D71](0071-storage-layout-and-file-checksums.md)). No threshold applies.
 - **Threshold.** Canonical content hashing — which may require re-reading and sorting — applies by default to artifacts up to **1 GB**. This is an initial default to be tuned from measurements during development, and configurable per project.
 - **Overrides.** A node or dataset may opt in to canonical hashing above the threshold where downstream work is expensive enough to justify it, or opt out below it.
 - **Expected reuse.** Amended by [D47](0047-control-plane-structure.md): what will rerun is shown before the run as expected reuse, computed from the keys known at run start. The lookup made when each task run is created is authoritative, since keys that depend on value outputs or content hashes exist only then and a cached output may expire or appear in between.

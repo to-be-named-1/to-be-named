@@ -37,7 +37,25 @@ services:
       - go-build:/root/.cache/go-build
       - go-lint-cache:/cache/golangci-lint
 
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    profiles: [storage]
+    ports:
+      - "${RUSTFS_PORT:-9000}:9000"
+    # Development and test credentials only.
+    environment:
+      RUSTFS_ACCESS_KEY: "${RUSTFS_ACCESS_KEY:-rustfsadmin}"
+      RUSTFS_SECRET_KEY: "${RUSTFS_SECRET_KEY:-rustfsadmin}"
+    volumes:
+      - rustfs-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
+  rustfs-data:
   ir-go:
   ir-go-build:
   go-mod:

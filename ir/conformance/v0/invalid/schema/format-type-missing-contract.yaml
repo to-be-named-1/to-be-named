@@ -1,0 +1,6 @@
+# Invalid: a format type declares its contract schema.
+ir_version: 0
+kind: format_type
+name: example
+version: 1
+previews: [table]

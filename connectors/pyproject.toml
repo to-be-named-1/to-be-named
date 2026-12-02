@@ -1,7 +1,7 @@
 [project]
 name = "connectors"
 version = "0.0.0"
-description = "The connectors to source systems the platform publishes."
+description = "The connectors to storage kinds that the platform publishes."
 requires-python = ">=3.14"
 dependencies = ["sdk"]
 

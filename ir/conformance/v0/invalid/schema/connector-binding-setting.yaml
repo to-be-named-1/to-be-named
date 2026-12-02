@@ -1,0 +1,16 @@
+# Invalid: a connection's settings refer to no binding.
+ir_version: 0
+kind: connector
+name: example
+version: 1
+image: platform-base
+entry_point: example:Example
+capabilities: [list]
+storage_kinds:
+  s3:
+    category: files
+    address: { type: object }
+    engine_read: [duckdb]
+    engine_write: [duckdb]
+connection:
+  target: { type: string, format: binding }

@@ -1,0 +1,14 @@
+# Valid: an implementation read only through the item form, with patterns for each role.
+ir_version: 0
+kind: format_implementation
+name: bam
+version: 1
+title: BAM
+implements: bam@1
+image: platform-base
+entry_point: families.genomics.bam:Bam
+capabilities: [validate, metadata, preview, splits]
+categories: [files]
+patterns:
+  alignment: "{item}.bam"
+  index: ["{item}.bam.bai", "{item}.bai"]
