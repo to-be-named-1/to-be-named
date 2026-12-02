@@ -1,7 +1,7 @@
 # 74. Reading and writing tabular data
 
 Date: 2026-11-28
-Applies to: platform.controlPlane, platform.unitRuntime, platform.maintenanceUnit.probe, platform.maintenanceUnit.projection
+Applies to: platform.controlPlane, platform.database, platform.unitRuntime, platform.maintenanceUnit.probe, platform.maintenanceUnit.projection
 
 ## Status
 

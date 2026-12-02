@@ -141,11 +141,12 @@ A deprecation notice period, notification of consumers, and blocking of deletion
 
 ### S17 · Breaking schema changes
 
-**Status:** Open
+**Status:** Partial · [D72]({workspace}/decisions/Platform#72), [D74]({workspace}/decisions/Platform#74)
 
 Whether a breaking change rewrites history or publishes a parallel major version of the dataset while consumers migrate.
 
-- **To settle.** The default strategy and how long parallel versions are maintained.
+- **Settled.** Changes to a contract are classified and reported, never enforced: whether a change is acceptable is its owner's judgment, and a declared contract holds or fails the runs that read data no longer matching it ([D72]({workspace}/decisions/Platform#72)). History is kept: artifacts are never overwritten ([D23]({workspace}/decisions/Platform#23)), and a projected table evolves in place through every change of contract, keeping its snapshots ([D74]({workspace}/decisions/Platform#74)).
+- **To settle.** Whether an owner can publish a parallel major version of a dataset while its consumers migrate, and how long parallel versions are maintained.
 
 ### S18 · Overriding a failed quality gate
 

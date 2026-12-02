@@ -20,3 +20,5 @@
 | [D71]({workspace}/decisions/Platform#71) | Manifests that record each file's checksums with their algorithms |
 | [D72]({workspace}/decisions/Platform#72) | Contracts stored once, keyed by the hash of their canonical form, with each source's confirmation and each declared contract's held runs |
 | [D73]({workspace}/decisions/Platform#73) | Artifacts bound to no dataset, with their commits and what keeps them retained |
+| [D74]({workspace}/decisions/Platform#74) | The field ID of every column and nested field of a tabular dataset, kept in the catalog |
+| [D76]({workspace}/decisions/Platform#76) | Each managed dataset's setting for its manifest projection, which the outbox drives after each commit |
