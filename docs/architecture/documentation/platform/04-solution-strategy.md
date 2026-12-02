@@ -49,7 +49,8 @@ The planes keep four invariants:
 | In-process engines | DuckDB through Ibis for every built-in node (spills to disk); Polars for code nodes and justified exceptions; exchanging Arrow | Chosen |
 | Relational node definitions | Ibis, compiling through SQLGlot | Chosen subject to the [D27]({workspace}/decisions/Platform#27) spike |
 | Warehouses (v1) | Postgres and Snowflake | Chosen |
-| Table formats | Iceberg and Delta, used as the commit mechanism underneath where applicable; Iceberg metadata projected for managed datasets on object storage, from the first slice ([D42]({workspace}/decisions/Platform#42)), by PyIceberg in a maintenance unit into REST and SQL catalogs ([D44]({workspace}/decisions/Platform#44)) | Chosen |
+| Table formats | Iceberg and Delta, used as the commit mechanism underneath where applicable; Iceberg metadata projected for managed datasets on object storage, from the first slice ([D42]({workspace}/decisions/Platform#42)), by PyIceberg in a maintenance unit into REST and SQL catalogs ([D44]({workspace}/decisions/Platform#44)); Parquet files in Iceberg's types with field IDs for columns and nested fields, whether projected or not ([D74]({workspace}/decisions/Platform#74)) | Chosen |
+| Manifest projection | A JSON manifest of each version of every managed dataset, written beside its files ([D76]({workspace}/decisions/Platform#76)) | Chosen |
 | Later engines | Spark, Flink, Ray, all against customer-operated clusters | Deferred |
 | Standards | OpenLineage ([S21]({workspace}/documentation#7.21)), EDAM format ontology ([D18]({workspace}/decisions/Platform#18)) | Candidates |
 | IR text form | Strict YAML subset, round-tripping with the canvas, parsed with goccy/go-yaml; comments not preserved on write-back in the first slice; Python SDK generating IR later ([D41]({workspace}/decisions/Platform#41), [D44]({workspace}/decisions/Platform#44)) | Chosen |

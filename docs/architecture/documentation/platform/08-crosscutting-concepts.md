@@ -57,7 +57,7 @@ What it means in practice for datasets to be first-class objects rather than the
 
 #### 1 · What a dataset carries
 
-A dataset is an aggregate with its own identity and lifecycle. The distinction from an artifact is the whole point: an **artifact** is a run-scoped output, often temporary; a **dataset version** is a published asset with an owner, a contract and consumers. Every dataset version is an artifact or a reference; most artifacts never become dataset versions.
+A dataset is an aggregate with its own identity and lifecycle. The distinction from an artifact is the whole point: an **artifact** is an output, often temporary, kept as its origin's retention says ([D73]({workspace}/decisions/Platform#73)); a **dataset version** is a published asset with an owner, a contract and consumers. Every dataset version is an artifact or a reference; most artifacts never become dataset versions.
 
 > *Diagram: A dataset object with identity, contract, policy and state on the left, its ordered versions in the center, and each version's materialization on the right.*
 >
@@ -84,7 +84,7 @@ Publication is the moment an artifact becomes part of a dataset's history. It is
 
 > *Diagram: A task run produces an artifact, which is validated against the dataset's declared contract and either becomes a new version or is refused.*
 >
-> **Figure 2.** **Publication.** An artifact is a run-scoped output; a dataset version is a published asset. Publication validates the artifact against the dataset's declared contract, if it has one, assigns the next version, records lineage and notifies consumers. An output that breaks a declared contract fails the producer rather than corrupting the consumer.
+> **Figure 2.** **Publication.** An artifact is an output kept as its origin's retention says; a dataset version is a published asset. Publication validates the artifact against the dataset's declared contract, if it has one, assigns the next version, records lineage and notifies consumers. An output that breaks a declared contract fails the producer rather than corrupting the consumer.
 
 #### 3 · Versions and partitions
 

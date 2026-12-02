@@ -18,15 +18,15 @@ platform.maintenanceUnit.projection -> platform.agent "Fetches its specification
     }
 }
 
-platform.maintenanceUnit.projection -> objectStorage "Writes Iceberg metadata to" "S3 API" {
+platform.maintenanceUnit.projection -> objectStorage "Writes Iceberg metadata and version manifests to" "S3 API" {
     properties {
-        "decisions" "D42, D44"
+        "decisions" "D42, D44, D76"
     }
 }
 
-platform.maintenanceUnit.projection -> platform.bundledObjectStorage "Writes Iceberg metadata to" "S3 API" {
+platform.maintenanceUnit.projection -> platform.bundledObjectStorage "Writes Iceberg metadata and version manifests to" "S3 API" {
     properties {
-        "decisions" "D42, D44"
+        "decisions" "D42, D44, D76"
     }
 }
 

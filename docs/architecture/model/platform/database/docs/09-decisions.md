@@ -15,6 +15,8 @@
 | [D62]({workspace}/decisions/Platform#62) | Observed contracts of external datasets stored per environment binding |
 | [D64]({workspace}/decisions/Platform#64) | Enrollments, replica keys and their rotation lineage; the last message of each attempt with its digest and answer, and the enrollment and replica behind each claim, renewal and commit |
 | [D65]({workspace}/decisions/Platform#65) | The hash of each attempt's token, and the intents recorded before side-effecting steps |
-| [D70]({workspace}/decisions/Platform#70) | Every dataset's storage kind and implementation, and the connectors allowed per storage kind in the plugin registry |
+| [D69]({workspace}/decisions/Platform#69) | Plugin documents of format types and implementations in the registry, and manifests that record each artifact's settings and its format type's size measures |
+| [D70]({workspace}/decisions/Platform#70) | Every dataset's storage kind and implementation, and the connectors allowed per storage kind in the plugin registry, and each storage target's provider, narrowing and admission |
+| [D71]({workspace}/decisions/Platform#71) | Manifests that record each file's checksums with their algorithms |
 | [D72]({workspace}/decisions/Platform#72) | Contracts stored once, keyed by the hash of their canonical form, with each source's confirmation and each declared contract's held runs |
 | [D73]({workspace}/decisions/Platform#73) | Artifacts bound to no dataset, with their commits and what keeps them retained |
