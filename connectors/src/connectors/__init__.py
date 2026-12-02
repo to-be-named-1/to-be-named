@@ -1,1 +1,1 @@
-"""The connectors to source systems the platform publishes."""
+"""The connectors to storage kinds that the platform publishes."""

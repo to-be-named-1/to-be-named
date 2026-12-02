@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Format-implementation document, IR version 0",
+  "description": "One version of one implementation of a format type: its class, capabilities, the categories of storage it serves, role patterns, settings, the contracts it stores and the engine formats engines read and write for it (docs/ir/04-format-types-and-connectors.md).",
+  "type": "object",
+  "required": [
+    "ir_version",
+    "kind",
+    "name",
+    "version",
+    "implements",
+    "image",
+    "entry_point",
+    "capabilities",
+    "categories"
+  ],
+  "properties": {
+    "ir_version": true,
+    "kind": {
+      "const": "format_implementation"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "implements": {
+      "$ref": "common.schema.json#/$defs/versioned_format_type"
+    },
+    "image": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entry_point": {
+      "$ref": "#/$defs/class"
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "validate",
+          "metadata",
+          "open",
+          "encode",
+          "preview",
+          "profile",
+          "compare",
+          "canonicalize",
+          "splits"
+        ]
+      },
+      "uniqueItems": true,
+      "allOf": [
+        {
+          "contains": {
+            "const": "validate"
+          }
+        },
+        {
+          "contains": {
+            "const": "metadata"
+          }
+        }
+      ]
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/storage_category"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "storage_kinds": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/identifier"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "patterns": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/pattern"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/pattern"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        ]
+      }
+    },
+    "roles": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "$ref": "format_type.schema.json#/$defs/role"
+      }
+    },
+    "settings": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/setting"
+      }
+    },
+    "stores": {
+      "$ref": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object"
+    },
+    "engine_read": {
+      "$ref": "#/$defs/engine_format"
+    },
+    "engine_write": {
+      "$ref": "#/$defs/file_engine_format"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "class": {
+      "description": "A Python class, written module:Class.",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "pattern": {
+      "description": "A path relative to a partition's location in which {item} stands for the item key, exactly once.",
+      "type": "string",
+      "pattern": "^[^{}]*\\{item\\}[^{}]*$"
+    },
+    "engine_format": {
+      "description": "An engine format from the SDK's vocabulary: what an engine reads or writes itself on storage.",
+      "enum": [
+        "parquet",
+        "iceberg",
+        "delta",
+        "postgres"
+      ]
+    },
+    "file_engine_format": {
+      "description": "An engine format of files, which engines write themselves; table formats are written as files and committed by the connector.",
+      "enum": [
+        "parquet"
+      ]
+    },
+    "setting": {
+      "description": "A setting: the parameter profile without the formats that refer to ports, bindings or secrets.",
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/parameter"
+        },
+        {
+          "not": {
+            "required": [
+              "format"
+            ],
+            "properties": {
+              "format": {
+                "enum": [
+                  "column",
+                  "column_selector",
+                  "binding",
+                  "secret"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

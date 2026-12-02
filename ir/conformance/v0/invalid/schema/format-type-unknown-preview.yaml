@@ -1,0 +1,7 @@
+# Invalid: preview kinds come from the platform's vocabulary.
+ir_version: 0
+kind: format_type
+name: example
+version: 1
+contract: { type: object }
+previews: [chart]

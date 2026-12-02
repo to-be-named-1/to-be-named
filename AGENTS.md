@@ -31,8 +31,8 @@ package names `units` and `sdk` are placeholders. Do not invent a product name.
 | `units/` | Unit runtime and the units it runs | Data |
 | `sdk/` | Python SDK: interfaces node code follows, derivation and execution of plans, generation of node-type documents and IR | Data |
 | `nodes/` | Node types the platform publishes, reaching the runtime only through `sdk` | Data |
-| `connectors/` | Connectors to source systems the platform publishes, reaching the runtime only through `sdk` | Data |
-| `families/` | Dataset-family implementations the platform publishes, reaching the runtime only through `sdk` | Data |
+| `connectors/` | Connectors to storage kinds, for managed and external data, that the platform publishes, reaching the runtime only through `sdk` | Data |
+| `families/` | Format implementations the platform publishes, reaching the runtime only through `sdk` | Data |
 | `webapp/` | Web application | Frontend |
 | `tools/` | Scripts behind the documentation, IR and CI checks | Shared |
 | `docs/` | Architecture record and IR specification | Design |

@@ -1,1 +1,1 @@
-"""The dataset-family implementations the platform publishes."""
+"""The format implementations the platform publishes."""

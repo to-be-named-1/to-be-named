@@ -14,7 +14,7 @@ identityProvider = softwareSystem "Identity provider" "Authenticates people thro
 
 objectStorage = softwareSystem "Object storage" "Customer or platform object storage holding artifacts, staged outputs and managed datasets, for example Amazon S3, Google Cloud Storage or Azure Blob Storage." "External, Object Storage" {
     properties {
-        "decisions" "D4, D23, D42, D51"
+        "decisions" "D4, D23, D42, D51, D71, D76"
     }
 }
 

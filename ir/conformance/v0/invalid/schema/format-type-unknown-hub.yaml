@@ -1,0 +1,7 @@
+# Invalid: the hub is arrow.
+ir_version: 0
+kind: format_type
+name: example
+version: 1
+contract: { type: object }
+hub: pandas

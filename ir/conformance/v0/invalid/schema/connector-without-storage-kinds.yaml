@@ -1,0 +1,9 @@
+# Invalid: a connector serves at least one storage kind.
+ir_version: 0
+kind: connector
+name: example
+version: 1
+image: platform-base
+entry_point: example:Example
+capabilities: [list]
+storage_kinds: {}

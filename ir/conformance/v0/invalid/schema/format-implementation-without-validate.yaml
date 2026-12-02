@@ -1,0 +1,10 @@
+# Invalid: an implementation provides validate and metadata.
+ir_version: 0
+kind: format_implementation
+name: example
+version: 1
+implements: tabular@1
+image: platform-base
+entry_point: example:Example
+capabilities: [metadata, open]
+categories: [files]

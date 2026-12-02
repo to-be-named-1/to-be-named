@@ -1,0 +1,12 @@
+# Invalid: every pattern holds {item} exactly once.
+ir_version: 0
+kind: format_implementation
+name: example
+version: 1
+implements: tabular@1
+image: platform-base
+entry_point: example:Example
+capabilities: [validate, metadata]
+categories: [files]
+patterns:
+  data: "*.parquet"

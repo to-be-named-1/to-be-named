@@ -1,0 +1,19 @@
+# Valid: an implementation that engines read in place and write, with settings.
+ir_version: 0
+kind: format_implementation
+name: parquet
+version: 1
+title: Parquet
+implements: tabular@1
+image: platform-base
+entry_point: families.tabular.parquet:Parquet
+capabilities: [validate, metadata, preview, splits]
+categories: [files]
+patterns:
+  data: "{item}.parquet"
+settings:
+  compression: { type: string, enum: [zstd, snappy, gzip, none], default: zstd }
+  row_group_rows: { type: integer, minimum: 1, default: 1000000 }
+  target_file_bytes: { type: integer, minimum: 1, default: 268435456 }
+engine_read: parquet
+engine_write: parquet

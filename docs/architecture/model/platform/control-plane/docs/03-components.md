@@ -21,7 +21,7 @@ The actions of each component are listed by the role that performs them. A repli
 | Component | Responsibility | Actions by role |
 |---|---|---|
 | Definitions and drafts | Manages workflow and dataset definitions, drafts, platform-held versions and environment bindings. | **api:** drafts, explicit commits, platform-held versions and environment bindings<br>**worker:** records the versions found on the deploy branch |
-| Compiler | Parses, migrates and type-checks each definition version, flattens composites, checks control flow, intervals and single producers, and computes semantic fingerprints. | **api:** compiles versions committed through the API<br>**worker:** compiles versions found on the deploy branch |
+| Compiler | Parses, migrates and type-checks each definition version, flattens composites, checks control flow, intervals, single producers and the bindings of datasets to implementations and connectors, and computes semantic fingerprints. | **api:** compiles versions committed through the API<br>**worker:** compiles versions found on the deploy branch |
 | Node-code reader | Reads Python code nodes into contracts with the reader of node code, in a worker process the server owns, within limits. | **api:** reads the code nodes of versions compiled through the API<br>**worker:** reads the code nodes of versions found on the deploy branch |
 | Git synchronization | Pushes authors' commits to the git host and watches the deploy branch. | **api:** pushes authors' commits, with the author recorded as author and the platform as committer<br>**worker:** watches the deploy branch |
 | Deployment | Deploys committed definitions as an act of the platform, checking governed fields. | **api:** deploys on request, and approves commits that change governed fields<br>**worker:** deploys each new commit on the deploy branch, holding back one that changes a governed field without the permission |
@@ -30,13 +30,13 @@ The actions of each component are listed by the role that performs them. A repli
 
 | Component | Responsibility | Actions by role |
 |---|---|---|
-| Plugin registry | Manages format types and their implementations, node types, the implementations each project allows, and images. | **api:** manages format types, implementations, node types, allowed implementations and images<br>**worker:** answers the compiler's and the planner's lookups |
+| Plugin registry | Manages format types and their implementations, connectors, node types, the implementations and connectors each project allows, and images. | **api:** manages format types, implementations, connectors, node types, allowed implementations and connectors, and images<br>**worker:** answers the compiler's and the planner's lookups |
 
 ### Catalog
 
 | Component | Responsibility | Actions by role |
 |---|---|---|
-| Dataset catalog | Manages datasets and their versions: answers queries, resolves the versions a run reads, enforces the single producer and the order of versions, and makes outputs current in the commit transaction. | **api:** dataset queries, and owner acts such as releasing a quarantined version<br>**worker:** resolves the versions a run reads, at run start<br>**leader:** makes outputs current in the dispatcher's commit transaction |
+| Dataset catalog | Manages datasets, their versions and contracts: answers queries, resolves the versions a run reads, enforces the single producer and the order of versions, and makes outputs current in the commit transaction, artifacts bound to no dataset included. | **api:** dataset queries, and owner acts such as releasing a quarantined version<br>**worker:** resolves the versions a run reads, at run start<br>**leader:** makes outputs current in the dispatcher's commit transaction |
 | Cache index | Finds reusable outputs by input-addressed key, through the eligibility filter. | **worker:** computes expected reuse for the planner, and makes the authoritative lookup for a run's first task runs<br>**leader:** makes the authoritative lookup for task runs created as runs advance |
 | Projection and publication scheduling | Schedules, in version order, the table work that follows a commit: Iceberg projections for external engines, and commits to storage targets that have their own commit. | **worker:** handles commit events, and schedules projections for projected datasets and publications for datasets stored as tables with their own commit ([D55]({workspace}/decisions/Platform#55)) |
 | Collection marking | Marks what retained, cached, pinned or protected manifests reference, so that the maintenance unit's storage deletion can delete the rest. | **worker:** marks referenced artifacts in its work-row loop, for agents' maintenance tasks to delete the rest |

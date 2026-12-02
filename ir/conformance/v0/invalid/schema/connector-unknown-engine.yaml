@@ -1,0 +1,14 @@
+# Invalid: the engines a storage kind lists are duckdb and polars.
+ir_version: 0
+kind: connector
+name: example
+version: 1
+image: platform-base
+entry_point: example:Example
+capabilities: [list, read]
+storage_kinds:
+  s3:
+    category: files
+    address: { type: object }
+    engine_read: [spark]
+    engine_write: [duckdb]

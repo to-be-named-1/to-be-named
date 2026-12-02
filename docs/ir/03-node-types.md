@@ -125,7 +125,7 @@ A node in a workflow gives each parameter a fixed value or a CEL expression, and
 
 `values` maps value-output names, which are identifiers, to schemas of the same profile, without the formats `column`, `column_selector`, `binding` and `secret`.
 
-A plan node's value outputs are expressions over its plan, which derivation compiles with the plan and the unit that runs the node evaluates over its output; an eager node's code returns them. The row count of every output is available to expressions without being declared ([D63](../architecture/decisions/0063-python-node-sdk.md)).
+A plan node's value outputs are expressions over its plan, which derivation compiles with the plan and the unit that runs the node evaluates over its output; an eager node's code returns them. The size measures of every output, such as rows for tables, are available to expressions without being declared ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md), [D63](../architecture/decisions/0063-python-node-sdk.md)).
 
 ## Execution properties
 

@@ -1,0 +1,21 @@
+# Valid: an implementation that stores only the contracts its schema of stored contracts accepts.
+ir_version: 0
+kind: format_implementation
+name: csv
+version: 1
+title: CSV
+implements: tabular@1
+image: platform-base
+entry_point: families.tabular.csv:Csv
+capabilities: [validate, metadata, open, encode]
+categories: [files]
+patterns:
+  data: "{item}.csv"
+settings:
+  delimiter: { type: string, default: "," }
+stores:
+  properties:
+    columns:
+      items:
+        properties:
+          type: { not: { enum: [binary, list, struct, map] } }

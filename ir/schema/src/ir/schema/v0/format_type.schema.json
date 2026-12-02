@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Format-type document, IR version 0",
+  "description": "One version of one format type: the roles of its items' files, the links between items, its item forms, its contract schema, size measures, hub and preview kinds (docs/ir/04-format-types-and-connectors.md).",
+  "type": "object",
+  "required": [
+    "ir_version",
+    "kind",
+    "name",
+    "version",
+    "contract"
+  ],
+  "properties": {
+    "ir_version": true,
+    "kind": {
+      "const": "format_type"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "roles": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/role"
+      },
+      "minProperties": 1
+    },
+    "links": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "item_forms": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/identifier"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "contract": {
+      "$ref": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object"
+    },
+    "size_measures": {
+      "type": "object",
+      "propertyNames": {
+        "allOf": [
+          {
+            "$ref": "common.schema.json#/$defs/identifier"
+          },
+          {
+            "not": {
+              "const": "bytes"
+            }
+          }
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/size_measure"
+      }
+    },
+    "hub": {
+      "enum": [
+        "arrow"
+      ]
+    },
+    "previews": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "table"
+        ]
+      },
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": false,
+  "dependentRequired": {
+    "roles": [
+      "item_forms"
+    ],
+    "item_forms": [
+      "roles"
+    ]
+  },
+  "$defs": {
+    "role": {
+      "type": "object",
+      "required": [
+        "kind",
+        "required",
+        "count"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "primary",
+            "index",
+            "sidecar"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "count": {
+          "enum": [
+            "one",
+            "many"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "link": {
+      "type": "object",
+      "required": [
+        "count",
+        "required"
+      ],
+      "properties": {
+        "count": {
+          "enum": [
+            "one",
+            "many"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "size_measure": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

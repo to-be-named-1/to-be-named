@@ -1,0 +1,11 @@
+# Invalid: engines write formats of files only; table formats are committed by the connector.
+ir_version: 0
+kind: format_implementation
+name: example
+version: 1
+implements: tabular@1
+image: platform-base
+entry_point: example:Example
+capabilities: [validate, metadata]
+categories: [files]
+engine_write: iceberg

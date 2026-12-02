@@ -2,7 +2,7 @@ controlPlane = container "Control-plane server" "Compiles, plans, schedules and 
     !docs docs
 
     properties {
-        "decisions" "D1, D2, D3, D4, D5, D7, D8, D9, D10, D12, D13, D14, D15, D16, D17, D18, D19, D20, D21, D23, D24, D25, D26, D28, D29, D30, D31, D32, D33, D34, D35, D36, D37, D38, D40, D41, D42, D43, D44, D45, D46, D47, D48, D49, D50, D51, D52, D55, D56, D57, D59, D62, D63, D64, D65, D66, D67, D68"
+        "decisions" "D1, D2, D3, D4, D5, D7, D8, D9, D10, D12, D13, D14, D15, D16, D17, D18, D19, D20, D21, D23, D24, D25, D26, D28, D29, D30, D31, D32, D33, D34, D35, D36, D37, D38, D40, D41, D42, D43, D44, D45, D46, D47, D48, D49, D50, D51, D52, D55, D56, D57, D59, D62, D63, D64, D65, D66, D67, D68, D69, D70, D71, D72, D73, D74, D76"
     }
 
     // Groups are the bounded contexts of D47. The roles property names the roles that the component's
@@ -35,7 +35,7 @@ controlPlane = container "Control-plane server" "Compiles, plans, schedules and 
                 "roles" "api, worker"
             }
         }
-        compiler = component "Compiler" "Parses, migrates and type-checks each definition version, flattens composites, checks control flow, intervals and single producers, and computes semantic fingerprints." "Go, goccy/go-yaml, cel-go" {
+        compiler = component "Compiler" "Parses, migrates and type-checks each definition version, flattens composites, checks control flow, intervals, single producers and the bindings of datasets to implementations and connectors, and computes semantic fingerprints." "Go, goccy/go-yaml, cel-go" {
             properties {
                 "roles" "api, worker"
             }
@@ -58,7 +58,7 @@ controlPlane = container "Control-plane server" "Compiles, plans, schedules and 
     }
 
     group "Plugin registry" {
-        registry = component "Plugin registry" "Manages format types and their implementations, node types, the implementations each project allows, and images." {
+        registry = component "Plugin registry" "Manages format types and their implementations, connectors, node types, the implementations and connectors each project allows, and images." {
             properties {
                 "roles" "api, worker"
             }
@@ -66,7 +66,7 @@ controlPlane = container "Control-plane server" "Compiles, plans, schedules and 
     }
 
     group "Catalog" {
-        catalog = component "Dataset catalog" "Manages datasets and their versions: answers queries, resolves the versions a run reads, enforces the single producer and the order of versions, and makes outputs current in the commit transaction." {
+        catalog = component "Dataset catalog" "Manages datasets, their versions and contracts: answers queries, resolves the versions a run reads, enforces the single producer and the order of versions, and makes outputs current in the commit transaction, artifacts bound to no dataset included." {
             properties {
                 "roles" "api, worker, leader"
             }

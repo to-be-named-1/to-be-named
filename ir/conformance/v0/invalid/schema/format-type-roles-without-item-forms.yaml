@@ -1,0 +1,8 @@
+# Invalid: a format type with roles lists its item forms.
+ir_version: 0
+kind: format_type
+name: example
+version: 1
+roles:
+  data: { kind: primary, required: true, count: one }
+contract: { type: object }
