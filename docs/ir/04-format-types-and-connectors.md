@@ -8,6 +8,8 @@ A document of kind `format_type` describes one version of a format type, one of 
 
 The SDK generates the documents of format types from descriptor classes, which name no capabilities and no entry point, and those of implementations and connectors from literal attributes of their classes, and CI generates them again and fails where one differs from the document committed. The control plane reads the documents and never the classes, and a document holds only what the control plane decides with before any plugin code runs: whatever only units use, such as the options an implementation gives engines, stays in its code ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)).
 
+How these documents and node-type documents depend on one another, which additions are plugin work and which need a release of the platform, and what a plugin ships with, are described in the platform documentation, `docs/architecture/documentation/platform/08-crosscutting-concepts.md`, under Extensibility.
+
 - `name` is an identifier ([Documents](01-documents.md)), such as `tabular` or `bam`. Names qualified by a publisher are left to plugin identity ([D56](../architecture/decisions/0056-ir-documents-and-identifiers.md)). A third party publishes a format type only in a bundle with at least one implementation that passes the type's conformance suite ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)).
 - `version` is an integer of at least 1. A document refers to a format type as `name@version`, such as `tabular@1`.
 - A published version MUST NOT change, its image included; any change produces a new version.

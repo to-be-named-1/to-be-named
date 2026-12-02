@@ -161,3 +161,94 @@ The model shown here assumes [D4]({workspace}/decisions/Platform#4) (datasets as
 Every definition a project holds, its workflows, layouts, datasets, environments and project settings, is an IR document, as is the description of every node type, format type, format implementation and connector: a YAML file whose values follow JSON's data model, committed to git in git-connected projects and held by the platform otherwise ([D3]({workspace}/decisions/Platform#3), [D41]({workspace}/decisions/Platform#41)). Each document states its kind and its IR version, and names its nodes by readable keys that keep their identity across renames ([D56]({workspace}/decisions/Platform#56)). The compiler in the control plane checks every document against the YAML subset, the schema of its IR version and its semantic rules before compiling it ([D47]({workspace}/decisions/Platform#47)).
 
 The normative detail is the IR specification, `docs/ir/` in the repository, which this documentation does not render; its schema and conformance corpus are in `ir/` ([D67]({workspace}/decisions/Platform#67)).
+
+### Extensibility
+
+Data is reached, interpreted and processed by plugins: node types, format types, format implementations and connectors, each described by an IR document ([D18]({workspace}/decisions/Platform#18), [D57]({workspace}/decisions/Platform#57), [D69]({workspace}/decisions/Platform#69), [D70]({workspace}/decisions/Platform#70)). This section maps how they depend on one another and on the platform, which additions are plugin work and which need a release of the platform, and what a plugin ships with.
+
+#### 1 · Elements and their layers
+
+An element is plugin work where a plugin's document or code defines it, and the platform's where a closed list of the SDK or of the IR's schema defines it.
+
+| Layer | Element | What it consists of |
+|---|---|---|
+| Plugin | Node type | Its document, its code in one of the languages of node code, ports that name format types, and its image ([D57]({workspace}/decisions/Platform#57), [D63]({workspace}/decisions/Platform#63)) |
+| Plugin | Format type | Its document (roles, links, item forms, contract schema, size measures, hub and preview kinds), its descriptor module with its forms for each language, and its conformance suite ([D18]({workspace}/decisions/Platform#18), [D69]({workspace}/decisions/Platform#69)) |
+| Plugin | Format implementation | Its document (the type it implements, its categories and storage kinds, patterns, settings, the contracts it stores and its engine formats) and its class, whose bases list the protocols of its capabilities; its storage mapping and the options it gives engines are in its code ([D69]({workspace}/decisions/Platform#69), [D74]({workspace}/decisions/Platform#74)) |
+| Plugin | Connector | Its document (the storage kinds it serves, each with its category, address schema and the engines that read and write there themselves, and its connection settings) and its class; connectors that serve one storage kind declare it alike ([D70]({workspace}/decisions/Platform#70)) |
+| Platform vocabulary | Engines | DuckDB and Polars ([D25]({workspace}/decisions/Platform#25), [D32]({workspace}/decisions/Platform#32)) |
+| Platform vocabulary | Hubs | Arrow ([D69]({workspace}/decisions/Platform#69)) |
+| Platform vocabulary | Engine formats | Parquet files, Iceberg and Delta tables and Postgres tables, each with the options the SDK defines for it ([D69]({workspace}/decisions/Platform#69), [D74]({workspace}/decisions/Platform#74)) |
+| Platform vocabulary | Storage categories | `files`, `tables` and `service` ([D70]({workspace}/decisions/Platform#70)) |
+| Platform vocabulary | Preview kinds | `table` ([D18]({workspace}/decisions/Platform#18), [D69]({workspace}/decisions/Platform#69)) |
+| Platform vocabulary | Capabilities | The protocol of each capability of implementations and connectors ([D69]({workspace}/decisions/Platform#69), [D70]({workspace}/decisions/Platform#70)) |
+| Platform vocabulary | Annotations of contract schemas | `keyed_by`, `order`, `widens`, `loosens` and `canonical` ([D72]({workspace}/decisions/Platform#72)) |
+| Platform vocabulary | Languages of node code | `python`, `sql` and `command`, each with its interfaces and a static reader ([D57]({workspace}/decisions/Platform#57), [D68]({workspace}/decisions/Platform#68)) |
+| Platform vocabulary | Parameter formats and error codes | The formats of the parameter profile, and the error vocabulary, each code mapped to a failure class ([D57]({workspace}/decisions/Platform#57), [D69]({workspace}/decisions/Platform#69)) |
+| Platform runtime | Engine handling | The translation of engine options, the casts at boundaries and the check when opening ([D69]({workspace}/decisions/Platform#69), [D74]({workspace}/decisions/Platform#74)) |
+| Platform runtime | Hub handlers | The conversion of decoded forms through each hub ([D69]({workspace}/decisions/Platform#69)) |
+| Platform runtime | Credential adapters | One for each storage provider, through which the agent mints credentials ([D70]({workspace}/decisions/Platform#70)) |
+| Platform runtime | Suite runners | The SDK's testing module runs the suites of format types and connectors, and CI runs the storage conformance suite for each provider ([D69]({workspace}/decisions/Platform#69), [D70]({workspace}/decisions/Platform#70)) |
+
+Dataset declarations, storage targets, administrators' policy and environment bindings bind and allow plugins, and extend nothing ([D18]({workspace}/decisions/Platform#18), [D41]({workspace}/decisions/Platform#41), [D70]({workspace}/decisions/Platform#70)).
+
+#### 2 · Coupling
+
+Elements that never refer to one another meet only at joints, so that each can be added without the others.
+
+| Element | Refers to | Never refers to |
+|---|---|---|
+| Node type | The format types its ports name, at their versions, and the forms each defines for the node's language; its language; engines only through eligibility, a plan node running on the engines its plan compiles to that handle its contracts' types ([D18]({workspace}/decisions/Platform#18), [D57]({workspace}/decisions/Platform#57), [D69]({workspace}/decisions/Platform#69), [D74]({workspace}/decisions/Platform#74)) | Format implementations, connectors and storage ([D18]({workspace}/decisions/Platform#18)) |
+| Format type | Its hub, or none; the platform's preview kinds and annotations of contract schemas ([D69]({workspace}/decisions/Platform#69), [D72]({workspace}/decisions/Platform#72)) | Implementations, connectors, engines and node types |
+| Format implementation | The format type and version it implements, whose conformance suite it passes; storage categories, which it may narrow to storage kinds; engine formats, with the options the SDK defines; the protocols of its capabilities ([D18]({workspace}/decisions/Platform#18), [D69]({workspace}/decisions/Platform#69), [D70]({workspace}/decisions/Platform#70), [D74]({workspace}/decisions/Platform#74)) | Connectors, node types, and engines by name |
+| Connector | The storage kinds it declares, each in a storage category; the engines that reach each kind; the credential providers it receives ([D70]({workspace}/decisions/Platform#70)) | Format types and implementations: only an implementation interprets data ([D70]({workspace}/decisions/Platform#70)) |
+| Dataset declaration | One implementation at an exact version, a storage location and a storage target ([D18]({workspace}/decisions/Platform#18), [D69]({workspace}/decisions/Platform#69), [D70]({workspace}/decisions/Platform#70)) | Node types |
+
+| Joint | Connects | Rule |
+|---|---|---|
+| Format type | Node types and implementations | A node works with any implementation of the type its port names ([D18]({workspace}/decisions/Platform#18)) |
+| Storage category and kind | Implementations and connectors | They pair where the kind's category is among the implementation's categories and, where it names kinds, the kind is one of them ([D70]({workspace}/decisions/Platform#70)) |
+| Engine format | Implementations and engines | An engine reads or writes data itself where the storage kind lists it and it handles the implementation's engine format ([D69]({workspace}/decisions/Platform#69), [D70]({workspace}/decisions/Platform#70)) |
+| Engine | Connectors, node types and the runtime | Storage kinds list engines, nodes are eligible for engines, and the runtime chooses among the engines both allow ([D57]({workspace}/decisions/Platform#57), [D70]({workspace}/decisions/Platform#70)) |
+| Dataset declaration | An implementation and a storage location | A unit reads and writes a dataset through the connector of its storage kind and the implementation it is bound to ([D18]({workspace}/decisions/Platform#18), [D70]({workspace}/decisions/Platform#70)) |
+
+A storage kind's engines are listed by its connectors, which configure each engine for it: a storage kind added by a connector needs no release of the platform, while an engine added to the platform reaches a kind only once its connectors list and configure it ([D70]({workspace}/decisions/Platform#70)). Nodes that deliver to external systems through an implementation's `encode` would make a node type depend on an implementation; that remains open ([D70]({workspace}/decisions/Platform#70)).
+
+#### 3 · What an addition takes
+
+An addition is plugin work where only plugin documents, code and images change; a release of the platform where the SDK, the runtime, the agent or the web application changes; and a release with a new IR version where it adds to a closed list of the IR's schema or specification, since a frozen IR version never changes ([D56]({workspace}/decisions/Platform#56)). A store is admitted by configuration alone.
+
+| Addition | Takes | What changes |
+|---|---|---|
+| A node type, in an existing language and over existing format types | Plugin work | Its document, code and image; its engines follow from its plan ([D57]({workspace}/decisions/Platform#57), [D63]({workspace}/decisions/Platform#63)) |
+| An implementation of an existing format type | Plugin work | Its document and class, passing the type's conformance suite; administrators allow it ([D18]({workspace}/decisions/Platform#18), [D69]({workspace}/decisions/Platform#69)) |
+| A version of an implementation, such as one with a new setting | Plugin work | A new version; each artifact keeps the settings it was written with ([D18]({workspace}/decisions/Platform#18), [D69]({workspace}/decisions/Platform#69)) |
+| A connector for an existing storage kind | Plugin work | It declares the kind alike, lists engines the platform has and configures them, and passes the connectors' conformance suite; administrators allow it ([D70]({workspace}/decisions/Platform#70)) |
+| A connector with a new storage kind in an existing category | Plugin work; for storage targets also a release, where the provider needs a credential adapter | The kind serves managed and external data with every implementation of its category, without a release of the runtime ([D70]({workspace}/decisions/Platform#70)) |
+| A provider of an existing storage kind, such as another S3-compatible store | Configuration; a release where it narrows access in a new way | It passes the admission check, and enters the support matrix by passing the storage conformance suite ([D70]({workspace}/decisions/Platform#70)) |
+| A format type that uses an existing hub, or none | Plugin work, in a bundle | Its document, descriptor module, conformance suite and at least one implementation that passes it ([D69]({workspace}/decisions/Platform#69)) |
+| A version of a format type | Plugin work for its publisher | A published version never changes; what a new version means for the implementations and node types of the earlier one remains open ([D69]({workspace}/decisions/Platform#69)) |
+| A format type that needs a new hub | A release with a new IR version; not open to third parties | A handler for the hub in the runtime ([D69]({workspace}/decisions/Platform#69)) |
+| An engine format | A release with a new IR version | Its options in the SDK, their translation for each engine, and conformance ([D69]({workspace}/decisions/Platform#69), [D74]({workspace}/decisions/Platform#74)) |
+| An option of an engine format | A release | Its place in the SDK's options, its translation, and conformance; implementations then map their settings onto it ([D69]({workspace}/decisions/Platform#69)) |
+| An engine | A release with a new IR version, then plugin work | The engine in the list of the connectors' schema; the runtime's translation of options, casts and check when opening; compilation of plans and eligibility; conformance through every engine; then each connector whose kinds it reaches lists and configures it ([D57]({workspace}/decisions/Platform#57), [D69]({workspace}/decisions/Platform#69), [D70]({workspace}/decisions/Platform#70), [D74]({workspace}/decisions/Platform#74)) |
+| A language of node code | A release with a new IR version | Its interfaces and static reader, and each format type's forms in it ([D57]({workspace}/decisions/Platform#57), [D68]({workspace}/decisions/Platform#68), [D69]({workspace}/decisions/Platform#69)) |
+| A storage category | A release with a new IR version | The category, what an item is in it, and the SDK's protocols ([D69]({workspace}/decisions/Platform#69), [D70]({workspace}/decisions/Platform#70)) |
+| A capability of implementations or connectors | A release with a new IR version; a release alone where documents do not list it, as with the options implementations give engines | Its protocol, and the runtime's use of it ([D69]({workspace}/decisions/Platform#69), [D70]({workspace}/decisions/Platform#70)) |
+| A preview kind | A release with a new IR version | The kind, and how the web application draws it ([D18]({workspace}/decisions/Platform#18), [D69]({workspace}/decisions/Platform#69)) |
+| An annotation of contract schemas | A release with a new IR version | The IR specification's rules for classifying changes ([D72]({workspace}/decisions/Platform#72)) |
+| A credential adapter | A release of the agent | The adapter, for one storage provider ([D70]({workspace}/decisions/Platform#70)) |
+
+Engines and credential adapters belong to the platform alone: engines form a closed list, and credential adapters are part of the agent.
+
+#### 4 · Bundles and dependencies
+
+| Plugin | Ships with | Must pass |
+|---|---|---|
+| A third party's format type | Its document, descriptor module and conformance suite, at least one implementation, and optionally node types, among them nodes that convert into the platform's types; it uses a hub the runtime handles, or none ([D69]({workspace}/decisions/Platform#69)) | Its implementation passes the type's suite |
+| One of the platform's format types | The same parts, owned by the platform ([D69]({workspace}/decisions/Platform#69)) | The same |
+| A format implementation | Nothing else | Its type's conformance suite ([D18]({workspace}/decisions/Platform#18)) |
+| A connector | Nothing else | The connectors' conformance suite, for each storage kind it serves ([D70]({workspace}/decisions/Platform#70)) |
+| A node type | Nothing else; it pins its image ([D57]({workspace}/decisions/Platform#57)) | — |
+
+A plugin needs installed what it refers to: a node type needs the format types its ports name, at their versions; an implementation needs its format type and a connector of one of its categories or storage kinds; a connector needs only the platform. Other publishers may publish implementations of a third party's format type, each passing its suite, and node types over it, which depend on its bundle ([D69]({workspace}/decisions/Platform#69)). How bundles and plugins are named, versioned and distributed remains open ([S26]({workspace}/documentation#7.25)).
