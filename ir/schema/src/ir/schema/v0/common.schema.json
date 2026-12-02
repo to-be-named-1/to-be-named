@@ -3,7 +3,7 @@
   "title": "Definitions shared by the schemas of IR version 0",
   "$defs": {
     "identifier": {
-      "description": "A name chosen for a node, parameter, value output, carried value, workflow, environment or dataset path segment, and the name of a node type, format type, format implementation, connector, role, link, size measure, setting or storage kind (docs/ir/01-documents.md).",
+      "description": "A name chosen for a node, parameter, value output, carried value, workflow, environment or dataset path segment, and the name of a node type, format type, format implementation, connector, role, link, item form, size measure, setting or storage kind (docs/ir/01-documents.md).",
       "type": "string",
       "pattern": "^[a-z][a-z0-9_]{0,62}$",
       "not": {
@@ -47,6 +47,14 @@
       "description": "A format type with its version, such as tabular@1 (docs/ir/04-format-types-and-connectors.md).",
       "type": "string",
       "pattern": "^[a-z][a-z0-9_]*(/[a-z][a-z0-9_]*)*@[1-9][0-9]*$"
+    },
+    "storage_category": {
+      "description": "A category of storage kinds: files at paths, tables, or the responses of a service to requests (docs/ir/04-format-types-and-connectors.md).",
+      "enum": [
+        "files",
+        "tables",
+        "service"
+      ]
     },
     "parameter": {
       "description": "A parameter schema: a profile of JSON Schema 2020-12 whose constructs all have a counterpart among CEL's types (docs/ir/03-node-types.md).",

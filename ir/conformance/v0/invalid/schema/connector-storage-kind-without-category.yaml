@@ -1,4 +1,4 @@
-# Invalid: pinning is object_version, entity_tag, modified_size, snapshot or none.
+# Invalid: a storage kind declares its category.
 ir_version: 0
 kind: connector
 name: example
@@ -9,7 +9,5 @@ capabilities: [list, read]
 storage_kinds:
   s3:
     address: { type: object }
-    pinning: checksum
-    narrowing: [session_policy]
-    in_place: [duckdb]
-    create_only: true
+    engine_read: [duckdb]
+    engine_write: [duckdb]

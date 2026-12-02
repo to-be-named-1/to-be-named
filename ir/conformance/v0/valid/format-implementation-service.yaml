@@ -1,0 +1,12 @@
+# Valid: an implementation that interprets a service's responses, limited to that service's storage kind.
+ir_version: 0
+kind: format_implementation
+name: chat_messages
+version: 1
+title: Chat messages
+implements: tabular@1
+image: platform-base
+entry_point: families.tabular.chat_messages:ChatMessages
+capabilities: [validate, metadata, open]
+categories: [service]
+storage_kinds: [chat]

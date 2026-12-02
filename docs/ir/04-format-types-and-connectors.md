@@ -6,9 +6,9 @@ What the documents of format types, format implementations and connectors declar
 
 A document of kind `format_type` describes one version of a format type, one of kind `format_implementation` one version of an implementation of a format type, and one of kind `connector` one version of a connector. Projects do not commit them, and the rule of locations does not apply to them ([Documents](01-documents.md)).
 
-The SDK generates the documents of implementations and connectors from literal attributes of their classes, and CI generates them again and fails where one differs from the document committed. The control plane reads the documents and never the classes ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)).
+The SDK generates the documents of format types from descriptor classes, which name no capabilities and no entry point, and those of implementations and connectors from literal attributes of their classes, and CI generates them again and fails where one differs from the document committed. The control plane reads the documents and never the classes, and a document holds only what the control plane decides with before any plugin code runs: whatever only units use, such as the options an implementation gives engines, stays in its code ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)).
 
-- `name` is an identifier ([Documents](01-documents.md)), such as `tabular` or `bam`. Names qualified by a publisher are left to plugin identity ([D56](../architecture/decisions/0056-ir-documents-and-identifiers.md)).
+- `name` is an identifier ([Documents](01-documents.md)), such as `tabular` or `bam`. Names qualified by a publisher are left to plugin identity ([D56](../architecture/decisions/0056-ir-documents-and-identifiers.md)). A third party publishes a format type only in a bundle with at least one implementation that passes the type's conformance suite ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)).
 - `version` is an integer of at least 1. A document refers to a format type as `name@version`, such as `tabular@1`.
 - A published version MUST NOT change, its image included; any change produces a new version.
 - `title` and `description` are for display and search only.
@@ -27,6 +27,7 @@ description: Sequencing reads aligned to a reference, one sample per item.
 roles:
   alignment: { kind: primary, required: true, count: one }
   index:     { kind: index, required: false, count: one }
+item_forms: [bam]
 contract:
   type: object
   additionalProperties: false
@@ -54,12 +55,13 @@ previews: [table]
 |---|---|
 | `roles` | The roles that the physical files of an item play, keyed by role name: each with its `kind`, `primary`, `index` or `sidecar`; whether it is `required`; and its `count`, `one` or `many` files. Roles apply to data stored as files |
 | `links` | Relations between items of one dataset, such as the two reads of a pair, keyed by link name: each with its `count`, `one` or `many` items, and whether it is `required`. Absent where the type links no items |
+| `item_forms` | The item forms the type offers, each named by the encoding it fixes, such as `bam` or `parquet`. REQUIRED with `roles`, and absent without them |
 | `contract` | The contract schema: a JSON Schema 2020-12 that every contract of the type satisfies, with the annotations below |
-| `size_measures` | The measures, besides bytes, that implementations report for each artifact and partition, keyed by name. Bytes are always reported and never listed |
-| `hub` | The in-memory representation through which the type's richer forms convert and that nodes sharing a unit hand on: `arrow`. Absent for a type that offers only item forms |
+| `size_measures` | The measures, besides bytes, that implementations report for each artifact and partition, keyed by name; every measure is a count of zero or more. Bytes are always reported and never listed |
+| `hub` | The in-memory representation through which the type's decoded forms convert and that nodes sharing a unit hand on: `arrow`. Absent for a type that offers only item forms |
 | `previews` | The kinds of structured data that `preview` returns for the type, from the platform's vocabulary: `table`, rows of named columns |
 
-Every format type stored as files has the item form, an item with one reference per role. A type with a `hub` may offer richer forms, which convert through it. An item form fixes its encoding, such as Parquet for tables ([D74](../architecture/decisions/0074-reading-and-writing-tabular-data.md)): where the stored encoding differs, the runtime converts through the hub, and a type without a hub offers item forms in its own encodings only ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)).
+An item form gives an item with the references to each role's files, in the encoding it fixes, such as Parquet for tables ([D74](../architecture/decisions/0074-reading-and-writing-tabular-data.md)). Its definition fixes everything its readers observe, such as the types of the files or the dialect of a text format, whichever engine or implementation wrote them; a text form serves only contracts it can represent, and an item form that node code returns is read under its port's contract. A port may accept several item forms in order of preference: files whose stored encoding and settings match one of them pass through unconverted, and others are converted into the first through the hub. A type with a `hub` may offer decoded forms, in which node code holds the data decoded from its encoding, each converting through the hub; a type without a hub offers item forms in its own encodings only ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)).
 
 ### Annotations of contract schemas
 
@@ -96,7 +98,7 @@ A change from one contract to another is classified by comparing their canonical
 | A value changed to the one `loosens` names | Loosening, the reverse a tightening |
 | Any other change of a value, including the order of items where `order` is `identity` | Change to a field that must not change |
 
-A change that consists only of additions of items the older data may lack, removals, widenings, loosenings and reorderings can be bridged by reading the older data under the newer contract; the platform enforces no compatibility rule of its own ([D72](../architecture/decisions/0072-contracts-probes-and-drift.md)).
+A change that consists only of additions that the format type can bridge, such as nullable columns of tables, removals, widenings, loosenings and reorderings can be bridged by reading the older data under the newer contract; the platform enforces no compatibility rule of its own ([D72](../architecture/decisions/0072-contracts-probes-and-drift.md)).
 
 ## Format-implementation documents
 
@@ -110,7 +112,7 @@ implements: bam@1
 image: platform-base
 entry_point: families.genomics.bam:Bam
 capabilities: [validate, metadata, preview, splits]
-storage_kinds: [s3, gcs, azure_blob, filesystem]
+categories: [files]
 patterns:
   alignment: "{item}.bam"
   index: ["{item}.bam.bai", "{item}.bai"]
@@ -122,18 +124,20 @@ patterns:
 | `image` | `platform-base` or an image digest |
 | `entry_point` | Its class, written `module:Class` |
 | `capabilities` | The functions it provides: `validate` and `metadata`, which are REQUIRED, and any of `open`, `encode`, `preview`, `profile`, `compare`, `canonicalize` and `splits` |
-| `storage_kinds` | The storage kinds in which it represents data ([D70](../architecture/decisions/0070-connectors-and-storage-kinds.md)) |
+| `categories` | The categories of storage in which it represents data, any of `files`, `tables` and `service` ([D70](../architecture/decisions/0070-connectors-and-storage-kinds.md)) |
+| `storage_kinds` | The storage kinds it is limited to, where its representation belongs to particular systems, such as a database's tables or a service's responses; absent where it serves every kind of its categories |
 | `patterns` | For each role of the type that its files fill, a pattern or a list of patterns |
 | `roles` | Roles of its own, declared as in a format-type document, on which no node can depend; their patterns are in `patterns` |
 | `settings` | The settings it takes, keyed by name, as parameter schemas without the formats `column`, `column_selector`, `binding` and `secret` ([Node types](03-node-types.md)) |
-| `in_place` | The encoding in which engines read its data in place, from the SDK's vocabulary of encodings: `parquet`, `iceberg`, `delta` or `postgres` |
-| `engine_write` | The encoding that engines write for it, from the same vocabulary |
+| `stores` | A JSON Schema that every contract it can store satisfies, such as a CSV implementation's that excludes binary and nested columns. Absent where it stores every contract of its type. A dataset whose contract does not satisfy it cannot be bound to the implementation |
+| `engine_read` | The engine format in which engines read its data themselves, from the SDK's vocabulary: `parquet`, `iceberg`, `delta` or `postgres` |
+| `engine_write` | The engine format that engines write for it, a format of files: `parquet`. A table format is written as files, which the connector's `commit_target` then commits |
 
-A pattern is a path relative to a partition's location, in which `{item}` stands for the item key and appears exactly once; `*` matches any characters within one path segment. The key is the part that `{item}` matched, a file's stem or a directory's name, and the files whose patterns match with the same key form one item ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)). A dataset's declaration MAY override an implementation's patterns.
+A pattern is a path relative to a partition's location, in which `{item}` stands for the item key and appears exactly once; `*` matches any characters within one path segment. The key is the part that `{item}` matched, a file's stem or a directory's name, and the files whose patterns match with the same key form one item ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)). Patterns apply to implementations in the `files` category. A dataset's declaration MAY override an implementation's patterns.
 
-Without `open`, the runtime reads the item form from the roles of the items that the manifest or, for external data, discovery lists, and engines read the data in place where `in_place` names an encoding they read; with `open`, the implementation can also deliver it. Without `encode` or `engine_write`, outputs arrive as item forms in the implementation's own encoding, and an output in a richer form can be bound only to a dataset whose implementation has one of them ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)).
+Without `open`, the runtime reads the item form from the roles of the items that the manifest or, for external data, discovery lists, and engines read the data in place where the storage kind lists them and `engine_read` names an engine format they read; with `open`, the implementation can also deliver it. Without `encode` or `engine_write`, outputs arrive as item forms in the implementation's own encoding, and an output in a decoded form can be bound only to a dataset whose implementation has one of them ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)).
 
-A reader MUST reject an implementation whose `patterns` name a role neither its type nor its `roles` declare, or omit a required role, and one whose `settings` break the profile of parameter schemas.
+A reader MUST reject an implementation in the `files` category whose `patterns` name a role neither its type nor its `roles` declare, or omit a required role, and any implementation whose `settings` break the profile of parameter schemas.
 
 ## Connector documents
 
@@ -148,6 +152,7 @@ entry_point: connectors.files:Files
 capabilities: [list, read, write, engine_config, discover, probe]
 storage_kinds:
   s3:
+    category: files
     address:
       type: object
       required: [bucket, key]
@@ -155,11 +160,10 @@ storage_kinds:
       properties:
         bucket: { type: string }
         key: { type: string }
-    pinning: object_version
-    narrowing: [session_policy]
-    in_place: [duckdb, polars]
-    create_only: true
+    engine_read: [duckdb, polars]
+    engine_write: [duckdb, polars]
   filesystem:
+    category: files
     address:
       type: object
       required: [root, path]
@@ -167,10 +171,8 @@ storage_kinds:
       properties:
         root: { type: string }
         path: { type: string }
-    pinning: modified_size
-    narrowing: [mount]
-    in_place: [duckdb, polars]
-    create_only: true
+    engine_read: [duckdb, polars]
+    engine_write: [duckdb, polars]
 connection:
   endpoint: { type: string, default: "" }
   region: { type: string, default: "" }
@@ -178,22 +180,20 @@ connection:
 
 | Field | Meaning |
 |---|---|
-| `capabilities` | Its primitives, any of `list`, `read`, `write` and `engine_config`; and its source and target operations, any of `discover`, `probe`, `commit_target` and `produce` |
+| `capabilities` | Its primitives, any of `list`, `read`, `write` and `engine_config`; and its source and target operations, any of `discover`, `probe` and `commit_target` |
 | `storage_kinds` | The storage kinds it serves, keyed by name, each declared as below |
 | `connection` | The settings of a connection, keyed by name, as parameter schemas without the formats `column`, `column_selector` and `binding` ([Node types](03-node-types.md)); a setting of format `secret` is supplied by a secret provider ([D70](../architecture/decisions/0070-connectors-and-storage-kinds.md)) |
-| `produces` | With `produce`, the format type, as `name@version`, of data that has no stored representation, which the connector delivers and whose contract it states |
 
 Each storage kind declares:
 
 | Field | Meaning |
 |---|---|
-| `address` | The JSON Schema of an address of that kind. Keys within an address are paths, written with `/` |
-| `pinning` | How firmly a position pins what the storage holds: `object_version`, `entity_tag`, `modified_size`, `snapshot` or `none` |
-| `narrowing` | How access is narrowed to a scope's paths: tokens, any of `session_policy`, `access_boundary` and `signature`, or `mount`. Empty for a kind that serves only as an external source read through a connection |
-| `in_place` | The engines that read data on it in place: any of `duckdb` and `polars` |
-| `create_only` | Whether it refuses on request to overwrite an object |
+| `category` | What the connector's primitives reach on it: `files` at paths, `tables`, or the responses of a `service` to requests |
+| `address` | The JSON Schema of an address of that kind. A field of an address that holds a path, such as an S3 key or a filesystem path, is written with `/` |
+| `engine_read` | The engines that read data on it themselves: any of `duckdb` and `polars` |
+| `engine_write` | The engines that write to it themselves, from the same list. Where none does, an engine writes to the unit's disk and the runtime uploads the files |
 
-Storage kinds are named by identifiers, and connectors that serve the same storage kind MUST declare it alike; a reader MUST reject a connector whose declaration of a storage kind differs from one already registered. A location is a storage kind and an address of that kind ([D70](../architecture/decisions/0070-connectors-and-storage-kinds.md)).
+How firmly a position pins what a store holds, how access to it is narrowed and whether it refuses to overwrite are facts of each storage target and of probes, which no connector document states ([D70](../architecture/decisions/0070-connectors-and-storage-kinds.md)). Storage kinds are named by identifiers, and connectors that serve the same storage kind MUST declare its category and address schema alike; a reader MUST reject a connector whose category or address schema for a storage kind differs from one already registered. An implementation and a connector pair where the storage kind's category is among the implementation's `categories` and, where the implementation names `storage_kinds`, the kind is one of them. A connector to a service reads the bodies of responses, which the implementation's `open` interprets, following cursors from one response to the next. A location is a storage kind and an address of that kind ([D70](../architecture/decisions/0070-connectors-and-storage-kinds.md)).
 
 ## The tabular format type
 
@@ -208,6 +208,7 @@ title: Tables
 description: Rows of named, typed columns.
 roles:
   data: { kind: primary, required: true, count: one }
+item_forms: [parquet]
 contract:
   type: object
   required: [columns]
@@ -254,13 +255,19 @@ contract:
           then:
             required: [unit, zoned]
             properties:
-              unit: { enum: [s, ms, us, ns] }
+              unit: { enum: [ms, us, ns] }
               zoned: { type: boolean }
+        - if: { required: [type], properties: { type: { const: time } } }
+          then:
+            required: [unit]
+            properties:
+              unit: { enum: [us, ns] }
         - if: { required: [type], properties: { type: { const: list } } }
           then:
             required: [items]
             properties:
               items: { $ref: "#/$defs/element" }
+              size: { type: integer, minimum: 1 }
         - if: { required: [type], properties: { type: { const: struct } } }
           then:
             required: [fields]
@@ -278,15 +285,15 @@ hub: arrow
 previews: [table]
 ```
 
-A contract of `tabular@1` is a schema: its columns, each with a name, a type and whether it may hold nulls, a column being nullable unless it states otherwise. Its types are logical: a contract never states a physical encoding, such as a large, view or dictionary variant, and never a writer's metadata. `"null"` is written quoted, since an unquoted `null` is YAML's null.
+A contract of `tabular@1` is a schema: its columns, each with a name, a type and whether it may hold nulls, a column being nullable unless it states otherwise. The types are exactly those of the enumeration: every other Arrow type is outside it, and physical variants, such as large and view types, are cast to the listed type when data enters the runtime. Its types are logical: a contract never states a physical encoding, such as a large, view or dictionary variant, and never a writer's metadata. `"null"` is written quoted, since an unquoted `null` is YAML's null.
 
 - `int8` to `uint64` are signed and unsigned integers of 8 to 64 bits, and `float32` and `float64` floats.
 - `decimal` holds up to 38 digits, of which `scale`, no greater than `precision`, follow the point.
-- `time` is a time of day in microseconds.
-- `timestamp` is in seconds, milliseconds, microseconds or nanoseconds. A zoned timestamp is an instant: the contract records that it is zoned but never its zone, so that the same instants written in different session zones have one contract.
-- `list`, `struct` and `map` nest these types. The keys of a map hold no nulls.
+- `time` is a time of day in microseconds or nanoseconds.
+- `timestamp` is in milliseconds, microseconds or nanoseconds. A zoned timestamp is an instant: the contract records that it is zoned but never its zone, so that the same instants written in different session zones have one contract.
+- `list`, `struct` and `map` nest these types. A list with a `size` holds exactly that many elements. The keys of a map hold no nulls.
 
-Column order is kept for display and positional outputs, while the canonical form sorts columns and struct fields by name. Every item is one data file, and rows are its size measure. A column's name or a struct field's name is unique among its siblings.
+Column order is kept for display and positional outputs, while the canonical form sorts columns and struct fields by name. Stored as files, every item is one data file, `parquet` is its one item form, and rows are its size measure. A column's name or a struct field's name is unique among its siblings.
 
 ### Iceberg types
 
@@ -302,18 +309,21 @@ The projection maps each type to an Iceberg type ([D44](../architecture/decision
 | `float64` | `double` |
 | `decimal` | `decimal(P, S)` |
 | `date` | `date` |
-| `time` | `time` |
-| `timestamp`, not zoned, in `s`, `ms` or `us` | `timestamp` |
-| `timestamp`, zoned, in `s`, `ms` or `us` | `timestamptz` |
+| `time`, in `us` | `time` |
+| `time`, in `ns` | Not projectable |
+| `timestamp`, not zoned, in `ms` or `us` | `timestamp` |
+| `timestamp`, zoned, in `ms` or `us` | `timestamptz` |
 | `timestamp`, not zoned, in `ns` | `timestamp_ns`, in format version 3 |
 | `timestamp`, zoned, in `ns` | `timestamptz_ns`, in format version 3 |
 | `string` | `string` |
 | `binary` | `binary` |
-| `list`, `struct`, `map` | `list`, `struct`, `map` of the mapped types |
+| `list`, `struct`, `map` | `list`, `struct`, `map` of the mapped types; a list's `size` is not projected |
 | `"null"` | Not projectable |
 
-In a projected dataset, every column is stored in the Parquet type that the Iceberg specification gives for its Iceberg type: integers of 8 and 16 bits, signed or unsigned, as 32-bit integers; unsigned 32-bit integers as 64-bit integers; unsigned 64-bit integers as decimals; and timestamps in seconds and milliseconds in microseconds. Reading casts them back to the contract's types ([D74](../architecture/decisions/0074-reading-and-writing-tabular-data.md)). A column that is not projectable is reported by the projection, and its owner may declare a cast or opt the dataset out.
+Whether or not a dataset is projected, the Parquet implementation stores every column in the Parquet type that the Iceberg specification gives for its Iceberg type: integers of 8 and 16 bits, signed or unsigned, as 32-bit integers; unsigned 32-bit integers as 64-bit integers; unsigned 64-bit integers as decimals of 20 digits; timestamps in milliseconds in microseconds; and lists with a `size` as lists, the size being restored from the contract when they are read. Every column and nested field is stored as optional, whatever the contract declares, except the keys of maps, and carries the field ID its dataset assigns it; `validate` enforces a declared absence of nulls. Reading casts the stored types back to the contract's types ([D74](../architecture/decisions/0074-reading-and-writing-tabular-data.md)). A column that is not projectable is reported by the projection, and its owner may declare a cast or opt the dataset out.
+
+A projected table evolves under Iceberg's own rules. Its columns and nested fields are optional, except the keys of maps, as the files store them, so that a change of nullability never changes the table. A change that Iceberg refuses, such as a change of type, drops the column and adds one of the same name under a new field ID, once every partition of the current version has been written under the new contract; until then the table stays at the last version it could project.
 
 ### Changes to tabular contracts
 
-Under the annotations of its schema, an added column or struct field is an addition, bridged by nulls only where it is nullable, and a removed one a removal; columns in another order are a reordering; an integer widened to one that holds all its values, a `float32` widened to a `float64`, or a decimal widened to a greater precision with the same scale is a widening; a column becoming nullable is a loosening; and any other change of type, unit or zoning is a change to a field that must not change. A slice whose partitions were written under different contracts is read under the newest, bridging additions, removals, widenings and loosenings ([D74](../architecture/decisions/0074-reading-and-writing-tabular-data.md)).
+Under the annotations of its schema, an added column or struct field is an addition, bridged by nulls only where it is nullable, and a removed one a removal; columns in another order are a reordering; an integer widened to one that holds all its values, a `float32` widened to a `float64`, or a decimal widened to a greater precision with the same scale is a widening; a column becoming nullable is a loosening; and any other change of type, unit, size or zoning is a change to a field that must not change. A slice whose partitions were written under different contracts is read under the newest, bridging additions, removals, widenings and loosenings ([D74](../architecture/decisions/0074-reading-and-writing-tabular-data.md)).

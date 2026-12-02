@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Format-type document, IR version 0",
-  "description": "One version of one format type: the roles of its items' files, the links between items, its contract schema, size measures, hub and preview kinds (docs/ir/04-format-types-and-connectors.md).",
+  "description": "One version of one format type: the roles of its items' files, the links between items, its item forms, its contract schema, size measures, hub and preview kinds (docs/ir/04-format-types-and-connectors.md).",
   "type": "object",
   "required": [
     "ir_version",
@@ -47,6 +47,14 @@
         "$ref": "#/$defs/link"
       }
     },
+    "item_forms": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/identifier"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
     "contract": {
       "$ref": "https://json-schema.org/draft/2020-12/schema",
       "type": "object"
@@ -85,6 +93,14 @@
     }
   },
   "additionalProperties": false,
+  "dependentRequired": {
+    "roles": [
+      "item_forms"
+    ],
+    "item_forms": [
+      "roles"
+    ]
+  },
   "$defs": {
     "role": {
       "type": "object",

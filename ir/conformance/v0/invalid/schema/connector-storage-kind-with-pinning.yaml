@@ -1,0 +1,15 @@
+# Invalid: how firmly a position pins is a fact of each storage target and of probes, never of a connector.
+ir_version: 0
+kind: connector
+name: example
+version: 1
+image: platform-base
+entry_point: example:Example
+capabilities: [list, read]
+storage_kinds:
+  s3:
+    category: files
+    address: { type: object }
+    pinning: object_version
+    engine_read: [duckdb]
+    engine_write: [duckdb]

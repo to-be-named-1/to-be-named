@@ -1,4 +1,4 @@
-# Invalid: an implementation names the storage kinds in which it represents data.
+# Invalid: the contracts an implementation stores are described by a JSON Schema.
 ir_version: 0
 kind: format_implementation
 name: example
@@ -7,3 +7,5 @@ implements: tabular@1
 image: platform-base
 entry_point: example:Example
 capabilities: [validate, metadata]
+categories: [files]
+stores: { type: 5 }

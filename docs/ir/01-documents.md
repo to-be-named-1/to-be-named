@@ -23,8 +23,8 @@ Four kinds of document each describe one version of a node type, a format type, 
 | Kind | Describes | Specified in |
 |---|---|---|
 | `node_type` | A node type: its contract and a reference to its implementation | [Node types](03-node-types.md) |
-| `format_type` | A format type: the roles of its items' files, its contract schema, size measures, hub and preview kinds | [Format types and connectors](04-format-types-and-connectors.md) |
-| `format_implementation` | An implementation of a format type: its class, capabilities, role patterns and settings | [Format types and connectors](04-format-types-and-connectors.md) |
+| `format_type` | A format type: the roles of its items' files, the links between items, its item forms, contract schema, size measures, hub and preview kinds | [Format types and connectors](04-format-types-and-connectors.md) |
+| `format_implementation` | An implementation of a format type: its class, capabilities, the categories of storage it serves, role patterns, settings and engine formats | [Format types and connectors](04-format-types-and-connectors.md) |
 | `connector` | A connector: its class, capabilities, the storage kinds it serves and the settings of its connections | [Format types and connectors](04-format-types-and-connectors.md) |
 
 Projects do not commit these documents; they belong to the platform's catalog of built-in node types, format types, implementations and connectors and to plugins, and the rule of locations does not apply to them.
@@ -63,7 +63,7 @@ The IR version is the version of the document format, distinct from node-type ve
 
 ## Identifiers
 
-An **identifier** is a name chosen for a node, a parameter, a value output, a carried value, a workflow, an environment or a segment of a dataset path, and the name of a node type, format type, format implementation, connector, role, link, size measure, setting or storage kind. An identifier:
+An **identifier** is a name chosen for a node, a parameter, a value output, a carried value, a workflow, an environment or a segment of a dataset path, and the name of a node type, format type, format implementation, connector, role, link, item form, size measure, setting or storage kind. An identifier:
 
 - MUST match `[a-z][a-z0-9_]{0,62}`: a lowercase letter, then up to 62 lowercase letters, digits or underscores. Lowercase avoids collisions on file systems that ignore case.
 - MUST NOT be one of the CEL keywords and reserved words, `false`, `in`, `null`, `true`, `as`, `break`, `const`, `continue`, `else`, `for`, `function`, `if`, `import`, `let`, `loop`, `package`, `namespace`, `return`, `var`, `void` and `while`, which CEL does not accept where identifiers are expected.

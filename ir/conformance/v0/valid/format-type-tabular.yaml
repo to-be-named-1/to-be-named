@@ -7,6 +7,7 @@ title: Tables
 description: Rows of named, typed columns.
 roles:
   data: { kind: primary, required: true, count: one }
+item_forms: [parquet]
 contract:
   type: object
   required: [columns]
@@ -53,13 +54,19 @@ contract:
           then:
             required: [unit, zoned]
             properties:
-              unit: { enum: [s, ms, us, ns] }
+              unit: { enum: [ms, us, ns] }
               zoned: { type: boolean }
+        - if: { required: [type], properties: { type: { const: time } } }
+          then:
+            required: [unit]
+            properties:
+              unit: { enum: [us, ns] }
         - if: { required: [type], properties: { type: { const: list } } }
           then:
             required: [items]
             properties:
               items: { $ref: "#/$defs/element" }
+              size: { type: integer, minimum: 1 }
         - if: { required: [type], properties: { type: { const: struct } } }
           then:
             required: [fields]

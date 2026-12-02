@@ -1,4 +1,4 @@
-# Invalid: encodings read in place come from the SDK's vocabulary.
+# Invalid: engine formats come from the SDK's vocabulary.
 ir_version: 0
 kind: format_implementation
 name: example
@@ -7,5 +7,5 @@ implements: tabular@1
 image: platform-base
 entry_point: example:Example
 capabilities: [validate, metadata]
-storage_kinds: [s3]
-in_place: orc
+categories: [files]
+engine_read: orc

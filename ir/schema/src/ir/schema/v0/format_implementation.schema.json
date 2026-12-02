@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Format-implementation document, IR version 0",
-  "description": "One version of one implementation of a format type: its class, capabilities, storage kinds, role patterns, settings and the encodings engines read and write for it (docs/ir/04-format-types-and-connectors.md).",
+  "description": "One version of one implementation of a format type: its class, capabilities, the categories of storage it serves, role patterns, settings, the contracts it stores and the engine formats engines read and write for it (docs/ir/04-format-types-and-connectors.md).",
   "type": "object",
   "required": [
     "ir_version",
@@ -12,7 +12,7 @@
     "image",
     "entry_point",
     "capabilities",
-    "storage_kinds"
+    "categories"
   ],
   "properties": {
     "ir_version": true,
@@ -71,6 +71,14 @@
         }
       ]
     },
+    "categories": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/storage_category"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
     "storage_kinds": {
       "type": "array",
       "items": {
@@ -118,11 +126,15 @@
         "$ref": "#/$defs/setting"
       }
     },
-    "in_place": {
-      "$ref": "#/$defs/encoding"
+    "stores": {
+      "$ref": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object"
+    },
+    "engine_read": {
+      "$ref": "#/$defs/engine_format"
     },
     "engine_write": {
-      "$ref": "#/$defs/encoding"
+      "$ref": "#/$defs/file_engine_format"
     }
   },
   "additionalProperties": false,
@@ -137,13 +149,19 @@
       "type": "string",
       "pattern": "^[^{}]*\\{item\\}[^{}]*$"
     },
-    "encoding": {
-      "description": "An encoding from the SDK's vocabulary of encodings that engines read or write in place.",
+    "engine_format": {
+      "description": "An engine format from the SDK's vocabulary: what an engine reads or writes itself on storage.",
       "enum": [
         "parquet",
         "iceberg",
         "delta",
         "postgres"
+      ]
+    },
+    "file_engine_format": {
+      "description": "An engine format of files, which engines write themselves; table formats are written as files and committed by the connector.",
+      "enum": [
+        "parquet"
       ]
     },
     "setting": {

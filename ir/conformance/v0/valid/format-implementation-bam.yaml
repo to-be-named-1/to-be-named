@@ -8,7 +8,7 @@ implements: bam@1
 image: platform-base
 entry_point: families.genomics.bam:Bam
 capabilities: [validate, metadata, preview, splits]
-storage_kinds: [s3, gcs, azure_blob, filesystem]
+categories: [files]
 patterns:
   alignment: "{item}.bam"
   index: ["{item}.bam.bai", "{item}.bai"]

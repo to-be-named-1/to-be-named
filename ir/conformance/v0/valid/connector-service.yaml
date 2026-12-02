@@ -1,4 +1,4 @@
-# Valid: a connector to a service whose data has no stored representation.
+# Valid: a connector to a service, which reads the bodies of responses for an implementation to interpret.
 ir_version: 0
 kind: connector
 name: messages
@@ -6,19 +6,17 @@ version: 1
 title: Messages of a chat service
 image: platform-base
 entry_point: connectors.messages:Messages
-capabilities: [probe, produce]
+capabilities: [read]
 storage_kinds:
   chat:
+    category: service
     address:
       type: object
       required: [channel]
       properties:
         channel: { type: string }
-    pinning: none
-    narrowing: []
-    in_place: []
-    create_only: false
+    engine_read: []
+    engine_write: []
 connection:
   workspace: { type: string }
   token: { type: string, format: secret }
-produces: tabular@1

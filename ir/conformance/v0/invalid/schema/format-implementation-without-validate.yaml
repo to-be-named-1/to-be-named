@@ -7,4 +7,4 @@ implements: tabular@1
 image: platform-base
 entry_point: example:Example
 capabilities: [metadata, open]
-storage_kinds: [s3]
+categories: [files]

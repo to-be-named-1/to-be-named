@@ -9,6 +9,7 @@ entry_point: connectors.files:Files
 capabilities: [list, read, write, engine_config, discover, probe]
 storage_kinds:
   s3:
+    category: files
     address:
       type: object
       required: [bucket, key]
@@ -16,11 +17,10 @@ storage_kinds:
       properties:
         bucket: { type: string }
         key: { type: string }
-    pinning: object_version
-    narrowing: [session_policy]
-    in_place: [duckdb, polars]
-    create_only: true
+    engine_read: [duckdb, polars]
+    engine_write: [duckdb, polars]
   filesystem:
+    category: files
     address:
       type: object
       required: [root, path]
@@ -28,10 +28,8 @@ storage_kinds:
       properties:
         root: { type: string }
         path: { type: string }
-    pinning: modified_size
-    narrowing: [mount]
-    in_place: [duckdb, polars]
-    create_only: true
+    engine_read: [duckdb, polars]
+    engine_write: [duckdb, polars]
 connection:
   endpoint: { type: string, default: "" }
   region: { type: string, default: "" }

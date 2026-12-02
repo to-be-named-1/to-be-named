@@ -8,6 +8,7 @@ description: Sequencing reads aligned to a reference, one sample per item.
 roles:
   alignment: { kind: primary, required: true, count: one }
   index:     { kind: index, required: false, count: one }
+item_forms: [bam]
 contract:
   type: object
   additionalProperties: false

@@ -5,4 +5,5 @@ name: example
 version: 1
 roles:
   data: { kind: data, required: true, count: one }
+item_forms: [example]
 contract: { type: object }
