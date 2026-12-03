@@ -175,19 +175,11 @@
     "output_port": {
       "type": "object",
       "required": [
-        "type",
-        "schema"
+        "type"
       ],
       "properties": {
         "type": {
           "$ref": "common.schema.json#/$defs/format_type"
-        },
-        "schema": {
-          "enum": [
-            "static",
-            "derived",
-            "dynamic"
-          ]
         }
       },
       "additionalProperties": false
@@ -242,20 +234,6 @@
           "required": [
             "dialects"
           ]
-        },
-        "properties": {
-          "outputs": {
-            "additionalProperties": {
-              "properties": {
-                "schema": {
-                  "enum": [
-                    "static",
-                    "dynamic"
-                  ]
-                }
-              }
-            }
-          }
         }
       }
     },

@@ -11,7 +11,7 @@ modes: [batch]
 inputs:
   data: { type: tabular }
 outputs:
-  flagged: { type: tabular, schema: dynamic }
+  flagged: { type: tabular }
 params:
   columns:   { type: array, format: column_selector, of: data }
   method:    { type: string, enum: [iqr, zscore, isolation_forest], default: iqr }

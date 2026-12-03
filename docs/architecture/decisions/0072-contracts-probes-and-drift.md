@@ -15,6 +15,7 @@ Amends [49. Source probes](0049-source-probes.md)
 Amends [62. Source reads and publication](0062-source-reads-and-publication.md)
 Amends [64. Agent protocol](0064-agent-protocol.md)
 Amends [65. Unit specification and agent–unit contract](0065-unit-specification-and-agent-unit-contract.md)
+Amended by [78. Contract origin of node outputs](0078-contract-origin-of-node-outputs.md)
 
 ## Context
 
@@ -34,7 +35,7 @@ What describes a dataset in general, how contracts are identified, compared, obs
 - **Review when publishing a new dataset.** Binding a node's output to a new dataset offers the same review: of the derived contract for a plan node, and for an eager node of the contract observed by a sample run ([D50](0050-development-mode.md)), a contract written by hand, or none. Publishing never waits for a review; an unreviewed contract is observed.
 - **Contracts of eager outputs.** An eager node whose output contract is not declared is planned with the contract last observed for it: exact when the node is served from cache, and otherwise expected, checked when the node runs, with downstream plans derived again where it differs. A sample run or a declaration replaces it whenever its author wants certainty.
 - **The check when opening.** When the runtime opens an input, it compares the hash of the contract it finds with the hash it expected ([D65](0065-unit-specification-and-agent-unit-contract.md)); a difference is handled as the contract's mode states. The contract it finds is derived from the stored types through the implementation's storage mapping and, for data an engine reads itself, through that engine's known reading of those types, so that data the platform wrote never differs from its own contract ([D69](0069-format-types-and-their-implementations.md)).
-- **Amends.** [D4](0004-datasets-as-first-class-objects.md): an uploaded dataset's contract starts as observed. [D11](0011-execution-modes.md): the datasets that a local backend's runs may not publish to are those with a declared contract. [D41](0041-ir-text-form-round-trip-and-structure.md): a port type may carry a contract under its format type's contract schema; a dynamic output's downstream schema is pending only when no run has observed it, and contracts are checked as their mode states. [D42](0042-catalog-persistence.md): contracts are stored once by the hash of their canonical form, and contract evolution is classified and recorded at publication and enforced only through a declared contract. [D49](0049-source-probes.md): probes return observed contracts and reports of discovery. [D62](0062-source-reads-and-publication.md): observed contracts are reviewed at registration, and a declared contract holds or stops the runs that read it, as its declaration states. [D64](0064-agent-protocol.md): commit requests carry each output's contract. [D65](0065-unit-specification-and-agent-unit-contract.md): each input carries its contract's hash.
+- **Amends.** [D4](0004-datasets-as-first-class-objects.md): an uploaded dataset's contract starts as observed. [D11](0011-execution-modes.md): the datasets that a local backend's runs may not publish to are those with a declared contract. [D41](0041-ir-text-form-round-trip-and-structure.md): a port type may carry a contract under its format type's contract schema; the downstream contract of an output whose origin is observed is pending only until a run observes it, and contracts are checked as their mode states. [D42](0042-catalog-persistence.md): contracts are stored once by the hash of their canonical form, and contract evolution is classified and recorded at publication and enforced only through a declared contract. [D49](0049-source-probes.md): probes return observed contracts and reports of discovery. [D62](0062-source-reads-and-publication.md): observed contracts are reviewed at registration, and a declared contract holds or stops the runs that read it, as its declaration states. [D64](0064-agent-protocol.md): commit requests carry each output's contract. [D65](0065-unit-specification-and-agent-unit-contract.md): each input carries its contract's hash.
 
 ## Consequences
 
@@ -49,10 +50,9 @@ What describes a dataset in general, how contracts are identified, compared, obs
 - Policies of compatibility that owners set and the platform enforces. A declared contract already gives owners the protection they choose, without a second mechanism.
 - A reviewed mode beside the observed and declared ones. It would differ from a declared contract that holds runs only in where the confirmed contract is kept, and a confirmed contract belongs in the declaration.
 - Holding publication until its contract is reviewed. The producing node is the authority over its output, and an owner who wants the contract fixed declares it.
-- Downstream schemas pending until a sample run, even after the workflow has run.
+- Downstream contracts pending until a sample run, even after the workflow has run.
 
 ## Follow-ups
 
 - The encoding of canonical contracts and the hash that identifies them, with the format of derivation results, which shares them.
 - The syntax of contract modes and of declared contracts, with the dataset declarations (design agenda).
-- Renaming the output-schema mode of node types, the key `schema`, to a contract mode, with the reader of node code, the SDK, the schema and the corpus in one change.

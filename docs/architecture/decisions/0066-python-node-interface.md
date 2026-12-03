@@ -9,6 +9,7 @@ Accepted
 
 Amends [63. Python node SDK](0063-python-node-sdk.md)
 Amended by [68. Single reader of Python node code](0068-single-reader-of-python-node-code.md)
+Amended by [78. Contract origin of node outputs](0078-contract-origin-of-node-outputs.md)
 
 ## Context
 
@@ -52,6 +53,6 @@ The exact form of the Python interface: what the decorator, the markers, the ann
 ## Follow-ups
 
 - The values that node code receives at run time for bindings and secrets.
-- Static output columns of eager nodes, with the dataset declarations (design agenda).
+- Stated output contracts of eager nodes, with the dataset declarations (design agenda).
 - Outputs whose number depends on a parameter's value, such as the parts of a split, with split semantics ([DS 2.8]({workspace}/documentation#5)).
 - How node code declares execution modes other than batch, with streaming ([D6](0006-streaming.md), [D12](0012-streaming-readiness.md)); the readers give every node type the mode batch.

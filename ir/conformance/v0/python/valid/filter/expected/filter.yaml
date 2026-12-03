@@ -19,7 +19,6 @@ inputs:
 outputs:
   data:
     type: tabular
-    schema: derived
 params:
   column:
     type: string

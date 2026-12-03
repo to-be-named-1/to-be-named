@@ -19,7 +19,6 @@ inputs:
 outputs:
   balances:
     type: tabular
-    schema: derived
 params:
   amount:
     type: string
