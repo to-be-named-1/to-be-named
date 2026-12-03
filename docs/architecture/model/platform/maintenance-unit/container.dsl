@@ -5,7 +5,7 @@ maintenanceUnit = container "Maintenance unit" "Runs the platform's own jobs in 
 
     probe = component "Probe" "Asks external sources for their current version or position and their contract when a run starts or a dataset is registered, checks and scans existing data at adoption, checks storage targets when they are registered, and observes external producers." "Python" {
         properties {
-            "decisions" "D49, D51, D62, D63, D69, D70, D72, D74"
+            "decisions" "D49, D51, D62, D63, D69, D70, D72, D74, D77"
         }
     }
     projection = component "Projection" "Writes Iceberg metadata for every version of a managed tabular dataset that becomes current and registers it in a catalog, and writes a manifest of every managed dataset's current version beside its files." "Python, PyIceberg" {
