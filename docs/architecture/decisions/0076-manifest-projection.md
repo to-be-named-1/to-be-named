@@ -1,7 +1,7 @@
 # 76. Manifest projection
 
 Date: 2026-11-29
-Applies to: platform.controlPlane, platform.maintenanceUnit.projection, objectStorage
+Applies to: platform.controlPlane, platform.database, platform.maintenanceUnit.projection, objectStorage
 
 ## Status
 
