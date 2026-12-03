@@ -15,7 +15,6 @@ inputs:
 outputs:
   data:
     type: tabular
-    schema: derived
 params:
   operator:
     type: string

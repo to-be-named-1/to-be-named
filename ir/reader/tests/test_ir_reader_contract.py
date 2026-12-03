@@ -82,7 +82,6 @@ def test_document_with_keys_in_any_order_holds_the_same_as_its_original() -> Non
     assert any_order == load(HAND_WRITTEN / "node-type-outliers.yaml")
     assert misordered(any_order) == [
         "document",
-        "outputs.flagged",
         "params.seed",
         "params.group_by",
         "params.threshold",

@@ -20,7 +20,7 @@ modes: [batch]
 inputs:
   data: { type: tabular }
 outputs:
-  flagged: { type: tabular, schema: dynamic }
+  flagged: { type: tabular }
 params:
   columns:   { type: array, format: column_selector, of: data }
   method:    { type: string, enum: [iqr, zscore, isolation_forest], default: iqr }
@@ -54,20 +54,20 @@ A node is a **plan** if and only if its code never receives data:
 | `language: python` without `plan` | No: eager | The node's code |
 | `language: command` | No: eager | The command-line tool, as a unit of its own |
 
-A plan can be fused with its neighbors into one query or lazy plan, and its output schema derived before it runs. An Ibis or SQL plan can also be pushed down to a warehouse, and its memory class derived. An eager node runs as written. Python code that computes data itself, with Ibis, Polars or any other library, is eager. Column lineage does not depend on whether a node is a plan ([D59](../architecture/decisions/0059-column-lineage.md)).
+A plan can be fused with its neighbors into one query or lazy plan, and its output contract derived before it runs. An Ibis or SQL plan can also be pushed down to a warehouse, and its memory class derived. An eager node runs as written. Python code that computes data itself, with Ibis, Polars or any other library, is eager. Column lineage does not depend on whether a node is a plan ([D59](../architecture/decisions/0059-column-lineage.md)).
 
 `plan` MAY appear only with `language: python`. A reader MUST hold a node to its `plan`, whoever wrote the node-type document, by building the plan before any run:
 
 - The builder receives only inputs that hold no data: unbound Ibis tables, or Polars lazy frames whose sources fail when read. Code that needs data therefore fails as it is built, and the reader MUST reject the node.
 - The builder MUST return the kind of plan that `plan` names: an Ibis expression or a Polars lazy frame. Otherwise the reader MUST reject the node, stating what the builder returned.
 - Every leaf of the returned plan MUST be one of the inputs given to the builder, which the derivation request names, or a constant that travels inside the compiled plan: a literal of an Ibis plan, or a frame held inside a serialized Polars plan. A table that an Ibis builder creates in memory compiles into a reference to a table registered in the builder's own session, and the reader MUST reject it ([D62](../architecture/decisions/0062-source-reads-and-publication.md)).
-- A builder's result MUST depend only on the input schemas and parameter values, by which built plans are cached. A value that varies between runs, such as the time of the run, is passed as a parameter.
+- A builder's result MUST depend only on the input contracts and parameter values, by which built plans are cached. A value that varies between runs, such as the time of the run, is passed as a parameter.
 - A plan MAY call functions that run inside the engine, over columns or over batches of rows. The platform cannot analyze them, so each capability they hide degrades on its own: the columns they produce have task-level lineage, for example.
 - A SQL node's query MUST parse and compile in its dialect.
 
 A reader reports these errors when the node is edited and when the SDK generates the node type, so that none first appears in a run.
 
-Plans are built only in the data plane, in units that receive schemas and parameter values but no data, credentials or network. The result is the plan's output schemas and its compiled plan, the query in the dialect of the engine chosen for it or the serialized lazy plan, with the expressions of its value outputs. A unit that runs the node runs the compiled plan and never calls the builder. Results are cached per tenant by node-type version and image, input schemas, parameter values and, for a compiled plan, its dialect. The control plane never runs a node's code.
+Plans are built only in the data plane, in units that receive contracts and parameter values but no data, credentials or network. The result is the plan's output contracts and its compiled plan, the query in the dialect of the engine chosen for it or the serialized lazy plan, with the expressions of its value outputs. A unit that runs the node runs the compiled plan and never calls the builder. Results are cached per tenant by node-type version and image, input contracts, parameter values and, for a compiled plan, its dialect. The control plane never runs a node's code.
 
 `image` is `platform-base`, the platform's base image, or an image digest. `entry_point` is a Python callable written `module:function` for `python`, the query for `sql`, and an executable for `command`.
 
@@ -80,9 +80,9 @@ A node type states what its implementation can run on, never where it runs; the 
 `inputs` and `outputs` map port names, which are identifiers, to ports. A port's `type` is a format type, such as `tabular`.
 
 - An input MAY be `optional`, and MAY accept `many` edges, which reach it in the order they are written.
-- An output has a `schema` mode: `static`, `derived` or `dynamic`. The output schemas of plan nodes are derived; an output of an eager node is dynamic unless annotated.
+- An output declares no mode. The origin of its contract follows from the node: derived for plan nodes, stated where a contract is stated for the output before the run, and observed otherwise, known once the node runs ([D41](../architecture/decisions/0041-ir-text-form-round-trip-and-structure.md), [D78](../architecture/decisions/0078-contract-origin-of-node-outputs.md)).
 
-The derived output schemas of plan nodes are computed when their plans are built, as described above.
+The derived output contracts of plan nodes are computed when their plans are built, as described above.
 
 ## Parameters
 

@@ -10,6 +10,7 @@ Accepted
 Amends [10. Where column-level lineage stops](0010-where-column-level-lineage-stops.md)
 Amends [27. Ibis for relational node definitions](0027-ibis-for-relational-node-definitions.md)
 Amends [57. Node-type contract](0057-node-type-contract.md)
+Amended by [78. Contract origin of node outputs](0078-contract-origin-of-node-outputs.md)
 
 ## Context
 
@@ -26,7 +27,7 @@ Column lineage is derived from whatever the platform can analyze of the work a r
 - **Per column.** Only the columns that pass through something the extractor cannot follow, such as a function applied to whole frames or an intermediate result the code materialized, become task-level; the other columns stay derived. A function applied to identified columns keeps them as its sources.
 - **Direct only.** Derived lineage records direct dependencies, as [D10](0010-where-column-level-lineage-stops.md) set: the columns a filter's predicate or a join's keys read are not sources of the output. A column computed from rows rather than columns, such as a count, or taken from a constant, is labeled as such rather than as unknown.
 - **Declarations.** Column mappings may be declared by any eager node type, by any code node and on any node of a workflow, whatever its type. A declaration fills only the columns that would otherwise be task-level. Derived lineage takes precedence, and a declaration on a node takes precedence over its type's. A declaration on a node changes nothing that runs and is part of no cache key.
-- **Checked declarations.** The compiler checks that every column a declaration names exists in the node's input and output schemas, and a run checks those of a dynamic output once it is known. A declaration that names a missing column is reported as a note and left out of the run's lineage.
+- **Checked declarations.** The compiler checks that every column a declaration names exists in the node's input and output schemas, and a run checks those of an output whose contract is observed once it is known. A declaration that names a missing column is reported as a note and left out of the run's lineage.
 - **Labels.** Each column is shown as derived, declared or task-level ([D10](0010-where-column-level-lineage-stops.md)); a declared column also shows where it was declared, on the node type or on the node.
 - **Extractors.** An extractor is pinned, with the library whose representation it reads, to the image that runs it, and is tested against a corpus. An extractor that fails, or has no support for a library's version, yields task-level lineage: lineage is never wrong and never stops a run.
 - **Amends.** [D10](0010-where-column-level-lineage-stops.md): lineage is derived from any representation that can be analyzed, recorded per run and per column, and declarations are open to every node, on its type, in its code or on the node itself. [D27](0027-ibis-for-relational-node-definitions.md): lineage of Ibis nodes is derived from their compiled SQL. [D57](0057-node-type-contract.md): column lineage is not a capability of plans alone.

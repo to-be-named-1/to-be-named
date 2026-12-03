@@ -13,7 +13,7 @@ modes: [batch]
 inputs:
   movements: { type: tabular }
 outputs:
-  balances: { type: tabular, schema: derived }
+  balances: { type: tabular }
 params:
   amount:   { type: string, format: column, of: movements }
   time:     { type: string, format: column, of: movements }

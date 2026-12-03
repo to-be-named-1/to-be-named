@@ -205,7 +205,7 @@ A declared region on a dataset, constraining where it is stored and where the un
 
 Nodes whose output columns depend on the data — a pivot or one-hot encoding over values not known in advance — break design-time schema propagation through the IR, on which validation, the canvas, contracts and column-level lineage all rely.
 
-- **Outcome.** Static, derived and dynamic output-schema modes; dynamic nodes may declare expected columns, otherwise downstream schemas are the last observed and pending only until a run observes them; declared contracts are checked as their mode states, and authoring never refuses. See [D41]({workspace}/decisions/Platform#41) and [D72]({workspace}/decisions/Platform#72).
+- **Outcome.** Output contracts whose origin, stated, derived or observed, follows from the node's properties; nodes whose output contracts are observed may declare expected columns, otherwise downstream contracts are the last observed and pending only until a run observes them; declared contracts are checked as their mode states, and authoring never refuses. See [D41]({workspace}/decisions/Platform#41), [D72]({workspace}/decisions/Platform#72) and [D78]({workspace}/decisions/Platform#78).
 
 ### S26 · Plugin identity and distribution
 
