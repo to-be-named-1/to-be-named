@@ -23,7 +23,8 @@ jobs:
       - id: diff
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
-        run: echo "run=$(sh tools/ci/changed.sh '^(go\.mod|go\.sum|.*\.go|\.golangci\.yml|docker-compose\.yml|Makefile|\.github/workflows/go\.yml|tools/ci/.*)$')" >> "$GITHUB_OUTPUT"
+        # The Go package ir/schema embeds the files under ir/schema/src/ir/schema.
+        run: echo "run=$(sh tools/ci/changed.sh '^(go\.mod|go\.sum|.*\.go|ir/schema/src/ir/schema/.*|\.golangci\.yml|docker-compose\.yml|Makefile|\.github/workflows/go\.yml|tools/ci/.*)$')" >> "$GITHUB_OUTPUT"
 
   check:
     name: go-check
