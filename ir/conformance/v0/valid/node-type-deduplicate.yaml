@@ -14,7 +14,7 @@ modes: [batch]
 inputs:
   data: { type: tabular }
 outputs:
-  result: { type: tabular, schema: derived }
+  result: { type: tabular }
 params:
   keys:     { type: array, format: column_selector, of: data }
   order_by: { type: array, format: column_selector, of: data }

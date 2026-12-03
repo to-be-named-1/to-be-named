@@ -21,10 +21,8 @@ inputs:
 outputs:
   data:
     type: tabular
-    schema: derived
   removed:
     type: tabular
-    schema: derived
 params:
   keys:
     type: array

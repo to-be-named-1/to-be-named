@@ -86,7 +86,6 @@ class CodeNodeContract:
         return _in_document_order(self._fields())
 
     def _fields(self) -> dict[str, Json]:
-        schema = "derived" if self.plan else "dynamic"
         return {
             "name": self.name,
             "title": self.title,
@@ -97,7 +96,7 @@ class CodeNodeContract:
             "modes": list(self.modes),
             "dialects": list(self.dialects),
             "inputs": {name: _input(port) for name, port in self.inputs.items()},
-            "outputs": {name: {"type": port.type, "schema": schema} for name, port in self.outputs.items()},
+            "outputs": {name: {"type": port.type} for name, port in self.outputs.items()},
             "params": {name: _parameter(schema) for name, schema in self.params.items()},
             "values": {name: _parameter(schema) for name, schema in self.values.items()},
             "grouping": {"parameter": self.grouping} if self.grouping else None,

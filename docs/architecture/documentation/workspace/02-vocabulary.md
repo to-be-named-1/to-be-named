@@ -64,7 +64,7 @@ Terms used throughout that are not given their own entry in the key terms below.
 | Selection boundary | The edges where unselected nodes feed the nodes a run is asked to execute; unchanged upstream outputs are read there and, in a sample run, sampled there ([D50]({workspace}/decisions/Platform#50)). |
 | Referential subsetting | Sampling one driving input by a hash of its key and keeping, in every input joined to it, only the rows whose join key matches, so that joins on the sample keep their matches ([D50]({workspace}/decisions/Platform#50)). |
 | Session unit | A warm container for one author, project, image and pool that runs successive interactive sample runs, each unit in a fresh process ([D50]({workspace}/decisions/Platform#50)). |
-| Derivation unit | A unit, run through the agent in a node type's own image, that builds the plans of plan nodes on inputs holding no data, without credentials or network, and returns their output schemas and compiled plans ([D57]({workspace}/decisions/Platform#57)). |
+| Derivation unit | A unit, run through the agent in a node type's own image, that builds the plans of plan nodes on inputs holding no data, without credentials or network, and returns their output contracts and compiled plans ([D57]({workspace}/decisions/Platform#57)). |
 
 ### Key terms
 

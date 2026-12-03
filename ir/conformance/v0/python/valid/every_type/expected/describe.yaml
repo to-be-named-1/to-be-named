@@ -15,7 +15,6 @@ inputs:
 outputs:
   data:
     type: tabular
-    schema: dynamic
 params:
   label:
     type: string
