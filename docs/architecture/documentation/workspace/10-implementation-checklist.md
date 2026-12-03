@@ -44,7 +44,7 @@ An item blocks the start of development only if the first code would build it in
 
 | Item | Settled before |
 |---|---|
-| Ibis spike ([D27]({workspace}/decisions/Platform#27)) | Any built-in relational node or palette design |
+| Ibis spike ([D27]({workspace}/decisions/Platform#27)) | Any built-in relational node other than `filter`, a portable Ibis expression, or palette design |
 | Iceberg interoperability spike ([D44]({workspace}/decisions/Platform#44)) | Implementing the Iceberg projection |
 | Minimal long-running execution ([D12]({workspace}/decisions/Platform#12)) | Declaring the execution model settled; an early milestone |
 | Authentication and identity provider | Multi-user interface work |
