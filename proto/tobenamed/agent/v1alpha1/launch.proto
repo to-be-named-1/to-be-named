@@ -27,6 +27,8 @@ message LaunchSpec {
   // The SHA-256 hash of the token the owner generated in its claim, so that a replica that adopts the attempt
   // or session accepts the same token from the unit.
   bytes token_hash = 8;
+  // For a session: how many attempts it runs at once. Zero means one.
+  uint32 max_concurrent_attempts = 9;
 }
 
 // The resources a unit is granted.

@@ -96,9 +96,11 @@ type LaunchSpec struct {
 	Session *SessionRef `protobuf:"bytes,7,opt,name=session,proto3" json:"session,omitempty"`
 	// The SHA-256 hash of the token the owner generated in its claim, so that a replica that adopts the attempt
 	// or session accepts the same token from the unit.
-	TokenHash     []byte `protobuf:"bytes,8,opt,name=token_hash,json=tokenHash,proto3" json:"token_hash,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	TokenHash []byte `protobuf:"bytes,8,opt,name=token_hash,json=tokenHash,proto3" json:"token_hash,omitempty"`
+	// For a session: how many attempts it runs at once. Zero means one.
+	MaxConcurrentAttempts uint32 `protobuf:"varint,9,opt,name=max_concurrent_attempts,json=maxConcurrentAttempts,proto3" json:"max_concurrent_attempts,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *LaunchSpec) Reset() {
@@ -185,6 +187,13 @@ func (x *LaunchSpec) GetTokenHash() []byte {
 		return x.TokenHash
 	}
 	return nil
+}
+
+func (x *LaunchSpec) GetMaxConcurrentAttempts() uint32 {
+	if x != nil {
+		return x.MaxConcurrentAttempts
+	}
+	return 0
 }
 
 // The resources a unit is granted.
@@ -441,7 +450,7 @@ var File_tobenamed_agent_v1alpha1_launch_proto protoreflect.FileDescriptor
 
 const file_tobenamed_agent_v1alpha1_launch_proto_rawDesc = "" +
 	"\n" +
-	"%tobenamed/agent/v1alpha1/launch.proto\x12\x18tobenamed.agent.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\x1a&tobenamed/agent/v1alpha1/attempt.proto\"\xc6\x03\n" +
+	"%tobenamed/agent/v1alpha1/launch.proto\x12\x18tobenamed.agent.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\x1a&tobenamed/agent/v1alpha1/attempt.proto\"\xfe\x03\n" +
 	"\n" +
 	"LaunchSpec\x12\x14\n" +
 	"\x05image\x18\x01 \x01(\tR\x05image\x12A\n" +
@@ -453,7 +462,8 @@ const file_tobenamed_agent_v1alpha1_launch_proto_rawDesc = "" +
 	"\x10staging_prefixes\x18\x06 \x03(\v2'.tobenamed.agent.v1alpha1.StagingPrefixR\x0fstagingPrefixes\x12>\n" +
 	"\asession\x18\a \x01(\v2$.tobenamed.agent.v1alpha1.SessionRefR\asession\x12\x1d\n" +
 	"\n" +
-	"token_hash\x18\b \x01(\fR\ttokenHash\"\x93\x01\n" +
+	"token_hash\x18\b \x01(\fR\ttokenHash\x126\n" +
+	"\x17max_concurrent_attempts\x18\t \x01(\rR\x15maxConcurrentAttempts\"\x93\x01\n" +
 	"\tResources\x12\x1d\n" +
 	"\n" +
 	"cpu_millis\x18\x01 \x01(\x03R\tcpuMillis\x12!\n" +
