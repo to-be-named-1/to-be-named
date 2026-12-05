@@ -9,6 +9,7 @@ package agentv1alpha1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -334,9 +335,15 @@ func (x *RegisterReplicaRequest) GetCapabilities() *Capabilities {
 }
 
 type RegisterReplicaResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The protocol major chosen for the session.
+	ProtocolMajor uint32 `protobuf:"varint,1,opt,name=protocol_major,json=protocolMajor,proto3" json:"protocol_major,omitempty"`
+	// How often the replica sends a heartbeat.
+	HeartbeatInterval *durationpb.Duration `protobuf:"bytes,3,opt,name=heartbeat_interval,json=heartbeatInterval,proto3" json:"heartbeat_interval,omitempty"`
+	// How long a replica key stays valid; the replica rotates its key before then.
+	ReplicaKeyLifetime *durationpb.Duration `protobuf:"bytes,4,opt,name=replica_key_lifetime,json=replicaKeyLifetime,proto3" json:"replica_key_lifetime,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *RegisterReplicaResponse) Reset() {
@@ -367,6 +374,27 @@ func (x *RegisterReplicaResponse) ProtoReflect() protoreflect.Message {
 // Deprecated: Use RegisterReplicaResponse.ProtoReflect.Descriptor instead.
 func (*RegisterReplicaResponse) Descriptor() ([]byte, []int) {
 	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *RegisterReplicaResponse) GetProtocolMajor() uint32 {
+	if x != nil {
+		return x.ProtocolMajor
+	}
+	return 0
+}
+
+func (x *RegisterReplicaResponse) GetHeartbeatInterval() *durationpb.Duration {
+	if x != nil {
+		return x.HeartbeatInterval
+	}
+	return nil
+}
+
+func (x *RegisterReplicaResponse) GetReplicaKeyLifetime() *durationpb.Duration {
+	if x != nil {
+		return x.ReplicaKeyLifetime
+	}
+	return nil
 }
 
 // What a replica runs on, sent at registration.
@@ -473,7 +501,7 @@ var File_tobenamed_agent_v1alpha1_enrollment_proto protoreflect.FileDescriptor
 
 const file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc = "" +
 	"\n" +
-	")tobenamed/agent/v1alpha1/enrollment.proto\x12\x18tobenamed.agent.v1alpha1\"^\n" +
+	")tobenamed/agent/v1alpha1/enrollment.proto\x12\x18tobenamed.agent.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\"^\n" +
 	"\rEnrollRequest\x12\x19\n" +
 	"\btoken_id\x18\x01 \x01(\tR\atokenId\x122\n" +
 	"\x15enrollment_public_key\x18\x02 \x01(\fR\x13enrollmentPublicKey\"j\n" +
@@ -488,8 +516,11 @@ const file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc = "" +
 	"\x11replica_key_proof\x18\x04 \x01(\fR\x0freplicaKeyProof\x12'\n" +
 	"\x0fprotocol_majors\x18\x05 \x03(\rR\x0eprotocolMajors\x12\x1a\n" +
 	"\bfeatures\x18\x06 \x03(\tR\bfeatures\x12J\n" +
-	"\fcapabilities\x18\a \x01(\v2&.tobenamed.agent.v1alpha1.CapabilitiesR\fcapabilities\"\x19\n" +
-	"\x17RegisterReplicaResponse\"\xee\x02\n" +
+	"\fcapabilities\x18\a \x01(\v2&.tobenamed.agent.v1alpha1.CapabilitiesR\fcapabilities\"\xd7\x01\n" +
+	"\x17RegisterReplicaResponse\x12%\n" +
+	"\x0eprotocol_major\x18\x01 \x01(\rR\rprotocolMajor\x12H\n" +
+	"\x12heartbeat_interval\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\x11heartbeatInterval\x12K\n" +
+	"\x14replica_key_lifetime\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\x12replicaKeyLifetime\"\xee\x02\n" +
 	"\fCapabilities\x12H\n" +
 	"\fbackend_type\x18\x01 \x01(\x0e2%.tobenamed.agent.v1alpha1.BackendTypeR\vbackendType\x12\x16\n" +
 	"\x06region\x18\x02 \x01(\tR\x06region\x12L\n" +
@@ -533,20 +564,23 @@ var file_tobenamed_agent_v1alpha1_enrollment_proto_goTypes = []any{
 	(*RegisterReplicaRequest)(nil),  // 4: tobenamed.agent.v1alpha1.RegisterReplicaRequest
 	(*RegisterReplicaResponse)(nil), // 5: tobenamed.agent.v1alpha1.RegisterReplicaResponse
 	(*Capabilities)(nil),            // 6: tobenamed.agent.v1alpha1.Capabilities
+	(*durationpb.Duration)(nil),     // 7: google.protobuf.Duration
 }
 var file_tobenamed_agent_v1alpha1_enrollment_proto_depIdxs = []int32{
 	6, // 0: tobenamed.agent.v1alpha1.RegisterReplicaRequest.capabilities:type_name -> tobenamed.agent.v1alpha1.Capabilities
-	0, // 1: tobenamed.agent.v1alpha1.Capabilities.backend_type:type_name -> tobenamed.agent.v1alpha1.BackendType
-	1, // 2: tobenamed.agent.v1alpha1.Capabilities.architectures:type_name -> tobenamed.agent.v1alpha1.Architecture
-	2, // 3: tobenamed.agent.v1alpha1.EnrollmentService.Enroll:input_type -> tobenamed.agent.v1alpha1.EnrollRequest
-	4, // 4: tobenamed.agent.v1alpha1.EnrollmentService.RegisterReplica:input_type -> tobenamed.agent.v1alpha1.RegisterReplicaRequest
-	3, // 5: tobenamed.agent.v1alpha1.EnrollmentService.Enroll:output_type -> tobenamed.agent.v1alpha1.EnrollResponse
-	5, // 6: tobenamed.agent.v1alpha1.EnrollmentService.RegisterReplica:output_type -> tobenamed.agent.v1alpha1.RegisterReplicaResponse
-	5, // [5:7] is the sub-list for method output_type
-	3, // [3:5] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	7, // 1: tobenamed.agent.v1alpha1.RegisterReplicaResponse.heartbeat_interval:type_name -> google.protobuf.Duration
+	7, // 2: tobenamed.agent.v1alpha1.RegisterReplicaResponse.replica_key_lifetime:type_name -> google.protobuf.Duration
+	0, // 3: tobenamed.agent.v1alpha1.Capabilities.backend_type:type_name -> tobenamed.agent.v1alpha1.BackendType
+	1, // 4: tobenamed.agent.v1alpha1.Capabilities.architectures:type_name -> tobenamed.agent.v1alpha1.Architecture
+	2, // 5: tobenamed.agent.v1alpha1.EnrollmentService.Enroll:input_type -> tobenamed.agent.v1alpha1.EnrollRequest
+	4, // 6: tobenamed.agent.v1alpha1.EnrollmentService.RegisterReplica:input_type -> tobenamed.agent.v1alpha1.RegisterReplicaRequest
+	3, // 7: tobenamed.agent.v1alpha1.EnrollmentService.Enroll:output_type -> tobenamed.agent.v1alpha1.EnrollResponse
+	5, // 8: tobenamed.agent.v1alpha1.EnrollmentService.RegisterReplica:output_type -> tobenamed.agent.v1alpha1.RegisterReplicaResponse
+	7, // [7:9] is the sub-list for method output_type
+	5, // [5:7] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_tobenamed_agent_v1alpha1_enrollment_proto_init() }

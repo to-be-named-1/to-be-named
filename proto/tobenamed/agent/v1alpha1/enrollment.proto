@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package tobenamed.agent.v1alpha1;
 
+import "google/protobuf/duration.proto";
+
 // Enrollment of a pool's agents and registration of agent replicas. These methods are the only ones not signed
 // with a replica key: Enroll is signed with the secret of a one-time enrollment token, and RegisterReplica with
 // an enrollment key.
@@ -52,7 +54,14 @@ message RegisterReplicaRequest {
   Capabilities capabilities = 7;
 }
 
-message RegisterReplicaResponse {}
+message RegisterReplicaResponse {
+  // The protocol major chosen for the session.
+  uint32 protocol_major = 1;
+  // How often the replica sends a heartbeat.
+  google.protobuf.Duration heartbeat_interval = 3;
+  // How long a replica key stays valid; the replica rotates its key before then.
+  google.protobuf.Duration replica_key_lifetime = 4;
+}
 
 // What a replica runs on, sent at registration.
 message Capabilities {
