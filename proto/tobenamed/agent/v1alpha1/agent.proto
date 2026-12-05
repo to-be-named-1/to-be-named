@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package tobenamed.agent.v1alpha1;
 
+import "tobenamed/agent/v1alpha1/work.proto";
+
 // Everything a registered replica does, signed with its replica key. State-bearing calls carry messages of one
 // kind, batched across attempts, each with its own sequence number and its own verdict in the response; a call
 // fails as a whole only when nothing in it can be processed.
@@ -56,9 +58,23 @@ message RetireReplicaRequest {}
 
 message RetireReplicaResponse {}
 
+// The replica is identified by the key that signs the request. A second long-poll from the same replica
+// replaces the first.
 message PollRequest {}
 
-message PollResponse {}
+// Everything pending for the replica, up to a size limit; empty when nothing became pending before the timeout.
+message PollResponse {
+  repeated PollItem items = 1;
+}
+
+// One signal of the long-poll.
+message PollItem {
+  oneof item {
+    Offer offer = 1;
+    Stop stop = 2;
+    Drain drain = 3;
+  }
+}
 
 message HeartbeatRequest {}
 
