@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package tobenamed.agent.v1alpha1;
+
+// Enrollment of a pool's agents and registration of agent replicas. These methods are the only ones not signed
+// with a replica key: Enroll is signed with the secret of a one-time enrollment token, and RegisterReplica with
+// an enrollment key.
+service EnrollmentService {
+  // Registers a long-lived enrollment key for a pool with a one-time enrollment token. The token's secret never
+  // travels: the request is signed with it, covering the new public key, and the response is signed with it,
+  // covering the control plane's root key, which the agent pins.
+  rpc Enroll(EnrollRequest) returns (EnrollResponse);
+
+  // Registers a replica key generated in memory by a starting replica and opens the replica's session. The
+  // request is signed with the enrollment key and proves possession of the replica key. The control plane
+  // chooses the highest protocol major both sides support, or refuses with the range it supports.
+  rpc RegisterReplica(RegisterReplicaRequest) returns (RegisterReplicaResponse);
+}
+
+message EnrollRequest {}
+
+message EnrollResponse {}
+
+message RegisterReplicaRequest {}
+
+message RegisterReplicaResponse {}
