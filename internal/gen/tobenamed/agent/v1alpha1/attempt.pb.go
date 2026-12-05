@@ -310,6 +310,145 @@ func (x *AttemptRef) GetAttemptId() string {
 	return ""
 }
 
+// Identifies a session: a warm container that runs successive attempts, each in a fresh process. A session
+// holds a lease like an attempt, without a task run or an outcome.
+type SessionRef struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The tenant the session belongs to, a UUID in its text form.
+	TenantId string `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	// The session, a UUID in its text form.
+	SessionId     string `protobuf:"bytes,2,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SessionRef) Reset() {
+	*x = SessionRef{}
+	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SessionRef) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SessionRef) ProtoMessage() {}
+
+func (x *SessionRef) ProtoReflect() protoreflect.Message {
+	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SessionRef.ProtoReflect.Descriptor instead.
+func (*SessionRef) Descriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *SessionRef) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *SessionRef) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+// What a lease is held by: an attempt or a session.
+type LeaseHolder struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Holder:
+	//
+	//	*LeaseHolder_Attempt
+	//	*LeaseHolder_Session
+	Holder        isLeaseHolder_Holder `protobuf_oneof:"holder"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LeaseHolder) Reset() {
+	*x = LeaseHolder{}
+	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaseHolder) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaseHolder) ProtoMessage() {}
+
+func (x *LeaseHolder) ProtoReflect() protoreflect.Message {
+	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaseHolder.ProtoReflect.Descriptor instead.
+func (*LeaseHolder) Descriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *LeaseHolder) GetHolder() isLeaseHolder_Holder {
+	if x != nil {
+		return x.Holder
+	}
+	return nil
+}
+
+func (x *LeaseHolder) GetAttempt() *AttemptRef {
+	if x != nil {
+		if x, ok := x.Holder.(*LeaseHolder_Attempt); ok {
+			return x.Attempt
+		}
+	}
+	return nil
+}
+
+func (x *LeaseHolder) GetSession() *SessionRef {
+	if x != nil {
+		if x, ok := x.Holder.(*LeaseHolder_Session); ok {
+			return x.Session
+		}
+	}
+	return nil
+}
+
+type isLeaseHolder_Holder interface {
+	isLeaseHolder_Holder()
+}
+
+type LeaseHolder_Attempt struct {
+	Attempt *AttemptRef `protobuf:"bytes,1,opt,name=attempt,proto3,oneof"`
+}
+
+type LeaseHolder_Session struct {
+	Session *SessionRef `protobuf:"bytes,2,opt,name=session,proto3,oneof"`
+}
+
+func (*LeaseHolder_Attempt) isLeaseHolder_Holder() {}
+
+func (*LeaseHolder_Session) isLeaseHolder_Holder() {}
+
 // An attempt's state, as the control plane records it.
 type AttemptState struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -326,7 +465,7 @@ type AttemptState struct {
 
 func (x *AttemptState) Reset() {
 	*x = AttemptState{}
-	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[1]
+	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -338,7 +477,7 @@ func (x *AttemptState) String() string {
 func (*AttemptState) ProtoMessage() {}
 
 func (x *AttemptState) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[1]
+	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -351,7 +490,7 @@ func (x *AttemptState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttemptState.ProtoReflect.Descriptor instead.
 func (*AttemptState) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{1}
+	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *AttemptState) GetPhase() AttemptPhase {
@@ -391,7 +530,16 @@ const file_tobenamed_agent_v1alpha1_attempt_proto_rawDesc = "" +
 	"AttemptRef\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1d\n" +
 	"\n" +
-	"attempt_id\x18\x02 \x01(\tR\tattemptId\"\xa5\x02\n" +
+	"attempt_id\x18\x02 \x01(\tR\tattemptId\"H\n" +
+	"\n" +
+	"SessionRef\x12\x1b\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x02 \x01(\tR\tsessionId\"\x9b\x01\n" +
+	"\vLeaseHolder\x12@\n" +
+	"\aattempt\x18\x01 \x01(\v2$.tobenamed.agent.v1alpha1.AttemptRefH\x00R\aattempt\x12@\n" +
+	"\asession\x18\x02 \x01(\v2$.tobenamed.agent.v1alpha1.SessionRefH\x00R\asessionB\b\n" +
+	"\x06holder\"\xa5\x02\n" +
 	"\fAttemptState\x12<\n" +
 	"\x05phase\x18\x01 \x01(\x0e2&.tobenamed.agent.v1alpha1.AttemptPhaseR\x05phase\x12F\n" +
 	"\tsub_state\x18\x02 \x01(\x0e2).tobenamed.agent.v1alpha1.AttemptSubStateR\bsubState\x12B\n" +
@@ -437,25 +585,29 @@ func file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP() []byte {
 }
 
 var file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_tobenamed_agent_v1alpha1_attempt_proto_goTypes = []any{
 	(AttemptPhase)(0),    // 0: tobenamed.agent.v1alpha1.AttemptPhase
 	(AttemptSubState)(0), // 1: tobenamed.agent.v1alpha1.AttemptSubState
 	(AttemptOutcome)(0),  // 2: tobenamed.agent.v1alpha1.AttemptOutcome
 	(FailureClass)(0),    // 3: tobenamed.agent.v1alpha1.FailureClass
 	(*AttemptRef)(nil),   // 4: tobenamed.agent.v1alpha1.AttemptRef
-	(*AttemptState)(nil), // 5: tobenamed.agent.v1alpha1.AttemptState
+	(*SessionRef)(nil),   // 5: tobenamed.agent.v1alpha1.SessionRef
+	(*LeaseHolder)(nil),  // 6: tobenamed.agent.v1alpha1.LeaseHolder
+	(*AttemptState)(nil), // 7: tobenamed.agent.v1alpha1.AttemptState
 }
 var file_tobenamed_agent_v1alpha1_attempt_proto_depIdxs = []int32{
-	0, // 0: tobenamed.agent.v1alpha1.AttemptState.phase:type_name -> tobenamed.agent.v1alpha1.AttemptPhase
-	1, // 1: tobenamed.agent.v1alpha1.AttemptState.sub_state:type_name -> tobenamed.agent.v1alpha1.AttemptSubState
-	2, // 2: tobenamed.agent.v1alpha1.AttemptState.outcome:type_name -> tobenamed.agent.v1alpha1.AttemptOutcome
-	3, // 3: tobenamed.agent.v1alpha1.AttemptState.failure_class:type_name -> tobenamed.agent.v1alpha1.FailureClass
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	4, // 0: tobenamed.agent.v1alpha1.LeaseHolder.attempt:type_name -> tobenamed.agent.v1alpha1.AttemptRef
+	5, // 1: tobenamed.agent.v1alpha1.LeaseHolder.session:type_name -> tobenamed.agent.v1alpha1.SessionRef
+	0, // 2: tobenamed.agent.v1alpha1.AttemptState.phase:type_name -> tobenamed.agent.v1alpha1.AttemptPhase
+	1, // 3: tobenamed.agent.v1alpha1.AttemptState.sub_state:type_name -> tobenamed.agent.v1alpha1.AttemptSubState
+	2, // 4: tobenamed.agent.v1alpha1.AttemptState.outcome:type_name -> tobenamed.agent.v1alpha1.AttemptOutcome
+	3, // 5: tobenamed.agent.v1alpha1.AttemptState.failure_class:type_name -> tobenamed.agent.v1alpha1.FailureClass
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_tobenamed_agent_v1alpha1_attempt_proto_init() }
@@ -463,13 +615,17 @@ func file_tobenamed_agent_v1alpha1_attempt_proto_init() {
 	if File_tobenamed_agent_v1alpha1_attempt_proto != nil {
 		return
 	}
+	file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[2].OneofWrappers = []any{
+		(*LeaseHolder_Attempt)(nil),
+		(*LeaseHolder_Session)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_attempt_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_attempt_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   2,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

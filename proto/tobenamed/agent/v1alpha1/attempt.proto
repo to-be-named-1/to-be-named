@@ -10,6 +10,23 @@ message AttemptRef {
   string attempt_id = 2;
 }
 
+// Identifies a session: a warm container that runs successive attempts, each in a fresh process. A session
+// holds a lease like an attempt, without a task run or an outcome.
+message SessionRef {
+  // The tenant the session belongs to, a UUID in its text form.
+  string tenant_id = 1;
+  // The session, a UUID in its text form.
+  string session_id = 2;
+}
+
+// What a lease is held by: an attempt or a session.
+message LeaseHolder {
+  oneof holder {
+    AttemptRef attempt = 1;
+    SessionRef session = 2;
+  }
+}
+
 // An attempt's state, as the control plane records it.
 message AttemptState {
   AttemptPhase phase = 1;
