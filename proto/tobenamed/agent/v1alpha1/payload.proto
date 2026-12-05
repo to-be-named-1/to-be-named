@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package tobenamed.agent.v1alpha1;
+
+// A message of another contract that the agent passes on without reading it, such as the execution part of a
+// unit specification or a commit request a unit staged. What units produce and read therefore changes with the
+// images the control plane selects, never with an agent upgrade.
+message Payload {
+  // The full name of the message type, such as "tobenamed.unit.v1alpha1.ExecutionSpec".
+  string type = 1;
+  // The major version of the contract the message belongs to.
+  uint32 major = 2;
+  // The message, in the protobuf binary encoding.
+  bytes data = 3;
+}
