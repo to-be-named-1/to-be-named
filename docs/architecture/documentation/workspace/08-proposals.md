@@ -25,6 +25,13 @@ Proposals raised and not yet confirmed; a confirmed proposal becomes a decision 
 - **Side-effect checks.** A check names its attempt and its step, which node code names uniquely within the task run. The answer states whether the attempt is current and not ended, the step's idempotency key, which the control plane derives from the task run and the step so that every attempt receives the same key, and any intent an earlier attempt recorded for the step.
 - **Pool reports.** The pool's reporter states free CPU, memory and GPUs and the number of units submitted and not yet started.
 
+### Credential scopes and secret references in the launch part (amends D65)
+
+[D65]({workspace}/decisions/Platform#65) lists what the launch part of a unit specification holds, including credential scopes, secret references and staging prefixes, without fixing their form. Proposed:
+- **Credential scopes.** Each scope is one prefix on one storage target with one access: read, or write, which allows creating and listing objects and nothing else ([D71]({workspace}/decisions/Platform#71)). The alternative groups a storage target's read and write prefixes in one scope.
+- **Storage targets in the launch part.** Each scope carries its storage target's identifier, storage kind and base location, so that agents mint credentials without configuration of their own for each storage target. The alternative is each agent configured with the storage targets it serves, kept in step with their registration by hand.
+- **Secret references.** A reference is a string the agent's secret manager resolves, such as a path or a resource name, so that the protocol is the same for every secret manager. The alternative is a structured reference naming the secret manager, the secret and its version.
+
 ### Two-level warehouse connection policy (amends D28)
 
 [D28]({workspace}/decisions/Platform#28) states that a connection without compute rights makes pushdown unavailable and the planner extracts instead. In Snowflake, however, reading data at all runs a query on a compute cluster, so a connection with no compute rights cannot be extracted from either. Proposed correction: two levels.
