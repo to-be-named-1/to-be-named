@@ -1,0 +1,93 @@
+syntax = "proto3";
+
+package tobenamed.agent.v1alpha1;
+
+// Everything a registered replica does, signed with its replica key. State-bearing calls carry messages of one
+// kind, batched across attempts, each with its own sequence number and its own verdict in the response; a call
+// fails as a whole only when nothing in it can be processed.
+service AgentService {
+  // Replaces the replica's key. The request is signed with the current key and proves possession of the new one;
+  // the previous key stays valid for one heartbeat, for requests in flight.
+  rpc RotateReplicaKey(RotateReplicaKeyRequest) returns (RotateReplicaKeyResponse);
+
+  // Ends the replica's session on a graceful shutdown: retires its key and ends its long-poll.
+  rpc RetireReplica(RetireReplicaRequest) returns (RetireReplicaResponse);
+
+  // The replica's long-poll. Returns as soon as anything is pending for the replica (offers, stops, drains and
+  // log requests), and otherwise returns empty after a timeout. Its items are best effort: the stop set in
+  // heartbeat responses is the guarantee.
+  rpc Poll(PollRequest) returns (PollResponse);
+
+  // Renews every lease the replica holds. The response carries the stop set, the attempts adopted and released,
+  // the drain state, the lease duration and the current nonce. Heartbeats are not sequence-numbered and are
+  // never retried.
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+
+  // Claims offered attempts. Each claim is answered claimed, with the launch part of the unit specification and
+  // the lease duration; taken, by another replica; or withdrawn.
+  rpc Claim(ClaimRequest) returns (ClaimResponse);
+
+  // Fetches an attempt's unit specification, for a replica that adopts the attempt or restarts.
+  rpc GetUnitSpecification(GetUnitSpecificationRequest) returns (GetUnitSpecificationResponse);
+
+  // Fetches a compiled plan by its content hash. The agent checks it against the hash and caches it.
+  rpc GetCompiledPlan(GetCompiledPlanRequest) returns (GetCompiledPlanResponse);
+
+  // Reports that attempts' units are running.
+  rpc ReportRunning(ReportRunningRequest) returns (ReportRunningResponse);
+
+  // Commits attempts' checkpoints. For each attempt the latest checkpoint wins and only it is kept.
+  rpc CommitCheckpoint(CommitCheckpointRequest) returns (CommitCheckpointResponse);
+
+  // Submits commit requests, each covering one commit unit and committed in its own transaction, with its own
+  // verdict: committed, fenced, quarantined, awaiting approval or refused.
+  rpc Commit(CommitRequest) returns (CommitResponse);
+
+  // Reports the end of attempts: outcome, failure class, exit status, resource use, durations and the unit's
+  // results.
+  rpc ReportEnd(ReportEndRequest) returns (ReportEndResponse);
+}
+
+message RotateReplicaKeyRequest {}
+
+message RotateReplicaKeyResponse {}
+
+message RetireReplicaRequest {}
+
+message RetireReplicaResponse {}
+
+message PollRequest {}
+
+message PollResponse {}
+
+message HeartbeatRequest {}
+
+message HeartbeatResponse {}
+
+message ClaimRequest {}
+
+message ClaimResponse {}
+
+message GetUnitSpecificationRequest {}
+
+message GetUnitSpecificationResponse {}
+
+message GetCompiledPlanRequest {}
+
+message GetCompiledPlanResponse {}
+
+message ReportRunningRequest {}
+
+message ReportRunningResponse {}
+
+message CommitCheckpointRequest {}
+
+message CommitCheckpointResponse {}
+
+message CommitRequest {}
+
+message CommitResponse {}
+
+message ReportEndRequest {}
+
+message ReportEndResponse {}
