@@ -17,9 +17,19 @@ service EnrollmentService {
   rpc RegisterReplica(RegisterReplicaRequest) returns (RegisterReplicaResponse);
 }
 
-message EnrollRequest {}
+message EnrollRequest {
+  // The identifier part of the enrollment token. The secret part signs the request and is never sent.
+  string token_id = 1;
+  // The new enrollment key: an Ed25519 public key, 32 bytes.
+  bytes enrollment_public_key = 2;
+}
 
-message EnrollResponse {}
+message EnrollResponse {
+  // Identifies the enrollment; the agent writes it to its key file with the enrollment key.
+  string enrollment_id = 1;
+  // The control plane's root key: an Ed25519 public key, 32 bytes, which the agent pins.
+  bytes control_plane_root_key = 2;
+}
 
 message RegisterReplicaRequest {}
 

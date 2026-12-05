@@ -22,9 +22,13 @@ const (
 )
 
 type EnrollRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The identifier part of the enrollment token. The secret part signs the request and is never sent.
+	TokenId string `protobuf:"bytes,1,opt,name=token_id,json=tokenId,proto3" json:"token_id,omitempty"`
+	// The new enrollment key: an Ed25519 public key, 32 bytes.
+	EnrollmentPublicKey []byte `protobuf:"bytes,2,opt,name=enrollment_public_key,json=enrollmentPublicKey,proto3" json:"enrollment_public_key,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *EnrollRequest) Reset() {
@@ -57,10 +61,28 @@ func (*EnrollRequest) Descriptor() ([]byte, []int) {
 	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{0}
 }
 
+func (x *EnrollRequest) GetTokenId() string {
+	if x != nil {
+		return x.TokenId
+	}
+	return ""
+}
+
+func (x *EnrollRequest) GetEnrollmentPublicKey() []byte {
+	if x != nil {
+		return x.EnrollmentPublicKey
+	}
+	return nil
+}
+
 type EnrollResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Identifies the enrollment; the agent writes it to its key file with the enrollment key.
+	EnrollmentId string `protobuf:"bytes,1,opt,name=enrollment_id,json=enrollmentId,proto3" json:"enrollment_id,omitempty"`
+	// The control plane's root key: an Ed25519 public key, 32 bytes, which the agent pins.
+	ControlPlaneRootKey []byte `protobuf:"bytes,2,opt,name=control_plane_root_key,json=controlPlaneRootKey,proto3" json:"control_plane_root_key,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *EnrollResponse) Reset() {
@@ -91,6 +113,20 @@ func (x *EnrollResponse) ProtoReflect() protoreflect.Message {
 // Deprecated: Use EnrollResponse.ProtoReflect.Descriptor instead.
 func (*EnrollResponse) Descriptor() ([]byte, []int) {
 	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *EnrollResponse) GetEnrollmentId() string {
+	if x != nil {
+		return x.EnrollmentId
+	}
+	return ""
+}
+
+func (x *EnrollResponse) GetControlPlaneRootKey() []byte {
+	if x != nil {
+		return x.ControlPlaneRootKey
+	}
+	return nil
 }
 
 type RegisterReplicaRequest struct {
@@ -169,9 +205,13 @@ var File_tobenamed_agent_v1alpha1_enrollment_proto protoreflect.FileDescriptor
 
 const file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc = "" +
 	"\n" +
-	")tobenamed/agent/v1alpha1/enrollment.proto\x12\x18tobenamed.agent.v1alpha1\"\x0f\n" +
-	"\rEnrollRequest\"\x10\n" +
-	"\x0eEnrollResponse\"\x18\n" +
+	")tobenamed/agent/v1alpha1/enrollment.proto\x12\x18tobenamed.agent.v1alpha1\"^\n" +
+	"\rEnrollRequest\x12\x19\n" +
+	"\btoken_id\x18\x01 \x01(\tR\atokenId\x122\n" +
+	"\x15enrollment_public_key\x18\x02 \x01(\fR\x13enrollmentPublicKey\"j\n" +
+	"\x0eEnrollResponse\x12#\n" +
+	"\renrollment_id\x18\x01 \x01(\tR\fenrollmentId\x123\n" +
+	"\x16control_plane_root_key\x18\x02 \x01(\fR\x13controlPlaneRootKey\"\x18\n" +
 	"\x16RegisterReplicaRequest\"\x19\n" +
 	"\x17RegisterReplicaResponse2\xe8\x01\n" +
 	"\x11EnrollmentService\x12[\n" +
