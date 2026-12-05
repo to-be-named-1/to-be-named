@@ -9,6 +9,13 @@ Proposals raised and not yet confirmed; a confirmed proposal becomes a decision 
 - **Nonces and signing keys.** The nonce, and the delegation of the control plane's current signing key, travel with the signatures in HTTP headers, never in protobuf messages, so that the signing wrapper around ConnectRPC handles them for every call. The alternative is a field in every response.
 - **Session timings.** The control plane sets the heartbeat interval and the lifetime of a replica key and returns them in its answer to a registration, so that they are configured in one place. The alternative is each agent's own configuration, kept in step with the control plane's by hand.
 
+### Attempt references and answers to state-bearing messages (amends D64)
+
+[D64]({workspace}/decisions/Platform#64) numbers state-bearing messages per attempt, has them carry the attempt's tenant, and fixes how a duplicate, an older number, a conflicting message and a message from a replica that is not the owner are answered, without fixing how a message names its attempt or how those answers are shaped. Proposed:
+- **Attempt reference.** A message names its attempt by the tenant and the attempt's identifier; the control plane finds the task run and the attempt number from the attempt's row. The alternative is the task run and the attempt number, the fencing token, which names the attempt with two values.
+- **Identifiers.** UUIDs travel in their text form, readable in logs and in the JSON encoding. The alternative is 16 bytes.
+- **Answers.** Every state-bearing call answers each message with one shared delivery status (applied, already applied, conflict, out of order or not the owner), and with its own result only when the message was applied. The alternative is each call listing the shared cases among its own results.
+
 ### Two-level warehouse connection policy (amends D28)
 
 [D28]({workspace}/decisions/Platform#28) states that a connection without compute rights makes pushdown unavailable and the planner extracts instead. In Snowflake, however, reading data at all runs a query on a compute cluster, so a connection with no compute rights cannot be extracted from either. Proposed correction: two levels.
