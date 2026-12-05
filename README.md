@@ -40,9 +40,11 @@ Python 3 for the documentation scripts, and GNU Make.
 | `make web-check` | `pnpm install --frozen-lockfile`, Biome, `tsc`, Vitest and the Vite build |
 | `make docs-check` | Structurizr validation and the documentation checks |
 | `make ir-check` | The IR schema and its conformance corpus |
+| `make proto-gen` | Generates Go code from `proto/` into `internal/gen` |
+| `make proto-check` | `buf lint`, `buf breaking` against `dev` and a check that `internal/gen` is current |
 | `make check` | All of the above |
 | `make help` | Every target |
 
 Pinned image tags live in `docker-compose.yml`; tool versions otherwise come from `go.mod`, `uv.lock`,
-`webapp/pnpm-lock.yaml`, `webapp/.nvmrc` and `.python-version`. CI runs the same targets, one workflow per stack,
-on changes to that stack's files.
+`webapp/pnpm-lock.yaml`, `webapp/.nvmrc` and `.python-version`, except buf's, which `tools/proto/buf.sh` pins.
+CI runs the same targets, one workflow per stack, on changes to that stack's files.
