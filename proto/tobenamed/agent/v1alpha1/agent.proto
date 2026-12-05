@@ -198,9 +198,28 @@ message GetCompiledPlanRequest {}
 
 message GetCompiledPlanResponse {}
 
-message ReportRunningRequest {}
+message ReportRunningRequest {
+  repeated Running reports = 1;
+}
 
-message ReportRunningResponse {}
+// Reports that an attempt's unit is running.
+message Running {
+  AttemptRef attempt = 1;
+  uint64 sequence = 2;
+}
+
+// The answers, in the order of the reports.
+message ReportRunningResponse {
+  repeated TransitionAnswer answers = 1;
+}
+
+// The answer to a state transition an agent reports.
+message TransitionAnswer {
+  Delivery delivery = 1;
+  // Whether the transition was applied. A refused transition is answered with the attempt's current state.
+  bool accepted = 2;
+  AttemptState state = 3;
+}
 
 message CommitCheckpointRequest {}
 
