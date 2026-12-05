@@ -24,9 +24,15 @@ const (
 )
 
 type RotateReplicaKeyRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The new replica key: an Ed25519 public key, 32 bytes. A key already known to the control plane is refused.
+	ReplicaPublicKey []byte `protobuf:"bytes,1,opt,name=replica_public_key,json=replicaPublicKey,proto3" json:"replica_public_key,omitempty"`
+	// Proof of possession of the new key: the Ed25519 signature, by the new key, over the bytes of
+	// "tobenamed.agent.v1alpha1.RotateReplicaKey", the replica's identifier and replica_public_key, each preceded
+	// by its length as a 4-byte big-endian integer.
+	ReplicaKeyProof []byte `protobuf:"bytes,2,opt,name=replica_key_proof,json=replicaKeyProof,proto3" json:"replica_key_proof,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *RotateReplicaKeyRequest) Reset() {
@@ -57,6 +63,20 @@ func (x *RotateReplicaKeyRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use RotateReplicaKeyRequest.ProtoReflect.Descriptor instead.
 func (*RotateReplicaKeyRequest) Descriptor() ([]byte, []int) {
 	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *RotateReplicaKeyRequest) GetReplicaPublicKey() []byte {
+	if x != nil {
+		return x.ReplicaPublicKey
+	}
+	return nil
+}
+
+func (x *RotateReplicaKeyRequest) GetReplicaKeyProof() []byte {
+	if x != nil {
+		return x.ReplicaKeyProof
+	}
+	return nil
 }
 
 type RotateReplicaKeyResponse struct {
@@ -1751,8 +1771,10 @@ var File_tobenamed_agent_v1alpha1_agent_proto protoreflect.FileDescriptor
 
 const file_tobenamed_agent_v1alpha1_agent_proto_rawDesc = "" +
 	"\n" +
-	"$tobenamed/agent/v1alpha1/agent.proto\x12\x18tobenamed.agent.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a&tobenamed/agent/v1alpha1/attempt.proto\x1a'tobenamed/agent/v1alpha1/delivery.proto\x1a%tobenamed/agent/v1alpha1/launch.proto\x1a#tobenamed/agent/v1alpha1/work.proto\"\x19\n" +
-	"\x17RotateReplicaKeyRequest\"\x1a\n" +
+	"$tobenamed/agent/v1alpha1/agent.proto\x12\x18tobenamed.agent.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a&tobenamed/agent/v1alpha1/attempt.proto\x1a'tobenamed/agent/v1alpha1/delivery.proto\x1a%tobenamed/agent/v1alpha1/launch.proto\x1a#tobenamed/agent/v1alpha1/work.proto\"s\n" +
+	"\x17RotateReplicaKeyRequest\x12,\n" +
+	"\x12replica_public_key\x18\x01 \x01(\fR\x10replicaPublicKey\x12*\n" +
+	"\x11replica_key_proof\x18\x02 \x01(\fR\x0freplicaKeyProof\"\x1a\n" +
 	"\x18RotateReplicaKeyResponse\"\x16\n" +
 	"\x14RetireReplicaRequest\"\x17\n" +
 	"\x15RetireReplicaResponse\"\r\n" +
