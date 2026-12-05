@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package tobenamed.agent.v1alpha1;
+
+// Identifies an attempt in every message about it.
+message AttemptRef {
+  // The tenant the attempt belongs to, a UUID in its text form.
+  string tenant_id = 1;
+  // The attempt, a UUID in its text form.
+  string attempt_id = 2;
+}
