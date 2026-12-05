@@ -16,6 +16,15 @@ Proposals raised and not yet confirmed; a confirmed proposal becomes a decision 
 - **Identifiers.** UUIDs travel in their text form, readable in logs and in the JSON encoding. The alternative is 16 bytes.
 - **Answers.** Every state-bearing call answers each message with one shared delivery status (applied, already applied, conflict, out of order or not the owner), and with its own result only when the message was applied. The alternative is each call listing the shared cases among its own results.
 
+### Drains, claims of sessions and side-effect checks (amends D64)
+
+[D64]({workspace}/decisions/Platform#64) carries drains on the long-poll and in heartbeats without defining them, numbers state-bearing messages per attempt while sessions are claimed like attempts, has the owner send the hash of an attempt's token in its claim ([D65]({workspace}/decisions/Platform#65)) without naming the hash, and makes the side-effect check of [D65]({workspace}/decisions/Platform#65) state-bearing without fixing its answer. Proposed:
+- **Drains.** A drain applies to one replica: it stops claiming new work, keeps running what it holds and acknowledges the drain in its next heartbeat. The alternative is a drain of the whole pool.
+- **Claims of sessions.** A session's claim carries no sequence number; a repeated claim by the session's owner is answered claimed again.
+- **Token hashes.** The hash of an attempt's or a session's token is SHA-256.
+- **Side-effect checks.** A check names its attempt and its step, which node code names uniquely within the task run. The answer states whether the attempt is current and not ended, the step's idempotency key, which the control plane derives from the task run and the step so that every attempt receives the same key, and any intent an earlier attempt recorded for the step.
+- **Pool reports.** The pool's reporter states free CPU, memory and GPUs and the number of units submitted and not yet started.
+
 ### Two-level warehouse connection policy (amends D28)
 
 [D28]({workspace}/decisions/Platform#28) states that a connection without compute rights makes pushdown unavailable and the planner extracts instead. In Snowflake, however, reading data at all runs a query on a compute cluster, so a connection with no compute rights cannot be extracted from either. Proposed correction: two levels.
