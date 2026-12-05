@@ -1056,8 +1056,10 @@ func (x *Withdrawn) GetReason() StopReason {
 	return StopReason_STOP_REASON_UNSPECIFIED
 }
 
+// Authorized by the replica's pool, so that a replica that adopts the attempt or session can fetch it.
 type GetUnitSpecificationRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	Holder        *LeaseHolder           `protobuf:"bytes,1,opt,name=holder,proto3" json:"holder,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1092,8 +1094,18 @@ func (*GetUnitSpecificationRequest) Descriptor() ([]byte, []int) {
 	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{18}
 }
 
+func (x *GetUnitSpecificationRequest) GetHolder() *LeaseHolder {
+	if x != nil {
+		return x.Holder
+	}
+	return nil
+}
+
 type GetUnitSpecificationResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Launch *LaunchSpec            `protobuf:"bytes,1,opt,name=launch,proto3" json:"launch,omitempty"`
+	// The execution part, read only by the unit; unset for a session, whose attempts each bring their own.
+	Execution     *Payload `protobuf:"bytes,2,opt,name=execution,proto3" json:"execution,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1126,6 +1138,20 @@ func (x *GetUnitSpecificationResponse) ProtoReflect() protoreflect.Message {
 // Deprecated: Use GetUnitSpecificationResponse.ProtoReflect.Descriptor instead.
 func (*GetUnitSpecificationResponse) Descriptor() ([]byte, []int) {
 	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *GetUnitSpecificationResponse) GetLaunch() *LaunchSpec {
+	if x != nil {
+		return x.Launch
+	}
+	return nil
+}
+
+func (x *GetUnitSpecificationResponse) GetExecution() *Payload {
+	if x != nil {
+		return x.Execution
+	}
+	return nil
 }
 
 type GetCompiledPlanRequest struct {
@@ -1771,7 +1797,7 @@ var File_tobenamed_agent_v1alpha1_agent_proto protoreflect.FileDescriptor
 
 const file_tobenamed_agent_v1alpha1_agent_proto_rawDesc = "" +
 	"\n" +
-	"$tobenamed/agent/v1alpha1/agent.proto\x12\x18tobenamed.agent.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a&tobenamed/agent/v1alpha1/attempt.proto\x1a'tobenamed/agent/v1alpha1/delivery.proto\x1a%tobenamed/agent/v1alpha1/launch.proto\x1a#tobenamed/agent/v1alpha1/work.proto\"s\n" +
+	"$tobenamed/agent/v1alpha1/agent.proto\x12\x18tobenamed.agent.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a&tobenamed/agent/v1alpha1/attempt.proto\x1a'tobenamed/agent/v1alpha1/delivery.proto\x1a%tobenamed/agent/v1alpha1/launch.proto\x1a&tobenamed/agent/v1alpha1/payload.proto\x1a#tobenamed/agent/v1alpha1/work.proto\"s\n" +
 	"\x17RotateReplicaKeyRequest\x12,\n" +
 	"\x12replica_public_key\x18\x01 \x01(\fR\x10replicaPublicKey\x12*\n" +
 	"\x11replica_key_proof\x18\x02 \x01(\fR\x0freplicaKeyProof\"\x1a\n" +
@@ -1828,9 +1854,12 @@ const file_tobenamed_agent_v1alpha1_agent_proto_rawDesc = "" +
 	"\x0elease_duration\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\rleaseDuration\"\a\n" +
 	"\x05Taken\"I\n" +
 	"\tWithdrawn\x12<\n" +
-	"\x06reason\x18\x01 \x01(\x0e2$.tobenamed.agent.v1alpha1.StopReasonR\x06reason\"\x1d\n" +
-	"\x1bGetUnitSpecificationRequest\"\x1e\n" +
-	"\x1cGetUnitSpecificationResponse\"\x18\n" +
+	"\x06reason\x18\x01 \x01(\x0e2$.tobenamed.agent.v1alpha1.StopReasonR\x06reason\"\\\n" +
+	"\x1bGetUnitSpecificationRequest\x12=\n" +
+	"\x06holder\x18\x01 \x01(\v2%.tobenamed.agent.v1alpha1.LeaseHolderR\x06holder\"\x9d\x01\n" +
+	"\x1cGetUnitSpecificationResponse\x12<\n" +
+	"\x06launch\x18\x01 \x01(\v2$.tobenamed.agent.v1alpha1.LaunchSpecR\x06launch\x12?\n" +
+	"\texecution\x18\x02 \x01(\v2!.tobenamed.agent.v1alpha1.PayloadR\texecution\"\x18\n" +
 	"\x16GetCompiledPlanRequest\"\x19\n" +
 	"\x17GetCompiledPlanResponse\"\x16\n" +
 	"\x14ReportRunningRequest\"\x17\n" +
@@ -1933,8 +1962,9 @@ var file_tobenamed_agent_v1alpha1_agent_proto_goTypes = []any{
 	(*Delivery)(nil),                     // 40: tobenamed.agent.v1alpha1.Delivery
 	(*LaunchSpec)(nil),                   // 41: tobenamed.agent.v1alpha1.LaunchSpec
 	(StopReason)(0),                      // 42: tobenamed.agent.v1alpha1.StopReason
-	(*AttemptRef)(nil),                   // 43: tobenamed.agent.v1alpha1.AttemptRef
-	(*timestamppb.Timestamp)(nil),        // 44: google.protobuf.Timestamp
+	(*Payload)(nil),                      // 43: tobenamed.agent.v1alpha1.Payload
+	(*AttemptRef)(nil),                   // 44: tobenamed.agent.v1alpha1.AttemptRef
+	(*timestamppb.Timestamp)(nil),        // 45: google.protobuf.Timestamp
 }
 var file_tobenamed_agent_v1alpha1_agent_proto_depIdxs = []int32{
 	6,  // 0: tobenamed.agent.v1alpha1.PollResponse.items:type_name -> tobenamed.agent.v1alpha1.PollItem
@@ -1959,41 +1989,44 @@ var file_tobenamed_agent_v1alpha1_agent_proto_depIdxs = []int32{
 	41, // 19: tobenamed.agent.v1alpha1.Claimed.launch:type_name -> tobenamed.agent.v1alpha1.LaunchSpec
 	39, // 20: tobenamed.agent.v1alpha1.Claimed.lease_duration:type_name -> google.protobuf.Duration
 	42, // 21: tobenamed.agent.v1alpha1.Withdrawn.reason:type_name -> tobenamed.agent.v1alpha1.StopReason
-	31, // 22: tobenamed.agent.v1alpha1.CheckSideEffectRequest.checks:type_name -> tobenamed.agent.v1alpha1.SideEffectCheck
-	43, // 23: tobenamed.agent.v1alpha1.SideEffectCheck.attempt:type_name -> tobenamed.agent.v1alpha1.AttemptRef
-	33, // 24: tobenamed.agent.v1alpha1.CheckSideEffectResponse.answers:type_name -> tobenamed.agent.v1alpha1.SideEffectAnswer
-	40, // 25: tobenamed.agent.v1alpha1.SideEffectAnswer.delivery:type_name -> tobenamed.agent.v1alpha1.Delivery
-	34, // 26: tobenamed.agent.v1alpha1.SideEffectAnswer.earlier_intent:type_name -> tobenamed.agent.v1alpha1.SideEffectIntent
-	44, // 27: tobenamed.agent.v1alpha1.SideEffectIntent.recorded_at:type_name -> google.protobuf.Timestamp
-	0,  // 28: tobenamed.agent.v1alpha1.AgentService.RotateReplicaKey:input_type -> tobenamed.agent.v1alpha1.RotateReplicaKeyRequest
-	2,  // 29: tobenamed.agent.v1alpha1.AgentService.RetireReplica:input_type -> tobenamed.agent.v1alpha1.RetireReplicaRequest
-	4,  // 30: tobenamed.agent.v1alpha1.AgentService.Poll:input_type -> tobenamed.agent.v1alpha1.PollRequest
-	7,  // 31: tobenamed.agent.v1alpha1.AgentService.Heartbeat:input_type -> tobenamed.agent.v1alpha1.HeartbeatRequest
-	11, // 32: tobenamed.agent.v1alpha1.AgentService.Claim:input_type -> tobenamed.agent.v1alpha1.ClaimRequest
-	18, // 33: tobenamed.agent.v1alpha1.AgentService.GetUnitSpecification:input_type -> tobenamed.agent.v1alpha1.GetUnitSpecificationRequest
-	20, // 34: tobenamed.agent.v1alpha1.AgentService.GetCompiledPlan:input_type -> tobenamed.agent.v1alpha1.GetCompiledPlanRequest
-	22, // 35: tobenamed.agent.v1alpha1.AgentService.ReportRunning:input_type -> tobenamed.agent.v1alpha1.ReportRunningRequest
-	24, // 36: tobenamed.agent.v1alpha1.AgentService.CommitCheckpoint:input_type -> tobenamed.agent.v1alpha1.CommitCheckpointRequest
-	30, // 37: tobenamed.agent.v1alpha1.AgentService.CheckSideEffect:input_type -> tobenamed.agent.v1alpha1.CheckSideEffectRequest
-	26, // 38: tobenamed.agent.v1alpha1.AgentService.Commit:input_type -> tobenamed.agent.v1alpha1.CommitRequest
-	28, // 39: tobenamed.agent.v1alpha1.AgentService.ReportEnd:input_type -> tobenamed.agent.v1alpha1.ReportEndRequest
-	1,  // 40: tobenamed.agent.v1alpha1.AgentService.RotateReplicaKey:output_type -> tobenamed.agent.v1alpha1.RotateReplicaKeyResponse
-	3,  // 41: tobenamed.agent.v1alpha1.AgentService.RetireReplica:output_type -> tobenamed.agent.v1alpha1.RetireReplicaResponse
-	5,  // 42: tobenamed.agent.v1alpha1.AgentService.Poll:output_type -> tobenamed.agent.v1alpha1.PollResponse
-	9,  // 43: tobenamed.agent.v1alpha1.AgentService.Heartbeat:output_type -> tobenamed.agent.v1alpha1.HeartbeatResponse
-	13, // 44: tobenamed.agent.v1alpha1.AgentService.Claim:output_type -> tobenamed.agent.v1alpha1.ClaimResponse
-	19, // 45: tobenamed.agent.v1alpha1.AgentService.GetUnitSpecification:output_type -> tobenamed.agent.v1alpha1.GetUnitSpecificationResponse
-	21, // 46: tobenamed.agent.v1alpha1.AgentService.GetCompiledPlan:output_type -> tobenamed.agent.v1alpha1.GetCompiledPlanResponse
-	23, // 47: tobenamed.agent.v1alpha1.AgentService.ReportRunning:output_type -> tobenamed.agent.v1alpha1.ReportRunningResponse
-	25, // 48: tobenamed.agent.v1alpha1.AgentService.CommitCheckpoint:output_type -> tobenamed.agent.v1alpha1.CommitCheckpointResponse
-	32, // 49: tobenamed.agent.v1alpha1.AgentService.CheckSideEffect:output_type -> tobenamed.agent.v1alpha1.CheckSideEffectResponse
-	27, // 50: tobenamed.agent.v1alpha1.AgentService.Commit:output_type -> tobenamed.agent.v1alpha1.CommitResponse
-	29, // 51: tobenamed.agent.v1alpha1.AgentService.ReportEnd:output_type -> tobenamed.agent.v1alpha1.ReportEndResponse
-	40, // [40:52] is the sub-list for method output_type
-	28, // [28:40] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	38, // 22: tobenamed.agent.v1alpha1.GetUnitSpecificationRequest.holder:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
+	41, // 23: tobenamed.agent.v1alpha1.GetUnitSpecificationResponse.launch:type_name -> tobenamed.agent.v1alpha1.LaunchSpec
+	43, // 24: tobenamed.agent.v1alpha1.GetUnitSpecificationResponse.execution:type_name -> tobenamed.agent.v1alpha1.Payload
+	31, // 25: tobenamed.agent.v1alpha1.CheckSideEffectRequest.checks:type_name -> tobenamed.agent.v1alpha1.SideEffectCheck
+	44, // 26: tobenamed.agent.v1alpha1.SideEffectCheck.attempt:type_name -> tobenamed.agent.v1alpha1.AttemptRef
+	33, // 27: tobenamed.agent.v1alpha1.CheckSideEffectResponse.answers:type_name -> tobenamed.agent.v1alpha1.SideEffectAnswer
+	40, // 28: tobenamed.agent.v1alpha1.SideEffectAnswer.delivery:type_name -> tobenamed.agent.v1alpha1.Delivery
+	34, // 29: tobenamed.agent.v1alpha1.SideEffectAnswer.earlier_intent:type_name -> tobenamed.agent.v1alpha1.SideEffectIntent
+	45, // 30: tobenamed.agent.v1alpha1.SideEffectIntent.recorded_at:type_name -> google.protobuf.Timestamp
+	0,  // 31: tobenamed.agent.v1alpha1.AgentService.RotateReplicaKey:input_type -> tobenamed.agent.v1alpha1.RotateReplicaKeyRequest
+	2,  // 32: tobenamed.agent.v1alpha1.AgentService.RetireReplica:input_type -> tobenamed.agent.v1alpha1.RetireReplicaRequest
+	4,  // 33: tobenamed.agent.v1alpha1.AgentService.Poll:input_type -> tobenamed.agent.v1alpha1.PollRequest
+	7,  // 34: tobenamed.agent.v1alpha1.AgentService.Heartbeat:input_type -> tobenamed.agent.v1alpha1.HeartbeatRequest
+	11, // 35: tobenamed.agent.v1alpha1.AgentService.Claim:input_type -> tobenamed.agent.v1alpha1.ClaimRequest
+	18, // 36: tobenamed.agent.v1alpha1.AgentService.GetUnitSpecification:input_type -> tobenamed.agent.v1alpha1.GetUnitSpecificationRequest
+	20, // 37: tobenamed.agent.v1alpha1.AgentService.GetCompiledPlan:input_type -> tobenamed.agent.v1alpha1.GetCompiledPlanRequest
+	22, // 38: tobenamed.agent.v1alpha1.AgentService.ReportRunning:input_type -> tobenamed.agent.v1alpha1.ReportRunningRequest
+	24, // 39: tobenamed.agent.v1alpha1.AgentService.CommitCheckpoint:input_type -> tobenamed.agent.v1alpha1.CommitCheckpointRequest
+	30, // 40: tobenamed.agent.v1alpha1.AgentService.CheckSideEffect:input_type -> tobenamed.agent.v1alpha1.CheckSideEffectRequest
+	26, // 41: tobenamed.agent.v1alpha1.AgentService.Commit:input_type -> tobenamed.agent.v1alpha1.CommitRequest
+	28, // 42: tobenamed.agent.v1alpha1.AgentService.ReportEnd:input_type -> tobenamed.agent.v1alpha1.ReportEndRequest
+	1,  // 43: tobenamed.agent.v1alpha1.AgentService.RotateReplicaKey:output_type -> tobenamed.agent.v1alpha1.RotateReplicaKeyResponse
+	3,  // 44: tobenamed.agent.v1alpha1.AgentService.RetireReplica:output_type -> tobenamed.agent.v1alpha1.RetireReplicaResponse
+	5,  // 45: tobenamed.agent.v1alpha1.AgentService.Poll:output_type -> tobenamed.agent.v1alpha1.PollResponse
+	9,  // 46: tobenamed.agent.v1alpha1.AgentService.Heartbeat:output_type -> tobenamed.agent.v1alpha1.HeartbeatResponse
+	13, // 47: tobenamed.agent.v1alpha1.AgentService.Claim:output_type -> tobenamed.agent.v1alpha1.ClaimResponse
+	19, // 48: tobenamed.agent.v1alpha1.AgentService.GetUnitSpecification:output_type -> tobenamed.agent.v1alpha1.GetUnitSpecificationResponse
+	21, // 49: tobenamed.agent.v1alpha1.AgentService.GetCompiledPlan:output_type -> tobenamed.agent.v1alpha1.GetCompiledPlanResponse
+	23, // 50: tobenamed.agent.v1alpha1.AgentService.ReportRunning:output_type -> tobenamed.agent.v1alpha1.ReportRunningResponse
+	25, // 51: tobenamed.agent.v1alpha1.AgentService.CommitCheckpoint:output_type -> tobenamed.agent.v1alpha1.CommitCheckpointResponse
+	32, // 52: tobenamed.agent.v1alpha1.AgentService.CheckSideEffect:output_type -> tobenamed.agent.v1alpha1.CheckSideEffectResponse
+	27, // 53: tobenamed.agent.v1alpha1.AgentService.Commit:output_type -> tobenamed.agent.v1alpha1.CommitResponse
+	29, // 54: tobenamed.agent.v1alpha1.AgentService.ReportEnd:output_type -> tobenamed.agent.v1alpha1.ReportEndResponse
+	43, // [43:55] is the sub-list for method output_type
+	31, // [31:43] is the sub-list for method input_type
+	31, // [31:31] is the sub-list for extension type_name
+	31, // [31:31] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_tobenamed_agent_v1alpha1_agent_proto_init() }
@@ -2004,6 +2037,7 @@ func file_tobenamed_agent_v1alpha1_agent_proto_init() {
 	file_tobenamed_agent_v1alpha1_attempt_proto_init()
 	file_tobenamed_agent_v1alpha1_delivery_proto_init()
 	file_tobenamed_agent_v1alpha1_launch_proto_init()
+	file_tobenamed_agent_v1alpha1_payload_proto_init()
 	file_tobenamed_agent_v1alpha1_work_proto_init()
 	file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[6].OneofWrappers = []any{
 		(*PollItem_Offer)(nil),

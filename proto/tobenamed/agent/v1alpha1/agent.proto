@@ -7,6 +7,7 @@ import "google/protobuf/timestamp.proto";
 import "tobenamed/agent/v1alpha1/attempt.proto";
 import "tobenamed/agent/v1alpha1/delivery.proto";
 import "tobenamed/agent/v1alpha1/launch.proto";
+import "tobenamed/agent/v1alpha1/payload.proto";
 import "tobenamed/agent/v1alpha1/work.proto";
 
 // Everything a registered replica does, signed with its replica key. State-bearing calls carry messages of one
@@ -182,9 +183,16 @@ message Withdrawn {
   StopReason reason = 1;
 }
 
-message GetUnitSpecificationRequest {}
+// Authorized by the replica's pool, so that a replica that adopts the attempt or session can fetch it.
+message GetUnitSpecificationRequest {
+  LeaseHolder holder = 1;
+}
 
-message GetUnitSpecificationResponse {}
+message GetUnitSpecificationResponse {
+  LaunchSpec launch = 1;
+  // The execution part, read only by the unit; unset for a session, whose attempts each bring their own.
+  Payload execution = 2;
+}
 
 message GetCompiledPlanRequest {}
 
