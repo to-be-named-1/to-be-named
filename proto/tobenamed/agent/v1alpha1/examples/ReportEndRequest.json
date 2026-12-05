@@ -1,0 +1,49 @@
+{
+  "reports": [
+    {
+      "attempt": {
+        "tenantId": "0190f1c2-7a3e-7c1d-9b2a-4f6e8d0c1a01",
+        "attemptId": "0190f1c4-1b2c-7d3e-8f40-5a6b7c8d9e02"
+      },
+      "sequence": "6",
+      "outcome": "ATTEMPT_OUTCOME_COMMITTED",
+      "exitStatus": 0,
+      "peakMemoryBytes": "3221225472",
+      "cpuTime": "512.250s",
+      "durations": {
+        "imagePull": "4.100s",
+        "start": "2.300s",
+        "run": "301.500s"
+      },
+      "resultsInline": {
+        "type": "tobenamed.unit.v1alpha1.UnitResults",
+        "major": 1,
+        "data": "WltcXV5fYGFiY2RlZmdoaQ=="
+      }
+    },
+    {
+      "attempt": {
+        "tenantId": "0190f1c2-7a3e-7c1d-9b2a-4f6e8d0c1a01",
+        "attemptId": "0190f1c4-1b2c-7d3e-8f40-5a6b7c8d9e03"
+      },
+      "sequence": "3",
+      "outcome": "ATTEMPT_OUTCOME_FAILED",
+      "failureClass": "FAILURE_CLASS_TASK_ERROR",
+      "errorCode": "node.import_error",
+      "errorMessage": "module 'pandas' has no attribute 'read_parquett'",
+      "exitStatus": 1,
+      "peakMemoryBytes": "268435456",
+      "cpuTime": "1.200s",
+      "durations": {
+        "imagePull": "0s",
+        "start": "1.900s",
+        "run": "2.400s"
+      },
+      "resultsLocation": {
+        "storageTargetId": "0190f1c0-0a1b-7c2d-8e3f-405162738405",
+        "path": "0190f1c2-7a3e-7c1d-9b2a-4f6e8d0c1a01/projects/0190f1c1-1a2b-7c3d-8e4f-506172839406/attempts/0190f1c4-1b2c-7d3e-8f40-5a6b7c8d9e03/results.binpb",
+        "sha256": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoM="
+      }
+    }
+  ]
+}

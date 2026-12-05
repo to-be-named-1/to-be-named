@@ -1,0 +1,23 @@
+{
+  "claims": [
+    {
+      "holder": {
+        "attempt": {
+          "tenantId": "0190f1c2-7a3e-7c1d-9b2a-4f6e8d0c1a01",
+          "attemptId": "0190f1c4-1b2c-7d3e-8f40-5a6b7c8d9e02"
+        }
+      },
+      "sequence": "1",
+      "tokenHash": "CgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCk="
+    },
+    {
+      "holder": {
+        "session": {
+          "tenantId": "0190f1c2-7a3e-7c1d-9b2a-4f6e8d0c1a01",
+          "sessionId": "0190f1c5-2c3d-7e4f-9051-6b7c8d9e0f04"
+        }
+      },
+      "tokenHash": "FBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM="
+    }
+  ]
+}

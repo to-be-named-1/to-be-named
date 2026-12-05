@@ -1,0 +1,10 @@
+{
+  "answers": [
+    {
+      "delivery": {
+        "status": "DELIVERY_STATUS_ALREADY_APPLIED",
+        "lastAppliedSequence": "5"
+      }
+    }
+  ]
+}

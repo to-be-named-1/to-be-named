@@ -1,0 +1,15 @@
+{
+  "answers": [
+    {
+      "delivery": {
+        "status": "DELIVERY_STATUS_APPLIED"
+      },
+      "current": true,
+      "idempotencyKey": "0190f1c7-4e5f-7061-8273-8d9e0f1a2b08:notify-finance",
+      "earlierIntent": {
+        "attemptId": "0190f1c4-1b2c-7d3e-8f40-5a6b7c8d9e01",
+        "recordedAt": "2026-12-05T09:30:00Z"
+      }
+    }
+  ]
+}
