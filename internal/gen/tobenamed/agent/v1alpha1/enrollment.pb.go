@@ -563,6 +563,62 @@ func (x *RootKeyRotation) GetSignature() []byte {
 	return nil
 }
 
+// Error detail of a registration refused because the replica supports none of the control plane's protocol
+// majors.
+type SupportedProtocolMajors struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The lowest major the control plane supports.
+	Min uint32 `protobuf:"varint,1,opt,name=min,proto3" json:"min,omitempty"`
+	// The highest major the control plane supports.
+	Max           uint32 `protobuf:"varint,2,opt,name=max,proto3" json:"max,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SupportedProtocolMajors) Reset() {
+	*x = SupportedProtocolMajors{}
+	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SupportedProtocolMajors) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SupportedProtocolMajors) ProtoMessage() {}
+
+func (x *SupportedProtocolMajors) ProtoReflect() protoreflect.Message {
+	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SupportedProtocolMajors.ProtoReflect.Descriptor instead.
+func (*SupportedProtocolMajors) Descriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *SupportedProtocolMajors) GetMin() uint32 {
+	if x != nil {
+		return x.Min
+	}
+	return 0
+}
+
+func (x *SupportedProtocolMajors) GetMax() uint32 {
+	if x != nil {
+		return x.Max
+	}
+	return 0
+}
+
 var File_tobenamed_agent_v1alpha1_enrollment_proto protoreflect.FileDescriptor
 
 const file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc = "" +
@@ -598,7 +654,10 @@ const file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc = "" +
 	"\runit_endpoint\x18\a \x01(\tR\funitEndpoint\"J\n" +
 	"\x0fRootKeyRotation\x12\x19\n" +
 	"\broot_key\x18\x01 \x01(\fR\arootKey\x12\x1c\n" +
-	"\tsignature\x18\x02 \x01(\fR\tsignature*i\n" +
+	"\tsignature\x18\x02 \x01(\fR\tsignature\"=\n" +
+	"\x17SupportedProtocolMajors\x12\x10\n" +
+	"\x03min\x18\x01 \x01(\rR\x03min\x12\x10\n" +
+	"\x03max\x18\x02 \x01(\rR\x03max*i\n" +
 	"\vBackendType\x12\x1c\n" +
 	"\x18BACKEND_TYPE_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17BACKEND_TYPE_KUBERNETES\x10\x01\x12\x1f\n" +
@@ -625,7 +684,7 @@ func file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP() []byte {
 }
 
 var file_tobenamed_agent_v1alpha1_enrollment_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_tobenamed_agent_v1alpha1_enrollment_proto_goTypes = []any{
 	(BackendType)(0),                // 0: tobenamed.agent.v1alpha1.BackendType
 	(Architecture)(0),               // 1: tobenamed.agent.v1alpha1.Architecture
@@ -635,13 +694,14 @@ var file_tobenamed_agent_v1alpha1_enrollment_proto_goTypes = []any{
 	(*RegisterReplicaResponse)(nil), // 5: tobenamed.agent.v1alpha1.RegisterReplicaResponse
 	(*Capabilities)(nil),            // 6: tobenamed.agent.v1alpha1.Capabilities
 	(*RootKeyRotation)(nil),         // 7: tobenamed.agent.v1alpha1.RootKeyRotation
-	(*durationpb.Duration)(nil),     // 8: google.protobuf.Duration
+	(*SupportedProtocolMajors)(nil), // 8: tobenamed.agent.v1alpha1.SupportedProtocolMajors
+	(*durationpb.Duration)(nil),     // 9: google.protobuf.Duration
 }
 var file_tobenamed_agent_v1alpha1_enrollment_proto_depIdxs = []int32{
 	6, // 0: tobenamed.agent.v1alpha1.RegisterReplicaRequest.capabilities:type_name -> tobenamed.agent.v1alpha1.Capabilities
 	7, // 1: tobenamed.agent.v1alpha1.RegisterReplicaResponse.root_key_chain:type_name -> tobenamed.agent.v1alpha1.RootKeyRotation
-	8, // 2: tobenamed.agent.v1alpha1.RegisterReplicaResponse.heartbeat_interval:type_name -> google.protobuf.Duration
-	8, // 3: tobenamed.agent.v1alpha1.RegisterReplicaResponse.replica_key_lifetime:type_name -> google.protobuf.Duration
+	9, // 2: tobenamed.agent.v1alpha1.RegisterReplicaResponse.heartbeat_interval:type_name -> google.protobuf.Duration
+	9, // 3: tobenamed.agent.v1alpha1.RegisterReplicaResponse.replica_key_lifetime:type_name -> google.protobuf.Duration
 	0, // 4: tobenamed.agent.v1alpha1.Capabilities.backend_type:type_name -> tobenamed.agent.v1alpha1.BackendType
 	1, // 5: tobenamed.agent.v1alpha1.Capabilities.architectures:type_name -> tobenamed.agent.v1alpha1.Architecture
 	2, // 6: tobenamed.agent.v1alpha1.EnrollmentService.Enroll:input_type -> tobenamed.agent.v1alpha1.EnrollRequest
@@ -666,7 +726,7 @@ func file_tobenamed_agent_v1alpha1_enrollment_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

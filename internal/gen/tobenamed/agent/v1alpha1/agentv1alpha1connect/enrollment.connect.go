@@ -56,7 +56,8 @@ type EnrollmentServiceClient interface {
 	Enroll(context.Context, *v1alpha1.EnrollRequest) (*v1alpha1.EnrollResponse, error)
 	// Registers a replica key generated in memory by a starting replica and opens the replica's session. The
 	// request is signed with the enrollment key and proves possession of the replica key. The control plane
-	// chooses the highest protocol major both sides support, or refuses with the range it supports.
+	// chooses the highest protocol major both sides support, or refuses with failed_precondition and a
+	// SupportedProtocolMajors detail.
 	RegisterReplica(context.Context, *v1alpha1.RegisterReplicaRequest) (*v1alpha1.RegisterReplicaResponse, error)
 }
 
@@ -75,7 +76,8 @@ type EnrollmentServiceHandler interface {
 	Enroll(context.Context, *v1alpha1.EnrollRequest) (*v1alpha1.EnrollResponse, error)
 	// Registers a replica key generated in memory by a starting replica and opens the replica's session. The
 	// request is signed with the enrollment key and proves possession of the replica key. The control plane
-	// chooses the highest protocol major both sides support, or refuses with the range it supports.
+	// chooses the highest protocol major both sides support, or refuses with failed_precondition and a
+	// SupportedProtocolMajors detail.
 	RegisterReplica(context.Context, *v1alpha1.RegisterReplicaRequest) (*v1alpha1.RegisterReplicaResponse, error)
 }
 

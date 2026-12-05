@@ -15,7 +15,8 @@ service EnrollmentService {
 
   // Registers a replica key generated in memory by a starting replica and opens the replica's session. The
   // request is signed with the enrollment key and proves possession of the replica key. The control plane
-  // chooses the highest protocol major both sides support, or refuses with the range it supports.
+  // chooses the highest protocol major both sides support, or refuses with failed_precondition and a
+  // SupportedProtocolMajors detail.
   rpc RegisterReplica(RegisterReplicaRequest) returns (RegisterReplicaResponse);
 }
 
@@ -106,4 +107,13 @@ message RootKeyRotation {
   // The Ed25519 signature, by the previous root key, over the bytes of
   // "tobenamed.agent.v1alpha1.RootKeyRotation" followed by root_key.
   bytes signature = 2;
+}
+
+// Error detail of a registration refused because the replica supports none of the control plane's protocol
+// majors.
+message SupportedProtocolMajors {
+  // The lowest major the control plane supports.
+  uint32 min = 1;
+  // The highest major the control plane supports.
+  uint32 max = 2;
 }
