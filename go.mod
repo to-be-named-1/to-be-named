@@ -10,6 +10,12 @@ require (
 	github.com/google/go-cmp v0.7.0
 )
 
-require google.golang.org/protobuf v1.36.12 // indirect
+require (
+	connectrpc.com/connect/v2 v2.0.2 // indirect
+	google.golang.org/protobuf v1.36.12 // indirect
+)
 
-tool google.golang.org/protobuf/cmd/protoc-gen-go
+tool (
+	connectrpc.com/connect/v2/cmd/protoc-gen-connect-go
+	google.golang.org/protobuf/cmd/protoc-gen-go
+)
