@@ -32,6 +32,15 @@ Proposals raised and not yet confirmed; a confirmed proposal becomes a decision 
 - **Storage targets in the launch part.** Each scope carries its storage target's identifier, storage kind and base location, so that agents mint credentials without configuration of their own for each storage target. The alternative is each agent configured with the storage targets it serves, kept in step with their registration by hand.
 - **Secret references.** A reference is a string the agent's secret manager resolves, such as a path or a resource name, so that the protocol is the same for every secret manager. The alternative is a structured reference naming the secret manager, the secret and its version.
 
+### Unit output passed through the agent, and end reports (amends D64)
+
+[D64]({workspace}/decisions/Platform#64) has commit requests carry each output's dataset, partitions, manifest, contract, quality-gate results and read records, and end reports carry the unit's results as one typed field whose variant depends on the kind of unit. Units write both, and the agent hands them to the control plane without reading them. Proposed:
+- **Unit output passed through unread.** Commit requests, checkpoint commits and results travel in the agent protocol as a payload naming its message type and the major of its contract, with the message's bytes, as the execution part does ([D65]({workspace}/decisions/Platform#65)); their messages are defined with the unit's contracts. What units produce then changes with the images the control plane selects, never with an agent upgrade. The alternative types every field in the agent protocol, so that any change to what units produce needs an agent upgrade.
+- **Error codes.** The structured error code of an end report is a dotted string, such as `node.import_error`, so that the runtime, the SDK and plugins add codes without a change to the protocol. The alternative is a closed list in the protocol.
+- **Measured durations.** The agent measures the pull of the image, the start of the unit and its run.
+- **Key rotation.** A rotation proves possession of the new replica key as a registration does, over a context string of its own, so that a registration's proof cannot serve as a rotation's.
+- **Concurrent attempts of a session.** A session's launch part states how many attempts it runs at once, one by default ([D50]({workspace}/decisions/Platform#50)).
+
 ### Two-level warehouse connection policy (amends D28)
 
 [D28]({workspace}/decisions/Platform#28) states that a connection without compute rights makes pushdown unavailable and the planner extracts instead. In Snowflake, however, reading data at all runs a query on a compute cluster, so a connection with no compute rights cannot be extracted from either. Proposed correction: two levels.
