@@ -23,6 +23,67 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type CommitStatus int32
+
+const (
+	CommitStatus_COMMIT_STATUS_UNSPECIFIED CommitStatus = 0
+	CommitStatus_COMMIT_STATUS_COMMITTED   CommitStatus = 1
+	// A newer attempt of the task run superseded the attempt.
+	CommitStatus_COMMIT_STATUS_FENCED CommitStatus = 2
+	// A quality gate failed; the version is kept in quarantine.
+	CommitStatus_COMMIT_STATUS_QUARANTINED CommitStatus = 3
+	// The commit awaits an approval; the attempt ends held and the control plane completes the commit later.
+	CommitStatus_COMMIT_STATUS_AWAITING_APPROVAL CommitStatus = 4
+	CommitStatus_COMMIT_STATUS_REFUSED           CommitStatus = 5
+)
+
+// Enum value maps for CommitStatus.
+var (
+	CommitStatus_name = map[int32]string{
+		0: "COMMIT_STATUS_UNSPECIFIED",
+		1: "COMMIT_STATUS_COMMITTED",
+		2: "COMMIT_STATUS_FENCED",
+		3: "COMMIT_STATUS_QUARANTINED",
+		4: "COMMIT_STATUS_AWAITING_APPROVAL",
+		5: "COMMIT_STATUS_REFUSED",
+	}
+	CommitStatus_value = map[string]int32{
+		"COMMIT_STATUS_UNSPECIFIED":       0,
+		"COMMIT_STATUS_COMMITTED":         1,
+		"COMMIT_STATUS_FENCED":            2,
+		"COMMIT_STATUS_QUARANTINED":       3,
+		"COMMIT_STATUS_AWAITING_APPROVAL": 4,
+		"COMMIT_STATUS_REFUSED":           5,
+	}
+)
+
+func (x CommitStatus) Enum() *CommitStatus {
+	p := new(CommitStatus)
+	*p = x
+	return p
+}
+
+func (x CommitStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CommitStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_tobenamed_agent_v1alpha1_agent_proto_enumTypes[0].Descriptor()
+}
+
+func (CommitStatus) Type() protoreflect.EnumType {
+	return &file_tobenamed_agent_v1alpha1_agent_proto_enumTypes[0]
+}
+
+func (x CommitStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CommitStatus.Descriptor instead.
+func (CommitStatus) EnumDescriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{0}
+}
+
 type RotateReplicaKeyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The new replica key: an Ed25519 public key, 32 bytes. A key already known to the control plane is refused.
@@ -1504,6 +1565,7 @@ func (*CommitCheckpointResponse) Descriptor() ([]byte, []int) {
 
 type CommitRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	Commits       []*StagedCommit        `protobuf:"bytes,1,rep,name=commits,proto3" json:"commits,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1538,15 +1600,91 @@ func (*CommitRequest) Descriptor() ([]byte, []int) {
 	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{28}
 }
 
+func (x *CommitRequest) GetCommits() []*StagedCommit {
+	if x != nil {
+		return x.Commits
+	}
+	return nil
+}
+
+// One commit request a unit staged, covering one commit unit: one dataset, one publication group, one append to
+// an open partition or one artifact bound to no dataset. Commit requests of one attempt are independent, so
+// they carry no sequence number; a repeated request is answered from its commit record.
+type StagedCommit struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Attempt *AttemptRef            `protobuf:"bytes,1,opt,name=attempt,proto3" json:"attempt,omitempty"`
+	// The commit unit, as the execution part names it. With the attempt, it identifies the request, so that a
+	// request rebuilt from staging is the same request.
+	CommitUnit string `protobuf:"bytes,2,opt,name=commit_unit,json=commitUnit,proto3" json:"commit_unit,omitempty"`
+	// The commit request as the unit wrote it, with the outputs, manifests, contracts, quality-gate results and
+	// read records the control plane checks and commits.
+	Request       *Payload `protobuf:"bytes,3,opt,name=request,proto3" json:"request,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StagedCommit) Reset() {
+	*x = StagedCommit{}
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StagedCommit) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StagedCommit) ProtoMessage() {}
+
+func (x *StagedCommit) ProtoReflect() protoreflect.Message {
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StagedCommit.ProtoReflect.Descriptor instead.
+func (*StagedCommit) Descriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *StagedCommit) GetAttempt() *AttemptRef {
+	if x != nil {
+		return x.Attempt
+	}
+	return nil
+}
+
+func (x *StagedCommit) GetCommitUnit() string {
+	if x != nil {
+		return x.CommitUnit
+	}
+	return ""
+}
+
+func (x *StagedCommit) GetRequest() *Payload {
+	if x != nil {
+		return x.Request
+	}
+	return nil
+}
+
+// The verdicts, in the order of the commits.
 type CommitResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	Verdicts      []*CommitVerdict       `protobuf:"bytes,1,rep,name=verdicts,proto3" json:"verdicts,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CommitResponse) Reset() {
 	*x = CommitResponse{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[29]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1558,7 +1696,7 @@ func (x *CommitResponse) String() string {
 func (*CommitResponse) ProtoMessage() {}
 
 func (x *CommitResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[29]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1571,7 +1709,68 @@ func (x *CommitResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitResponse.ProtoReflect.Descriptor instead.
 func (*CommitResponse) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{29}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *CommitResponse) GetVerdicts() []*CommitVerdict {
+	if x != nil {
+		return x.Verdicts
+	}
+	return nil
+}
+
+// How the control plane answered a commit request, each committed in its own transaction.
+type CommitVerdict struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Status CommitStatus           `protobuf:"varint,1,opt,name=status,proto3,enum=tobenamed.agent.v1alpha1.CommitStatus" json:"status,omitempty"`
+	// Why the request was refused, when it was.
+	Reason        string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CommitVerdict) Reset() {
+	*x = CommitVerdict{}
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CommitVerdict) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CommitVerdict) ProtoMessage() {}
+
+func (x *CommitVerdict) ProtoReflect() protoreflect.Message {
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CommitVerdict.ProtoReflect.Descriptor instead.
+func (*CommitVerdict) Descriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *CommitVerdict) GetStatus() CommitStatus {
+	if x != nil {
+		return x.Status
+	}
+	return CommitStatus_COMMIT_STATUS_UNSPECIFIED
+}
+
+func (x *CommitVerdict) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
 }
 
 type ReportEndRequest struct {
@@ -1582,7 +1781,7 @@ type ReportEndRequest struct {
 
 func (x *ReportEndRequest) Reset() {
 	*x = ReportEndRequest{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[30]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1594,7 +1793,7 @@ func (x *ReportEndRequest) String() string {
 func (*ReportEndRequest) ProtoMessage() {}
 
 func (x *ReportEndRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[30]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1607,7 +1806,7 @@ func (x *ReportEndRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportEndRequest.ProtoReflect.Descriptor instead.
 func (*ReportEndRequest) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{30}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{32}
 }
 
 type ReportEndResponse struct {
@@ -1618,7 +1817,7 @@ type ReportEndResponse struct {
 
 func (x *ReportEndResponse) Reset() {
 	*x = ReportEndResponse{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[31]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1630,7 +1829,7 @@ func (x *ReportEndResponse) String() string {
 func (*ReportEndResponse) ProtoMessage() {}
 
 func (x *ReportEndResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[31]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1643,7 +1842,7 @@ func (x *ReportEndResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportEndResponse.ProtoReflect.Descriptor instead.
 func (*ReportEndResponse) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{31}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{33}
 }
 
 type CheckSideEffectRequest struct {
@@ -1655,7 +1854,7 @@ type CheckSideEffectRequest struct {
 
 func (x *CheckSideEffectRequest) Reset() {
 	*x = CheckSideEffectRequest{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[32]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1667,7 +1866,7 @@ func (x *CheckSideEffectRequest) String() string {
 func (*CheckSideEffectRequest) ProtoMessage() {}
 
 func (x *CheckSideEffectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[32]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1680,7 +1879,7 @@ func (x *CheckSideEffectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckSideEffectRequest.ProtoReflect.Descriptor instead.
 func (*CheckSideEffectRequest) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{32}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *CheckSideEffectRequest) GetChecks() []*SideEffectCheck {
@@ -1703,7 +1902,7 @@ type SideEffectCheck struct {
 
 func (x *SideEffectCheck) Reset() {
 	*x = SideEffectCheck{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[33]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1715,7 +1914,7 @@ func (x *SideEffectCheck) String() string {
 func (*SideEffectCheck) ProtoMessage() {}
 
 func (x *SideEffectCheck) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[33]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1728,7 +1927,7 @@ func (x *SideEffectCheck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SideEffectCheck.ProtoReflect.Descriptor instead.
 func (*SideEffectCheck) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{33}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *SideEffectCheck) GetAttempt() *AttemptRef {
@@ -1762,7 +1961,7 @@ type CheckSideEffectResponse struct {
 
 func (x *CheckSideEffectResponse) Reset() {
 	*x = CheckSideEffectResponse{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[34]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1774,7 +1973,7 @@ func (x *CheckSideEffectResponse) String() string {
 func (*CheckSideEffectResponse) ProtoMessage() {}
 
 func (x *CheckSideEffectResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[34]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1787,7 +1986,7 @@ func (x *CheckSideEffectResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckSideEffectResponse.ProtoReflect.Descriptor instead.
 func (*CheckSideEffectResponse) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{34}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *CheckSideEffectResponse) GetAnswers() []*SideEffectAnswer {
@@ -1815,7 +2014,7 @@ type SideEffectAnswer struct {
 
 func (x *SideEffectAnswer) Reset() {
 	*x = SideEffectAnswer{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[35]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1827,7 +2026,7 @@ func (x *SideEffectAnswer) String() string {
 func (*SideEffectAnswer) ProtoMessage() {}
 
 func (x *SideEffectAnswer) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[35]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1840,7 +2039,7 @@ func (x *SideEffectAnswer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SideEffectAnswer.ProtoReflect.Descriptor instead.
 func (*SideEffectAnswer) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{35}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *SideEffectAnswer) GetDelivery() *Delivery {
@@ -1883,7 +2082,7 @@ type SideEffectIntent struct {
 
 func (x *SideEffectIntent) Reset() {
 	*x = SideEffectIntent{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[36]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1895,7 +2094,7 @@ func (x *SideEffectIntent) String() string {
 func (*SideEffectIntent) ProtoMessage() {}
 
 func (x *SideEffectIntent) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[36]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1908,7 +2107,7 @@ func (x *SideEffectIntent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SideEffectIntent.ProtoReflect.Descriptor instead.
 func (*SideEffectIntent) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{36}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *SideEffectIntent) GetAttemptId() string {
@@ -2006,9 +2205,19 @@ const file_tobenamed_agent_v1alpha1_agent_proto_rawDesc = "" +
 	"\baccepted\x18\x02 \x01(\bR\baccepted\x12<\n" +
 	"\x05state\x18\x03 \x01(\v2&.tobenamed.agent.v1alpha1.AttemptStateR\x05state\"\x19\n" +
 	"\x17CommitCheckpointRequest\"\x1a\n" +
-	"\x18CommitCheckpointResponse\"\x0f\n" +
-	"\rCommitRequest\"\x10\n" +
-	"\x0eCommitResponse\"\x12\n" +
+	"\x18CommitCheckpointResponse\"Q\n" +
+	"\rCommitRequest\x12@\n" +
+	"\acommits\x18\x01 \x03(\v2&.tobenamed.agent.v1alpha1.StagedCommitR\acommits\"\xac\x01\n" +
+	"\fStagedCommit\x12>\n" +
+	"\aattempt\x18\x01 \x01(\v2$.tobenamed.agent.v1alpha1.AttemptRefR\aattempt\x12\x1f\n" +
+	"\vcommit_unit\x18\x02 \x01(\tR\n" +
+	"commitUnit\x12;\n" +
+	"\arequest\x18\x03 \x01(\v2!.tobenamed.agent.v1alpha1.PayloadR\arequest\"U\n" +
+	"\x0eCommitResponse\x12C\n" +
+	"\bverdicts\x18\x01 \x03(\v2'.tobenamed.agent.v1alpha1.CommitVerdictR\bverdicts\"g\n" +
+	"\rCommitVerdict\x12>\n" +
+	"\x06status\x18\x01 \x01(\x0e2&.tobenamed.agent.v1alpha1.CommitStatusR\x06status\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\"\x12\n" +
 	"\x10ReportEndRequest\"\x13\n" +
 	"\x11ReportEndResponse\"[\n" +
 	"\x16CheckSideEffectRequest\x12A\n" +
@@ -2028,7 +2237,14 @@ const file_tobenamed_agent_v1alpha1_agent_proto_rawDesc = "" +
 	"\n" +
 	"attempt_id\x18\x01 \x01(\tR\tattemptId\x12;\n" +
 	"\vrecorded_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"recordedAt2\xba\n" +
+	"recordedAt*\xc3\x01\n" +
+	"\fCommitStatus\x12\x1d\n" +
+	"\x19COMMIT_STATUS_UNSPECIFIED\x10\x00\x12\x1b\n" +
+	"\x17COMMIT_STATUS_COMMITTED\x10\x01\x12\x18\n" +
+	"\x14COMMIT_STATUS_FENCED\x10\x02\x12\x1d\n" +
+	"\x19COMMIT_STATUS_QUARANTINED\x10\x03\x12#\n" +
+	"\x1fCOMMIT_STATUS_AWAITING_APPROVAL\x10\x04\x12\x19\n" +
+	"\x15COMMIT_STATUS_REFUSED\x10\x052\xba\n" +
 	"\n" +
 	"\fAgentService\x12y\n" +
 	"\x10RotateReplicaKey\x121.tobenamed.agent.v1alpha1.RotateReplicaKeyRequest\x1a2.tobenamed.agent.v1alpha1.RotateReplicaKeyResponse\x12p\n" +
@@ -2058,124 +2274,133 @@ func file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP() []byte {
 	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescData
 }
 
-var file_tobenamed_agent_v1alpha1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
+var file_tobenamed_agent_v1alpha1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_tobenamed_agent_v1alpha1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
 var file_tobenamed_agent_v1alpha1_agent_proto_goTypes = []any{
-	(*RotateReplicaKeyRequest)(nil),      // 0: tobenamed.agent.v1alpha1.RotateReplicaKeyRequest
-	(*RotateReplicaKeyResponse)(nil),     // 1: tobenamed.agent.v1alpha1.RotateReplicaKeyResponse
-	(*RetireReplicaRequest)(nil),         // 2: tobenamed.agent.v1alpha1.RetireReplicaRequest
-	(*RetireReplicaResponse)(nil),        // 3: tobenamed.agent.v1alpha1.RetireReplicaResponse
-	(*PollRequest)(nil),                  // 4: tobenamed.agent.v1alpha1.PollRequest
-	(*PollResponse)(nil),                 // 5: tobenamed.agent.v1alpha1.PollResponse
-	(*PollItem)(nil),                     // 6: tobenamed.agent.v1alpha1.PollItem
-	(*HeartbeatRequest)(nil),             // 7: tobenamed.agent.v1alpha1.HeartbeatRequest
-	(*PoolReport)(nil),                   // 8: tobenamed.agent.v1alpha1.PoolReport
-	(*HeartbeatResponse)(nil),            // 9: tobenamed.agent.v1alpha1.HeartbeatResponse
-	(*Adoption)(nil),                     // 10: tobenamed.agent.v1alpha1.Adoption
-	(*ClaimRequest)(nil),                 // 11: tobenamed.agent.v1alpha1.ClaimRequest
-	(*Claim)(nil),                        // 12: tobenamed.agent.v1alpha1.Claim
-	(*ClaimResponse)(nil),                // 13: tobenamed.agent.v1alpha1.ClaimResponse
-	(*ClaimAnswer)(nil),                  // 14: tobenamed.agent.v1alpha1.ClaimAnswer
-	(*Claimed)(nil),                      // 15: tobenamed.agent.v1alpha1.Claimed
-	(*Taken)(nil),                        // 16: tobenamed.agent.v1alpha1.Taken
-	(*Withdrawn)(nil),                    // 17: tobenamed.agent.v1alpha1.Withdrawn
-	(*GetUnitSpecificationRequest)(nil),  // 18: tobenamed.agent.v1alpha1.GetUnitSpecificationRequest
-	(*GetUnitSpecificationResponse)(nil), // 19: tobenamed.agent.v1alpha1.GetUnitSpecificationResponse
-	(*GetCompiledPlanRequest)(nil),       // 20: tobenamed.agent.v1alpha1.GetCompiledPlanRequest
-	(*GetCompiledPlanResponse)(nil),      // 21: tobenamed.agent.v1alpha1.GetCompiledPlanResponse
-	(*ReportRunningRequest)(nil),         // 22: tobenamed.agent.v1alpha1.ReportRunningRequest
-	(*Running)(nil),                      // 23: tobenamed.agent.v1alpha1.Running
-	(*ReportRunningResponse)(nil),        // 24: tobenamed.agent.v1alpha1.ReportRunningResponse
-	(*TransitionAnswer)(nil),             // 25: tobenamed.agent.v1alpha1.TransitionAnswer
-	(*CommitCheckpointRequest)(nil),      // 26: tobenamed.agent.v1alpha1.CommitCheckpointRequest
-	(*CommitCheckpointResponse)(nil),     // 27: tobenamed.agent.v1alpha1.CommitCheckpointResponse
-	(*CommitRequest)(nil),                // 28: tobenamed.agent.v1alpha1.CommitRequest
-	(*CommitResponse)(nil),               // 29: tobenamed.agent.v1alpha1.CommitResponse
-	(*ReportEndRequest)(nil),             // 30: tobenamed.agent.v1alpha1.ReportEndRequest
-	(*ReportEndResponse)(nil),            // 31: tobenamed.agent.v1alpha1.ReportEndResponse
-	(*CheckSideEffectRequest)(nil),       // 32: tobenamed.agent.v1alpha1.CheckSideEffectRequest
-	(*SideEffectCheck)(nil),              // 33: tobenamed.agent.v1alpha1.SideEffectCheck
-	(*CheckSideEffectResponse)(nil),      // 34: tobenamed.agent.v1alpha1.CheckSideEffectResponse
-	(*SideEffectAnswer)(nil),             // 35: tobenamed.agent.v1alpha1.SideEffectAnswer
-	(*SideEffectIntent)(nil),             // 36: tobenamed.agent.v1alpha1.SideEffectIntent
-	(*Offer)(nil),                        // 37: tobenamed.agent.v1alpha1.Offer
-	(*Stop)(nil),                         // 38: tobenamed.agent.v1alpha1.Stop
-	(*Drain)(nil),                        // 39: tobenamed.agent.v1alpha1.Drain
-	(*LeaseHolder)(nil),                  // 40: tobenamed.agent.v1alpha1.LeaseHolder
-	(*durationpb.Duration)(nil),          // 41: google.protobuf.Duration
-	(*Delivery)(nil),                     // 42: tobenamed.agent.v1alpha1.Delivery
-	(*LaunchSpec)(nil),                   // 43: tobenamed.agent.v1alpha1.LaunchSpec
-	(StopReason)(0),                      // 44: tobenamed.agent.v1alpha1.StopReason
-	(*Payload)(nil),                      // 45: tobenamed.agent.v1alpha1.Payload
-	(*AttemptRef)(nil),                   // 46: tobenamed.agent.v1alpha1.AttemptRef
-	(*AttemptState)(nil),                 // 47: tobenamed.agent.v1alpha1.AttemptState
-	(*timestamppb.Timestamp)(nil),        // 48: google.protobuf.Timestamp
+	(CommitStatus)(0),                    // 0: tobenamed.agent.v1alpha1.CommitStatus
+	(*RotateReplicaKeyRequest)(nil),      // 1: tobenamed.agent.v1alpha1.RotateReplicaKeyRequest
+	(*RotateReplicaKeyResponse)(nil),     // 2: tobenamed.agent.v1alpha1.RotateReplicaKeyResponse
+	(*RetireReplicaRequest)(nil),         // 3: tobenamed.agent.v1alpha1.RetireReplicaRequest
+	(*RetireReplicaResponse)(nil),        // 4: tobenamed.agent.v1alpha1.RetireReplicaResponse
+	(*PollRequest)(nil),                  // 5: tobenamed.agent.v1alpha1.PollRequest
+	(*PollResponse)(nil),                 // 6: tobenamed.agent.v1alpha1.PollResponse
+	(*PollItem)(nil),                     // 7: tobenamed.agent.v1alpha1.PollItem
+	(*HeartbeatRequest)(nil),             // 8: tobenamed.agent.v1alpha1.HeartbeatRequest
+	(*PoolReport)(nil),                   // 9: tobenamed.agent.v1alpha1.PoolReport
+	(*HeartbeatResponse)(nil),            // 10: tobenamed.agent.v1alpha1.HeartbeatResponse
+	(*Adoption)(nil),                     // 11: tobenamed.agent.v1alpha1.Adoption
+	(*ClaimRequest)(nil),                 // 12: tobenamed.agent.v1alpha1.ClaimRequest
+	(*Claim)(nil),                        // 13: tobenamed.agent.v1alpha1.Claim
+	(*ClaimResponse)(nil),                // 14: tobenamed.agent.v1alpha1.ClaimResponse
+	(*ClaimAnswer)(nil),                  // 15: tobenamed.agent.v1alpha1.ClaimAnswer
+	(*Claimed)(nil),                      // 16: tobenamed.agent.v1alpha1.Claimed
+	(*Taken)(nil),                        // 17: tobenamed.agent.v1alpha1.Taken
+	(*Withdrawn)(nil),                    // 18: tobenamed.agent.v1alpha1.Withdrawn
+	(*GetUnitSpecificationRequest)(nil),  // 19: tobenamed.agent.v1alpha1.GetUnitSpecificationRequest
+	(*GetUnitSpecificationResponse)(nil), // 20: tobenamed.agent.v1alpha1.GetUnitSpecificationResponse
+	(*GetCompiledPlanRequest)(nil),       // 21: tobenamed.agent.v1alpha1.GetCompiledPlanRequest
+	(*GetCompiledPlanResponse)(nil),      // 22: tobenamed.agent.v1alpha1.GetCompiledPlanResponse
+	(*ReportRunningRequest)(nil),         // 23: tobenamed.agent.v1alpha1.ReportRunningRequest
+	(*Running)(nil),                      // 24: tobenamed.agent.v1alpha1.Running
+	(*ReportRunningResponse)(nil),        // 25: tobenamed.agent.v1alpha1.ReportRunningResponse
+	(*TransitionAnswer)(nil),             // 26: tobenamed.agent.v1alpha1.TransitionAnswer
+	(*CommitCheckpointRequest)(nil),      // 27: tobenamed.agent.v1alpha1.CommitCheckpointRequest
+	(*CommitCheckpointResponse)(nil),     // 28: tobenamed.agent.v1alpha1.CommitCheckpointResponse
+	(*CommitRequest)(nil),                // 29: tobenamed.agent.v1alpha1.CommitRequest
+	(*StagedCommit)(nil),                 // 30: tobenamed.agent.v1alpha1.StagedCommit
+	(*CommitResponse)(nil),               // 31: tobenamed.agent.v1alpha1.CommitResponse
+	(*CommitVerdict)(nil),                // 32: tobenamed.agent.v1alpha1.CommitVerdict
+	(*ReportEndRequest)(nil),             // 33: tobenamed.agent.v1alpha1.ReportEndRequest
+	(*ReportEndResponse)(nil),            // 34: tobenamed.agent.v1alpha1.ReportEndResponse
+	(*CheckSideEffectRequest)(nil),       // 35: tobenamed.agent.v1alpha1.CheckSideEffectRequest
+	(*SideEffectCheck)(nil),              // 36: tobenamed.agent.v1alpha1.SideEffectCheck
+	(*CheckSideEffectResponse)(nil),      // 37: tobenamed.agent.v1alpha1.CheckSideEffectResponse
+	(*SideEffectAnswer)(nil),             // 38: tobenamed.agent.v1alpha1.SideEffectAnswer
+	(*SideEffectIntent)(nil),             // 39: tobenamed.agent.v1alpha1.SideEffectIntent
+	(*Offer)(nil),                        // 40: tobenamed.agent.v1alpha1.Offer
+	(*Stop)(nil),                         // 41: tobenamed.agent.v1alpha1.Stop
+	(*Drain)(nil),                        // 42: tobenamed.agent.v1alpha1.Drain
+	(*LeaseHolder)(nil),                  // 43: tobenamed.agent.v1alpha1.LeaseHolder
+	(*durationpb.Duration)(nil),          // 44: google.protobuf.Duration
+	(*Delivery)(nil),                     // 45: tobenamed.agent.v1alpha1.Delivery
+	(*LaunchSpec)(nil),                   // 46: tobenamed.agent.v1alpha1.LaunchSpec
+	(StopReason)(0),                      // 47: tobenamed.agent.v1alpha1.StopReason
+	(*Payload)(nil),                      // 48: tobenamed.agent.v1alpha1.Payload
+	(*AttemptRef)(nil),                   // 49: tobenamed.agent.v1alpha1.AttemptRef
+	(*AttemptState)(nil),                 // 50: tobenamed.agent.v1alpha1.AttemptState
+	(*timestamppb.Timestamp)(nil),        // 51: google.protobuf.Timestamp
 }
 var file_tobenamed_agent_v1alpha1_agent_proto_depIdxs = []int32{
-	6,  // 0: tobenamed.agent.v1alpha1.PollResponse.items:type_name -> tobenamed.agent.v1alpha1.PollItem
-	37, // 1: tobenamed.agent.v1alpha1.PollItem.offer:type_name -> tobenamed.agent.v1alpha1.Offer
-	38, // 2: tobenamed.agent.v1alpha1.PollItem.stop:type_name -> tobenamed.agent.v1alpha1.Stop
-	39, // 3: tobenamed.agent.v1alpha1.PollItem.drain:type_name -> tobenamed.agent.v1alpha1.Drain
-	40, // 4: tobenamed.agent.v1alpha1.HeartbeatRequest.renewals:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
-	8,  // 5: tobenamed.agent.v1alpha1.HeartbeatRequest.pool_report:type_name -> tobenamed.agent.v1alpha1.PoolReport
-	40, // 6: tobenamed.agent.v1alpha1.HeartbeatRequest.adoptions_acknowledged:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
-	38, // 7: tobenamed.agent.v1alpha1.HeartbeatResponse.stops:type_name -> tobenamed.agent.v1alpha1.Stop
-	10, // 8: tobenamed.agent.v1alpha1.HeartbeatResponse.adoptions:type_name -> tobenamed.agent.v1alpha1.Adoption
-	40, // 9: tobenamed.agent.v1alpha1.HeartbeatResponse.releases:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
-	41, // 10: tobenamed.agent.v1alpha1.HeartbeatResponse.lease_duration:type_name -> google.protobuf.Duration
-	40, // 11: tobenamed.agent.v1alpha1.Adoption.holder:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
-	12, // 12: tobenamed.agent.v1alpha1.ClaimRequest.claims:type_name -> tobenamed.agent.v1alpha1.Claim
-	40, // 13: tobenamed.agent.v1alpha1.Claim.holder:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
-	14, // 14: tobenamed.agent.v1alpha1.ClaimResponse.answers:type_name -> tobenamed.agent.v1alpha1.ClaimAnswer
-	42, // 15: tobenamed.agent.v1alpha1.ClaimAnswer.delivery:type_name -> tobenamed.agent.v1alpha1.Delivery
-	15, // 16: tobenamed.agent.v1alpha1.ClaimAnswer.claimed:type_name -> tobenamed.agent.v1alpha1.Claimed
-	16, // 17: tobenamed.agent.v1alpha1.ClaimAnswer.taken:type_name -> tobenamed.agent.v1alpha1.Taken
-	17, // 18: tobenamed.agent.v1alpha1.ClaimAnswer.withdrawn:type_name -> tobenamed.agent.v1alpha1.Withdrawn
-	43, // 19: tobenamed.agent.v1alpha1.Claimed.launch:type_name -> tobenamed.agent.v1alpha1.LaunchSpec
-	41, // 20: tobenamed.agent.v1alpha1.Claimed.lease_duration:type_name -> google.protobuf.Duration
-	44, // 21: tobenamed.agent.v1alpha1.Withdrawn.reason:type_name -> tobenamed.agent.v1alpha1.StopReason
-	40, // 22: tobenamed.agent.v1alpha1.GetUnitSpecificationRequest.holder:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
-	43, // 23: tobenamed.agent.v1alpha1.GetUnitSpecificationResponse.launch:type_name -> tobenamed.agent.v1alpha1.LaunchSpec
-	45, // 24: tobenamed.agent.v1alpha1.GetUnitSpecificationResponse.execution:type_name -> tobenamed.agent.v1alpha1.Payload
-	23, // 25: tobenamed.agent.v1alpha1.ReportRunningRequest.reports:type_name -> tobenamed.agent.v1alpha1.Running
-	46, // 26: tobenamed.agent.v1alpha1.Running.attempt:type_name -> tobenamed.agent.v1alpha1.AttemptRef
-	25, // 27: tobenamed.agent.v1alpha1.ReportRunningResponse.answers:type_name -> tobenamed.agent.v1alpha1.TransitionAnswer
-	42, // 28: tobenamed.agent.v1alpha1.TransitionAnswer.delivery:type_name -> tobenamed.agent.v1alpha1.Delivery
-	47, // 29: tobenamed.agent.v1alpha1.TransitionAnswer.state:type_name -> tobenamed.agent.v1alpha1.AttemptState
-	33, // 30: tobenamed.agent.v1alpha1.CheckSideEffectRequest.checks:type_name -> tobenamed.agent.v1alpha1.SideEffectCheck
-	46, // 31: tobenamed.agent.v1alpha1.SideEffectCheck.attempt:type_name -> tobenamed.agent.v1alpha1.AttemptRef
-	35, // 32: tobenamed.agent.v1alpha1.CheckSideEffectResponse.answers:type_name -> tobenamed.agent.v1alpha1.SideEffectAnswer
-	42, // 33: tobenamed.agent.v1alpha1.SideEffectAnswer.delivery:type_name -> tobenamed.agent.v1alpha1.Delivery
-	36, // 34: tobenamed.agent.v1alpha1.SideEffectAnswer.earlier_intent:type_name -> tobenamed.agent.v1alpha1.SideEffectIntent
-	48, // 35: tobenamed.agent.v1alpha1.SideEffectIntent.recorded_at:type_name -> google.protobuf.Timestamp
-	0,  // 36: tobenamed.agent.v1alpha1.AgentService.RotateReplicaKey:input_type -> tobenamed.agent.v1alpha1.RotateReplicaKeyRequest
-	2,  // 37: tobenamed.agent.v1alpha1.AgentService.RetireReplica:input_type -> tobenamed.agent.v1alpha1.RetireReplicaRequest
-	4,  // 38: tobenamed.agent.v1alpha1.AgentService.Poll:input_type -> tobenamed.agent.v1alpha1.PollRequest
-	7,  // 39: tobenamed.agent.v1alpha1.AgentService.Heartbeat:input_type -> tobenamed.agent.v1alpha1.HeartbeatRequest
-	11, // 40: tobenamed.agent.v1alpha1.AgentService.Claim:input_type -> tobenamed.agent.v1alpha1.ClaimRequest
-	18, // 41: tobenamed.agent.v1alpha1.AgentService.GetUnitSpecification:input_type -> tobenamed.agent.v1alpha1.GetUnitSpecificationRequest
-	20, // 42: tobenamed.agent.v1alpha1.AgentService.GetCompiledPlan:input_type -> tobenamed.agent.v1alpha1.GetCompiledPlanRequest
-	22, // 43: tobenamed.agent.v1alpha1.AgentService.ReportRunning:input_type -> tobenamed.agent.v1alpha1.ReportRunningRequest
-	26, // 44: tobenamed.agent.v1alpha1.AgentService.CommitCheckpoint:input_type -> tobenamed.agent.v1alpha1.CommitCheckpointRequest
-	32, // 45: tobenamed.agent.v1alpha1.AgentService.CheckSideEffect:input_type -> tobenamed.agent.v1alpha1.CheckSideEffectRequest
-	28, // 46: tobenamed.agent.v1alpha1.AgentService.Commit:input_type -> tobenamed.agent.v1alpha1.CommitRequest
-	30, // 47: tobenamed.agent.v1alpha1.AgentService.ReportEnd:input_type -> tobenamed.agent.v1alpha1.ReportEndRequest
-	1,  // 48: tobenamed.agent.v1alpha1.AgentService.RotateReplicaKey:output_type -> tobenamed.agent.v1alpha1.RotateReplicaKeyResponse
-	3,  // 49: tobenamed.agent.v1alpha1.AgentService.RetireReplica:output_type -> tobenamed.agent.v1alpha1.RetireReplicaResponse
-	5,  // 50: tobenamed.agent.v1alpha1.AgentService.Poll:output_type -> tobenamed.agent.v1alpha1.PollResponse
-	9,  // 51: tobenamed.agent.v1alpha1.AgentService.Heartbeat:output_type -> tobenamed.agent.v1alpha1.HeartbeatResponse
-	13, // 52: tobenamed.agent.v1alpha1.AgentService.Claim:output_type -> tobenamed.agent.v1alpha1.ClaimResponse
-	19, // 53: tobenamed.agent.v1alpha1.AgentService.GetUnitSpecification:output_type -> tobenamed.agent.v1alpha1.GetUnitSpecificationResponse
-	21, // 54: tobenamed.agent.v1alpha1.AgentService.GetCompiledPlan:output_type -> tobenamed.agent.v1alpha1.GetCompiledPlanResponse
-	24, // 55: tobenamed.agent.v1alpha1.AgentService.ReportRunning:output_type -> tobenamed.agent.v1alpha1.ReportRunningResponse
-	27, // 56: tobenamed.agent.v1alpha1.AgentService.CommitCheckpoint:output_type -> tobenamed.agent.v1alpha1.CommitCheckpointResponse
-	34, // 57: tobenamed.agent.v1alpha1.AgentService.CheckSideEffect:output_type -> tobenamed.agent.v1alpha1.CheckSideEffectResponse
-	29, // 58: tobenamed.agent.v1alpha1.AgentService.Commit:output_type -> tobenamed.agent.v1alpha1.CommitResponse
-	31, // 59: tobenamed.agent.v1alpha1.AgentService.ReportEnd:output_type -> tobenamed.agent.v1alpha1.ReportEndResponse
-	48, // [48:60] is the sub-list for method output_type
-	36, // [36:48] is the sub-list for method input_type
-	36, // [36:36] is the sub-list for extension type_name
-	36, // [36:36] is the sub-list for extension extendee
-	0,  // [0:36] is the sub-list for field type_name
+	7,  // 0: tobenamed.agent.v1alpha1.PollResponse.items:type_name -> tobenamed.agent.v1alpha1.PollItem
+	40, // 1: tobenamed.agent.v1alpha1.PollItem.offer:type_name -> tobenamed.agent.v1alpha1.Offer
+	41, // 2: tobenamed.agent.v1alpha1.PollItem.stop:type_name -> tobenamed.agent.v1alpha1.Stop
+	42, // 3: tobenamed.agent.v1alpha1.PollItem.drain:type_name -> tobenamed.agent.v1alpha1.Drain
+	43, // 4: tobenamed.agent.v1alpha1.HeartbeatRequest.renewals:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
+	9,  // 5: tobenamed.agent.v1alpha1.HeartbeatRequest.pool_report:type_name -> tobenamed.agent.v1alpha1.PoolReport
+	43, // 6: tobenamed.agent.v1alpha1.HeartbeatRequest.adoptions_acknowledged:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
+	41, // 7: tobenamed.agent.v1alpha1.HeartbeatResponse.stops:type_name -> tobenamed.agent.v1alpha1.Stop
+	11, // 8: tobenamed.agent.v1alpha1.HeartbeatResponse.adoptions:type_name -> tobenamed.agent.v1alpha1.Adoption
+	43, // 9: tobenamed.agent.v1alpha1.HeartbeatResponse.releases:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
+	44, // 10: tobenamed.agent.v1alpha1.HeartbeatResponse.lease_duration:type_name -> google.protobuf.Duration
+	43, // 11: tobenamed.agent.v1alpha1.Adoption.holder:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
+	13, // 12: tobenamed.agent.v1alpha1.ClaimRequest.claims:type_name -> tobenamed.agent.v1alpha1.Claim
+	43, // 13: tobenamed.agent.v1alpha1.Claim.holder:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
+	15, // 14: tobenamed.agent.v1alpha1.ClaimResponse.answers:type_name -> tobenamed.agent.v1alpha1.ClaimAnswer
+	45, // 15: tobenamed.agent.v1alpha1.ClaimAnswer.delivery:type_name -> tobenamed.agent.v1alpha1.Delivery
+	16, // 16: tobenamed.agent.v1alpha1.ClaimAnswer.claimed:type_name -> tobenamed.agent.v1alpha1.Claimed
+	17, // 17: tobenamed.agent.v1alpha1.ClaimAnswer.taken:type_name -> tobenamed.agent.v1alpha1.Taken
+	18, // 18: tobenamed.agent.v1alpha1.ClaimAnswer.withdrawn:type_name -> tobenamed.agent.v1alpha1.Withdrawn
+	46, // 19: tobenamed.agent.v1alpha1.Claimed.launch:type_name -> tobenamed.agent.v1alpha1.LaunchSpec
+	44, // 20: tobenamed.agent.v1alpha1.Claimed.lease_duration:type_name -> google.protobuf.Duration
+	47, // 21: tobenamed.agent.v1alpha1.Withdrawn.reason:type_name -> tobenamed.agent.v1alpha1.StopReason
+	43, // 22: tobenamed.agent.v1alpha1.GetUnitSpecificationRequest.holder:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
+	46, // 23: tobenamed.agent.v1alpha1.GetUnitSpecificationResponse.launch:type_name -> tobenamed.agent.v1alpha1.LaunchSpec
+	48, // 24: tobenamed.agent.v1alpha1.GetUnitSpecificationResponse.execution:type_name -> tobenamed.agent.v1alpha1.Payload
+	24, // 25: tobenamed.agent.v1alpha1.ReportRunningRequest.reports:type_name -> tobenamed.agent.v1alpha1.Running
+	49, // 26: tobenamed.agent.v1alpha1.Running.attempt:type_name -> tobenamed.agent.v1alpha1.AttemptRef
+	26, // 27: tobenamed.agent.v1alpha1.ReportRunningResponse.answers:type_name -> tobenamed.agent.v1alpha1.TransitionAnswer
+	45, // 28: tobenamed.agent.v1alpha1.TransitionAnswer.delivery:type_name -> tobenamed.agent.v1alpha1.Delivery
+	50, // 29: tobenamed.agent.v1alpha1.TransitionAnswer.state:type_name -> tobenamed.agent.v1alpha1.AttemptState
+	30, // 30: tobenamed.agent.v1alpha1.CommitRequest.commits:type_name -> tobenamed.agent.v1alpha1.StagedCommit
+	49, // 31: tobenamed.agent.v1alpha1.StagedCommit.attempt:type_name -> tobenamed.agent.v1alpha1.AttemptRef
+	48, // 32: tobenamed.agent.v1alpha1.StagedCommit.request:type_name -> tobenamed.agent.v1alpha1.Payload
+	32, // 33: tobenamed.agent.v1alpha1.CommitResponse.verdicts:type_name -> tobenamed.agent.v1alpha1.CommitVerdict
+	0,  // 34: tobenamed.agent.v1alpha1.CommitVerdict.status:type_name -> tobenamed.agent.v1alpha1.CommitStatus
+	36, // 35: tobenamed.agent.v1alpha1.CheckSideEffectRequest.checks:type_name -> tobenamed.agent.v1alpha1.SideEffectCheck
+	49, // 36: tobenamed.agent.v1alpha1.SideEffectCheck.attempt:type_name -> tobenamed.agent.v1alpha1.AttemptRef
+	38, // 37: tobenamed.agent.v1alpha1.CheckSideEffectResponse.answers:type_name -> tobenamed.agent.v1alpha1.SideEffectAnswer
+	45, // 38: tobenamed.agent.v1alpha1.SideEffectAnswer.delivery:type_name -> tobenamed.agent.v1alpha1.Delivery
+	39, // 39: tobenamed.agent.v1alpha1.SideEffectAnswer.earlier_intent:type_name -> tobenamed.agent.v1alpha1.SideEffectIntent
+	51, // 40: tobenamed.agent.v1alpha1.SideEffectIntent.recorded_at:type_name -> google.protobuf.Timestamp
+	1,  // 41: tobenamed.agent.v1alpha1.AgentService.RotateReplicaKey:input_type -> tobenamed.agent.v1alpha1.RotateReplicaKeyRequest
+	3,  // 42: tobenamed.agent.v1alpha1.AgentService.RetireReplica:input_type -> tobenamed.agent.v1alpha1.RetireReplicaRequest
+	5,  // 43: tobenamed.agent.v1alpha1.AgentService.Poll:input_type -> tobenamed.agent.v1alpha1.PollRequest
+	8,  // 44: tobenamed.agent.v1alpha1.AgentService.Heartbeat:input_type -> tobenamed.agent.v1alpha1.HeartbeatRequest
+	12, // 45: tobenamed.agent.v1alpha1.AgentService.Claim:input_type -> tobenamed.agent.v1alpha1.ClaimRequest
+	19, // 46: tobenamed.agent.v1alpha1.AgentService.GetUnitSpecification:input_type -> tobenamed.agent.v1alpha1.GetUnitSpecificationRequest
+	21, // 47: tobenamed.agent.v1alpha1.AgentService.GetCompiledPlan:input_type -> tobenamed.agent.v1alpha1.GetCompiledPlanRequest
+	23, // 48: tobenamed.agent.v1alpha1.AgentService.ReportRunning:input_type -> tobenamed.agent.v1alpha1.ReportRunningRequest
+	27, // 49: tobenamed.agent.v1alpha1.AgentService.CommitCheckpoint:input_type -> tobenamed.agent.v1alpha1.CommitCheckpointRequest
+	35, // 50: tobenamed.agent.v1alpha1.AgentService.CheckSideEffect:input_type -> tobenamed.agent.v1alpha1.CheckSideEffectRequest
+	29, // 51: tobenamed.agent.v1alpha1.AgentService.Commit:input_type -> tobenamed.agent.v1alpha1.CommitRequest
+	33, // 52: tobenamed.agent.v1alpha1.AgentService.ReportEnd:input_type -> tobenamed.agent.v1alpha1.ReportEndRequest
+	2,  // 53: tobenamed.agent.v1alpha1.AgentService.RotateReplicaKey:output_type -> tobenamed.agent.v1alpha1.RotateReplicaKeyResponse
+	4,  // 54: tobenamed.agent.v1alpha1.AgentService.RetireReplica:output_type -> tobenamed.agent.v1alpha1.RetireReplicaResponse
+	6,  // 55: tobenamed.agent.v1alpha1.AgentService.Poll:output_type -> tobenamed.agent.v1alpha1.PollResponse
+	10, // 56: tobenamed.agent.v1alpha1.AgentService.Heartbeat:output_type -> tobenamed.agent.v1alpha1.HeartbeatResponse
+	14, // 57: tobenamed.agent.v1alpha1.AgentService.Claim:output_type -> tobenamed.agent.v1alpha1.ClaimResponse
+	20, // 58: tobenamed.agent.v1alpha1.AgentService.GetUnitSpecification:output_type -> tobenamed.agent.v1alpha1.GetUnitSpecificationResponse
+	22, // 59: tobenamed.agent.v1alpha1.AgentService.GetCompiledPlan:output_type -> tobenamed.agent.v1alpha1.GetCompiledPlanResponse
+	25, // 60: tobenamed.agent.v1alpha1.AgentService.ReportRunning:output_type -> tobenamed.agent.v1alpha1.ReportRunningResponse
+	28, // 61: tobenamed.agent.v1alpha1.AgentService.CommitCheckpoint:output_type -> tobenamed.agent.v1alpha1.CommitCheckpointResponse
+	37, // 62: tobenamed.agent.v1alpha1.AgentService.CheckSideEffect:output_type -> tobenamed.agent.v1alpha1.CheckSideEffectResponse
+	31, // 63: tobenamed.agent.v1alpha1.AgentService.Commit:output_type -> tobenamed.agent.v1alpha1.CommitResponse
+	34, // 64: tobenamed.agent.v1alpha1.AgentService.ReportEnd:output_type -> tobenamed.agent.v1alpha1.ReportEndResponse
+	53, // [53:65] is the sub-list for method output_type
+	41, // [41:53] is the sub-list for method input_type
+	41, // [41:41] is the sub-list for extension type_name
+	41, // [41:41] is the sub-list for extension extendee
+	0,  // [0:41] is the sub-list for field type_name
 }
 
 func init() { file_tobenamed_agent_v1alpha1_agent_proto_init() }
@@ -2203,13 +2428,14 @@ func file_tobenamed_agent_v1alpha1_agent_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_agent_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_agent_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   37,
+			NumEnums:      1,
+			NumMessages:   39,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_tobenamed_agent_v1alpha1_agent_proto_goTypes,
 		DependencyIndexes: file_tobenamed_agent_v1alpha1_agent_proto_depIdxs,
+		EnumInfos:         file_tobenamed_agent_v1alpha1_agent_proto_enumTypes,
 		MessageInfos:      file_tobenamed_agent_v1alpha1_agent_proto_msgTypes,
 	}.Build()
 	File_tobenamed_agent_v1alpha1_agent_proto = out.File

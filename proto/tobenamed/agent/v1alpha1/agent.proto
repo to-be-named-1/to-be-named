@@ -225,9 +225,46 @@ message CommitCheckpointRequest {}
 
 message CommitCheckpointResponse {}
 
-message CommitRequest {}
+message CommitRequest {
+  repeated StagedCommit commits = 1;
+}
 
-message CommitResponse {}
+// One commit request a unit staged, covering one commit unit: one dataset, one publication group, one append to
+// an open partition or one artifact bound to no dataset. Commit requests of one attempt are independent, so
+// they carry no sequence number; a repeated request is answered from its commit record.
+message StagedCommit {
+  AttemptRef attempt = 1;
+  // The commit unit, as the execution part names it. With the attempt, it identifies the request, so that a
+  // request rebuilt from staging is the same request.
+  string commit_unit = 2;
+  // The commit request as the unit wrote it, with the outputs, manifests, contracts, quality-gate results and
+  // read records the control plane checks and commits.
+  Payload request = 3;
+}
+
+// The verdicts, in the order of the commits.
+message CommitResponse {
+  repeated CommitVerdict verdicts = 1;
+}
+
+// How the control plane answered a commit request, each committed in its own transaction.
+message CommitVerdict {
+  CommitStatus status = 1;
+  // Why the request was refused, when it was.
+  string reason = 2;
+}
+
+enum CommitStatus {
+  COMMIT_STATUS_UNSPECIFIED = 0;
+  COMMIT_STATUS_COMMITTED = 1;
+  // A newer attempt of the task run superseded the attempt.
+  COMMIT_STATUS_FENCED = 2;
+  // A quality gate failed; the version is kept in quarantine.
+  COMMIT_STATUS_QUARANTINED = 3;
+  // The commit awaits an approval; the attempt ends held and the control plane completes the commit later.
+  COMMIT_STATUS_AWAITING_APPROVAL = 4;
+  COMMIT_STATUS_REFUSED = 5;
+}
 
 message ReportEndRequest {}
 
