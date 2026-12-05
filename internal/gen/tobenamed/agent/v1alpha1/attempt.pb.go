@@ -21,6 +21,240 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// The lifecycle phase of an attempt.
+type AttemptPhase int32
+
+const (
+	AttemptPhase_ATTEMPT_PHASE_UNSPECIFIED AttemptPhase = 0
+	AttemptPhase_ATTEMPT_PHASE_PENDING     AttemptPhase = 1
+	AttemptPhase_ATTEMPT_PHASE_ACTIVE      AttemptPhase = 2
+	AttemptPhase_ATTEMPT_PHASE_ENDED       AttemptPhase = 3
+)
+
+// Enum value maps for AttemptPhase.
+var (
+	AttemptPhase_name = map[int32]string{
+		0: "ATTEMPT_PHASE_UNSPECIFIED",
+		1: "ATTEMPT_PHASE_PENDING",
+		2: "ATTEMPT_PHASE_ACTIVE",
+		3: "ATTEMPT_PHASE_ENDED",
+	}
+	AttemptPhase_value = map[string]int32{
+		"ATTEMPT_PHASE_UNSPECIFIED": 0,
+		"ATTEMPT_PHASE_PENDING":     1,
+		"ATTEMPT_PHASE_ACTIVE":      2,
+		"ATTEMPT_PHASE_ENDED":       3,
+	}
+)
+
+func (x AttemptPhase) Enum() *AttemptPhase {
+	p := new(AttemptPhase)
+	*p = x
+	return p
+}
+
+func (x AttemptPhase) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AttemptPhase) Descriptor() protoreflect.EnumDescriptor {
+	return file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes[0].Descriptor()
+}
+
+func (AttemptPhase) Type() protoreflect.EnumType {
+	return &file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes[0]
+}
+
+func (x AttemptPhase) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AttemptPhase.Descriptor instead.
+func (AttemptPhase) EnumDescriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{0}
+}
+
+// The sub-state of an attempt within its phase: offered while pending; starting, running or committing while
+// active.
+type AttemptSubState int32
+
+const (
+	AttemptSubState_ATTEMPT_SUB_STATE_UNSPECIFIED AttemptSubState = 0
+	AttemptSubState_ATTEMPT_SUB_STATE_OFFERED     AttemptSubState = 1
+	AttemptSubState_ATTEMPT_SUB_STATE_STARTING    AttemptSubState = 2
+	AttemptSubState_ATTEMPT_SUB_STATE_RUNNING     AttemptSubState = 3
+	AttemptSubState_ATTEMPT_SUB_STATE_COMMITTING  AttemptSubState = 4
+)
+
+// Enum value maps for AttemptSubState.
+var (
+	AttemptSubState_name = map[int32]string{
+		0: "ATTEMPT_SUB_STATE_UNSPECIFIED",
+		1: "ATTEMPT_SUB_STATE_OFFERED",
+		2: "ATTEMPT_SUB_STATE_STARTING",
+		3: "ATTEMPT_SUB_STATE_RUNNING",
+		4: "ATTEMPT_SUB_STATE_COMMITTING",
+	}
+	AttemptSubState_value = map[string]int32{
+		"ATTEMPT_SUB_STATE_UNSPECIFIED": 0,
+		"ATTEMPT_SUB_STATE_OFFERED":     1,
+		"ATTEMPT_SUB_STATE_STARTING":    2,
+		"ATTEMPT_SUB_STATE_RUNNING":     3,
+		"ATTEMPT_SUB_STATE_COMMITTING":  4,
+	}
+)
+
+func (x AttemptSubState) Enum() *AttemptSubState {
+	p := new(AttemptSubState)
+	*p = x
+	return p
+}
+
+func (x AttemptSubState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AttemptSubState) Descriptor() protoreflect.EnumDescriptor {
+	return file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes[1].Descriptor()
+}
+
+func (AttemptSubState) Type() protoreflect.EnumType {
+	return &file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes[1]
+}
+
+func (x AttemptSubState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AttemptSubState.Descriptor instead.
+func (AttemptSubState) EnumDescriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{1}
+}
+
+// How an attempt ended.
+type AttemptOutcome int32
+
+const (
+	AttemptOutcome_ATTEMPT_OUTCOME_UNSPECIFIED AttemptOutcome = 0
+	// Every commit unit of the attempt was committed.
+	AttemptOutcome_ATTEMPT_OUTCOME_COMMITTED AttemptOutcome = 1
+	AttemptOutcome_ATTEMPT_OUTCOME_FAILED    AttemptOutcome = 2
+	// The attempt's lease expired.
+	AttemptOutcome_ATTEMPT_OUTCOME_LOST     AttemptOutcome = 3
+	AttemptOutcome_ATTEMPT_OUTCOME_CANCELED AttemptOutcome = 4
+	// A newer attempt of the task run superseded it.
+	AttemptOutcome_ATTEMPT_OUTCOME_FENCED AttemptOutcome = 5
+	// A commit awaits a quality-gate release or an approval; the control plane completes it later.
+	AttemptOutcome_ATTEMPT_OUTCOME_HELD AttemptOutcome = 6
+)
+
+// Enum value maps for AttemptOutcome.
+var (
+	AttemptOutcome_name = map[int32]string{
+		0: "ATTEMPT_OUTCOME_UNSPECIFIED",
+		1: "ATTEMPT_OUTCOME_COMMITTED",
+		2: "ATTEMPT_OUTCOME_FAILED",
+		3: "ATTEMPT_OUTCOME_LOST",
+		4: "ATTEMPT_OUTCOME_CANCELED",
+		5: "ATTEMPT_OUTCOME_FENCED",
+		6: "ATTEMPT_OUTCOME_HELD",
+	}
+	AttemptOutcome_value = map[string]int32{
+		"ATTEMPT_OUTCOME_UNSPECIFIED": 0,
+		"ATTEMPT_OUTCOME_COMMITTED":   1,
+		"ATTEMPT_OUTCOME_FAILED":      2,
+		"ATTEMPT_OUTCOME_LOST":        3,
+		"ATTEMPT_OUTCOME_CANCELED":    4,
+		"ATTEMPT_OUTCOME_FENCED":      5,
+		"ATTEMPT_OUTCOME_HELD":        6,
+	}
+)
+
+func (x AttemptOutcome) Enum() *AttemptOutcome {
+	p := new(AttemptOutcome)
+	*p = x
+	return p
+}
+
+func (x AttemptOutcome) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AttemptOutcome) Descriptor() protoreflect.EnumDescriptor {
+	return file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes[2].Descriptor()
+}
+
+func (AttemptOutcome) Type() protoreflect.EnumType {
+	return &file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes[2]
+}
+
+func (x AttemptOutcome) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AttemptOutcome.Descriptor instead.
+func (AttemptOutcome) EnumDescriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{2}
+}
+
+// Why an attempt failed.
+type FailureClass int32
+
+const (
+	FailureClass_FAILURE_CLASS_UNSPECIFIED        FailureClass = 0
+	FailureClass_FAILURE_CLASS_INFRASTRUCTURE     FailureClass = 1
+	FailureClass_FAILURE_CLASS_RESOURCE_EXHAUSTED FailureClass = 2
+	FailureClass_FAILURE_CLASS_TIMEOUT            FailureClass = 3
+	// An error of the node's code. The author's retry policy governs these; the platform retry budget governs
+	// the other classes.
+	FailureClass_FAILURE_CLASS_TASK_ERROR FailureClass = 4
+)
+
+// Enum value maps for FailureClass.
+var (
+	FailureClass_name = map[int32]string{
+		0: "FAILURE_CLASS_UNSPECIFIED",
+		1: "FAILURE_CLASS_INFRASTRUCTURE",
+		2: "FAILURE_CLASS_RESOURCE_EXHAUSTED",
+		3: "FAILURE_CLASS_TIMEOUT",
+		4: "FAILURE_CLASS_TASK_ERROR",
+	}
+	FailureClass_value = map[string]int32{
+		"FAILURE_CLASS_UNSPECIFIED":        0,
+		"FAILURE_CLASS_INFRASTRUCTURE":     1,
+		"FAILURE_CLASS_RESOURCE_EXHAUSTED": 2,
+		"FAILURE_CLASS_TIMEOUT":            3,
+		"FAILURE_CLASS_TASK_ERROR":         4,
+	}
+)
+
+func (x FailureClass) Enum() *FailureClass {
+	p := new(FailureClass)
+	*p = x
+	return p
+}
+
+func (x FailureClass) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (FailureClass) Descriptor() protoreflect.EnumDescriptor {
+	return file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes[3].Descriptor()
+}
+
+func (FailureClass) Type() protoreflect.EnumType {
+	return &file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes[3]
+}
+
+func (x FailureClass) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use FailureClass.Descriptor instead.
+func (FailureClass) EnumDescriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{3}
+}
+
 // Identifies an attempt in every message about it.
 type AttemptRef struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -76,6 +310,78 @@ func (x *AttemptRef) GetAttemptId() string {
 	return ""
 }
 
+// An attempt's state, as the control plane records it.
+type AttemptState struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Phase AttemptPhase           `protobuf:"varint,1,opt,name=phase,proto3,enum=tobenamed.agent.v1alpha1.AttemptPhase" json:"phase,omitempty"`
+	// Set while the phase is pending or active.
+	SubState AttemptSubState `protobuf:"varint,2,opt,name=sub_state,json=subState,proto3,enum=tobenamed.agent.v1alpha1.AttemptSubState" json:"sub_state,omitempty"`
+	// Set once the phase is ended.
+	Outcome AttemptOutcome `protobuf:"varint,3,opt,name=outcome,proto3,enum=tobenamed.agent.v1alpha1.AttemptOutcome" json:"outcome,omitempty"`
+	// Set when the outcome is failed.
+	FailureClass  FailureClass `protobuf:"varint,4,opt,name=failure_class,json=failureClass,proto3,enum=tobenamed.agent.v1alpha1.FailureClass" json:"failure_class,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AttemptState) Reset() {
+	*x = AttemptState{}
+	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AttemptState) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AttemptState) ProtoMessage() {}
+
+func (x *AttemptState) ProtoReflect() protoreflect.Message {
+	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AttemptState.ProtoReflect.Descriptor instead.
+func (*AttemptState) Descriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *AttemptState) GetPhase() AttemptPhase {
+	if x != nil {
+		return x.Phase
+	}
+	return AttemptPhase_ATTEMPT_PHASE_UNSPECIFIED
+}
+
+func (x *AttemptState) GetSubState() AttemptSubState {
+	if x != nil {
+		return x.SubState
+	}
+	return AttemptSubState_ATTEMPT_SUB_STATE_UNSPECIFIED
+}
+
+func (x *AttemptState) GetOutcome() AttemptOutcome {
+	if x != nil {
+		return x.Outcome
+	}
+	return AttemptOutcome_ATTEMPT_OUTCOME_UNSPECIFIED
+}
+
+func (x *AttemptState) GetFailureClass() FailureClass {
+	if x != nil {
+		return x.FailureClass
+	}
+	return FailureClass_FAILURE_CLASS_UNSPECIFIED
+}
+
 var File_tobenamed_agent_v1alpha1_attempt_proto protoreflect.FileDescriptor
 
 const file_tobenamed_agent_v1alpha1_attempt_proto_rawDesc = "" +
@@ -85,7 +391,37 @@ const file_tobenamed_agent_v1alpha1_attempt_proto_rawDesc = "" +
 	"AttemptRef\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1d\n" +
 	"\n" +
-	"attempt_id\x18\x02 \x01(\tR\tattemptIdB\x88\x02\n" +
+	"attempt_id\x18\x02 \x01(\tR\tattemptId\"\xa5\x02\n" +
+	"\fAttemptState\x12<\n" +
+	"\x05phase\x18\x01 \x01(\x0e2&.tobenamed.agent.v1alpha1.AttemptPhaseR\x05phase\x12F\n" +
+	"\tsub_state\x18\x02 \x01(\x0e2).tobenamed.agent.v1alpha1.AttemptSubStateR\bsubState\x12B\n" +
+	"\aoutcome\x18\x03 \x01(\x0e2(.tobenamed.agent.v1alpha1.AttemptOutcomeR\aoutcome\x12K\n" +
+	"\rfailure_class\x18\x04 \x01(\x0e2&.tobenamed.agent.v1alpha1.FailureClassR\ffailureClass*{\n" +
+	"\fAttemptPhase\x12\x1d\n" +
+	"\x19ATTEMPT_PHASE_UNSPECIFIED\x10\x00\x12\x19\n" +
+	"\x15ATTEMPT_PHASE_PENDING\x10\x01\x12\x18\n" +
+	"\x14ATTEMPT_PHASE_ACTIVE\x10\x02\x12\x17\n" +
+	"\x13ATTEMPT_PHASE_ENDED\x10\x03*\xb4\x01\n" +
+	"\x0fAttemptSubState\x12!\n" +
+	"\x1dATTEMPT_SUB_STATE_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19ATTEMPT_SUB_STATE_OFFERED\x10\x01\x12\x1e\n" +
+	"\x1aATTEMPT_SUB_STATE_STARTING\x10\x02\x12\x1d\n" +
+	"\x19ATTEMPT_SUB_STATE_RUNNING\x10\x03\x12 \n" +
+	"\x1cATTEMPT_SUB_STATE_COMMITTING\x10\x04*\xda\x01\n" +
+	"\x0eAttemptOutcome\x12\x1f\n" +
+	"\x1bATTEMPT_OUTCOME_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19ATTEMPT_OUTCOME_COMMITTED\x10\x01\x12\x1a\n" +
+	"\x16ATTEMPT_OUTCOME_FAILED\x10\x02\x12\x18\n" +
+	"\x14ATTEMPT_OUTCOME_LOST\x10\x03\x12\x1c\n" +
+	"\x18ATTEMPT_OUTCOME_CANCELED\x10\x04\x12\x1a\n" +
+	"\x16ATTEMPT_OUTCOME_FENCED\x10\x05\x12\x18\n" +
+	"\x14ATTEMPT_OUTCOME_HELD\x10\x06*\xae\x01\n" +
+	"\fFailureClass\x12\x1d\n" +
+	"\x19FAILURE_CLASS_UNSPECIFIED\x10\x00\x12 \n" +
+	"\x1cFAILURE_CLASS_INFRASTRUCTURE\x10\x01\x12$\n" +
+	" FAILURE_CLASS_RESOURCE_EXHAUSTED\x10\x02\x12\x19\n" +
+	"\x15FAILURE_CLASS_TIMEOUT\x10\x03\x12\x1c\n" +
+	"\x18FAILURE_CLASS_TASK_ERROR\x10\x04B\x88\x02\n" +
 	"\x1ccom.tobenamed.agent.v1alpha1B\fAttemptProtoP\x01ZXgithub.com/to-be-named-1/to-be-named/internal/gen/tobenamed/agent/v1alpha1;agentv1alpha1\xa2\x02\x03TAX\xaa\x02\x18Tobenamed.Agent.V1alpha1\xca\x02\x18Tobenamed\\Agent\\V1alpha1\xe2\x02$Tobenamed\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x1aTobenamed::Agent::V1alpha1b\x06proto3"
 
 var (
@@ -100,16 +436,26 @@ func file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP() []byte {
 	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescData
 }
 
-var file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_tobenamed_agent_v1alpha1_attempt_proto_goTypes = []any{
-	(*AttemptRef)(nil), // 0: tobenamed.agent.v1alpha1.AttemptRef
+	(AttemptPhase)(0),    // 0: tobenamed.agent.v1alpha1.AttemptPhase
+	(AttemptSubState)(0), // 1: tobenamed.agent.v1alpha1.AttemptSubState
+	(AttemptOutcome)(0),  // 2: tobenamed.agent.v1alpha1.AttemptOutcome
+	(FailureClass)(0),    // 3: tobenamed.agent.v1alpha1.FailureClass
+	(*AttemptRef)(nil),   // 4: tobenamed.agent.v1alpha1.AttemptRef
+	(*AttemptState)(nil), // 5: tobenamed.agent.v1alpha1.AttemptState
 }
 var file_tobenamed_agent_v1alpha1_attempt_proto_depIdxs = []int32{
-	0, // [0:0] is the sub-list for method output_type
-	0, // [0:0] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0, // 0: tobenamed.agent.v1alpha1.AttemptState.phase:type_name -> tobenamed.agent.v1alpha1.AttemptPhase
+	1, // 1: tobenamed.agent.v1alpha1.AttemptState.sub_state:type_name -> tobenamed.agent.v1alpha1.AttemptSubState
+	2, // 2: tobenamed.agent.v1alpha1.AttemptState.outcome:type_name -> tobenamed.agent.v1alpha1.AttemptOutcome
+	3, // 3: tobenamed.agent.v1alpha1.AttemptState.failure_class:type_name -> tobenamed.agent.v1alpha1.FailureClass
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_tobenamed_agent_v1alpha1_attempt_proto_init() }
@@ -122,13 +468,14 @@ func file_tobenamed_agent_v1alpha1_attempt_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_attempt_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_attempt_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   1,
+			NumEnums:      4,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_tobenamed_agent_v1alpha1_attempt_proto_goTypes,
 		DependencyIndexes: file_tobenamed_agent_v1alpha1_attempt_proto_depIdxs,
+		EnumInfos:         file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes,
 		MessageInfos:      file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes,
 	}.Build()
 	File_tobenamed_agent_v1alpha1_attempt_proto = out.File
