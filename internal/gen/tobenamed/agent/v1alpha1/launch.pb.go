@@ -9,6 +9,7 @@ package agentv1alpha1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -24,7 +25,12 @@ const (
 // The launch part of a unit specification, read by the agent: what it needs to start the unit's container or
 // to run the attempt in its session.
 type LaunchSpec struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The unit's image, by digest, such as "registry.example.com/units/python@sha256:…".
+	Image     string     `protobuf:"bytes,1,opt,name=image,proto3" json:"image,omitempty"`
+	Resources *Resources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	// How long the unit may run. The agent stops a unit that exceeds it, which then fails with the timeout class.
+	Timeout       *durationpb.Duration `protobuf:"bytes,3,opt,name=timeout,proto3" json:"timeout,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -59,13 +65,112 @@ func (*LaunchSpec) Descriptor() ([]byte, []int) {
 	return file_tobenamed_agent_v1alpha1_launch_proto_rawDescGZIP(), []int{0}
 }
 
+func (x *LaunchSpec) GetImage() string {
+	if x != nil {
+		return x.Image
+	}
+	return ""
+}
+
+func (x *LaunchSpec) GetResources() *Resources {
+	if x != nil {
+		return x.Resources
+	}
+	return nil
+}
+
+func (x *LaunchSpec) GetTimeout() *durationpb.Duration {
+	if x != nil {
+		return x.Timeout
+	}
+	return nil
+}
+
+// The resources a unit is granted.
+type Resources struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	CpuMillis          int64                  `protobuf:"varint,1,opt,name=cpu_millis,json=cpuMillis,proto3" json:"cpu_millis,omitempty"`
+	MemoryBytes        int64                  `protobuf:"varint,2,opt,name=memory_bytes,json=memoryBytes,proto3" json:"memory_bytes,omitempty"`
+	EphemeralDiskBytes int64                  `protobuf:"varint,3,opt,name=ephemeral_disk_bytes,json=ephemeralDiskBytes,proto3" json:"ephemeral_disk_bytes,omitempty"`
+	Gpus               int64                  `protobuf:"varint,4,opt,name=gpus,proto3" json:"gpus,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *Resources) Reset() {
+	*x = Resources{}
+	mi := &file_tobenamed_agent_v1alpha1_launch_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Resources) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Resources) ProtoMessage() {}
+
+func (x *Resources) ProtoReflect() protoreflect.Message {
+	mi := &file_tobenamed_agent_v1alpha1_launch_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Resources.ProtoReflect.Descriptor instead.
+func (*Resources) Descriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_launch_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *Resources) GetCpuMillis() int64 {
+	if x != nil {
+		return x.CpuMillis
+	}
+	return 0
+}
+
+func (x *Resources) GetMemoryBytes() int64 {
+	if x != nil {
+		return x.MemoryBytes
+	}
+	return 0
+}
+
+func (x *Resources) GetEphemeralDiskBytes() int64 {
+	if x != nil {
+		return x.EphemeralDiskBytes
+	}
+	return 0
+}
+
+func (x *Resources) GetGpus() int64 {
+	if x != nil {
+		return x.Gpus
+	}
+	return 0
+}
+
 var File_tobenamed_agent_v1alpha1_launch_proto protoreflect.FileDescriptor
 
 const file_tobenamed_agent_v1alpha1_launch_proto_rawDesc = "" +
 	"\n" +
-	"%tobenamed/agent/v1alpha1/launch.proto\x12\x18tobenamed.agent.v1alpha1\"\f\n" +
+	"%tobenamed/agent/v1alpha1/launch.proto\x12\x18tobenamed.agent.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\"\x9a\x01\n" +
 	"\n" +
-	"LaunchSpecB\x87\x02\n" +
+	"LaunchSpec\x12\x14\n" +
+	"\x05image\x18\x01 \x01(\tR\x05image\x12A\n" +
+	"\tresources\x18\x02 \x01(\v2#.tobenamed.agent.v1alpha1.ResourcesR\tresources\x123\n" +
+	"\atimeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\atimeout\"\x93\x01\n" +
+	"\tResources\x12\x1d\n" +
+	"\n" +
+	"cpu_millis\x18\x01 \x01(\x03R\tcpuMillis\x12!\n" +
+	"\fmemory_bytes\x18\x02 \x01(\x03R\vmemoryBytes\x120\n" +
+	"\x14ephemeral_disk_bytes\x18\x03 \x01(\x03R\x12ephemeralDiskBytes\x12\x12\n" +
+	"\x04gpus\x18\x04 \x01(\x03R\x04gpusB\x87\x02\n" +
 	"\x1ccom.tobenamed.agent.v1alpha1B\vLaunchProtoP\x01ZXgithub.com/to-be-named-1/to-be-named/internal/gen/tobenamed/agent/v1alpha1;agentv1alpha1\xa2\x02\x03TAX\xaa\x02\x18Tobenamed.Agent.V1alpha1\xca\x02\x18Tobenamed\\Agent\\V1alpha1\xe2\x02$Tobenamed\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x1aTobenamed::Agent::V1alpha1b\x06proto3"
 
 var (
@@ -80,16 +185,20 @@ func file_tobenamed_agent_v1alpha1_launch_proto_rawDescGZIP() []byte {
 	return file_tobenamed_agent_v1alpha1_launch_proto_rawDescData
 }
 
-var file_tobenamed_agent_v1alpha1_launch_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_tobenamed_agent_v1alpha1_launch_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_tobenamed_agent_v1alpha1_launch_proto_goTypes = []any{
-	(*LaunchSpec)(nil), // 0: tobenamed.agent.v1alpha1.LaunchSpec
+	(*LaunchSpec)(nil),          // 0: tobenamed.agent.v1alpha1.LaunchSpec
+	(*Resources)(nil),           // 1: tobenamed.agent.v1alpha1.Resources
+	(*durationpb.Duration)(nil), // 2: google.protobuf.Duration
 }
 var file_tobenamed_agent_v1alpha1_launch_proto_depIdxs = []int32{
-	0, // [0:0] is the sub-list for method output_type
-	0, // [0:0] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	1, // 0: tobenamed.agent.v1alpha1.LaunchSpec.resources:type_name -> tobenamed.agent.v1alpha1.Resources
+	2, // 1: tobenamed.agent.v1alpha1.LaunchSpec.timeout:type_name -> google.protobuf.Duration
+	2, // [2:2] is the sub-list for method output_type
+	2, // [2:2] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_tobenamed_agent_v1alpha1_launch_proto_init() }
@@ -103,7 +212,7 @@ func file_tobenamed_agent_v1alpha1_launch_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_launch_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_launch_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

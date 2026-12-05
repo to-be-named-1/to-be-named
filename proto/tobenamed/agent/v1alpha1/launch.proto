@@ -2,6 +2,22 @@ syntax = "proto3";
 
 package tobenamed.agent.v1alpha1;
 
+import "google/protobuf/duration.proto";
+
 // The launch part of a unit specification, read by the agent: what it needs to start the unit's container or
 // to run the attempt in its session.
-message LaunchSpec {}
+message LaunchSpec {
+  // The unit's image, by digest, such as "registry.example.com/units/python@sha256:…".
+  string image = 1;
+  Resources resources = 2;
+  // How long the unit may run. The agent stops a unit that exceeds it, which then fails with the timeout class.
+  google.protobuf.Duration timeout = 3;
+}
+
+// The resources a unit is granted.
+message Resources {
+  int64 cpu_millis = 1;
+  int64 memory_bytes = 2;
+  int64 ephemeral_disk_bytes = 3;
+  int64 gpus = 4;
+}
