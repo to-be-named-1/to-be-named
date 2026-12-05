@@ -3,6 +3,7 @@ syntax = "proto3";
 package tobenamed.agent.v1alpha1;
 
 import "google/protobuf/duration.proto";
+import "tobenamed/agent/v1alpha1/attempt.proto";
 
 // The launch part of a unit specification, read by the agent: what it needs to start the unit's container or
 // to run the attempt in its session.
@@ -21,6 +22,11 @@ message LaunchSpec {
   // The attempt's staging prefix on each storage target it writes, which holds its commit requests, completion
   // record and log chunks.
   repeated StagingPrefix staging_prefixes = 6;
+  // The session the attempt runs in, if any, instead of a container of its own.
+  SessionRef session = 7;
+  // The SHA-256 hash of the token the owner generated in its claim, so that a replica that adopts the attempt
+  // or session accepts the same token from the unit.
+  bytes token_hash = 8;
 }
 
 // The resources a unit is granted.

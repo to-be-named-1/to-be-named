@@ -92,8 +92,13 @@ type LaunchSpec struct {
 	// The attempt's staging prefix on each storage target it writes, which holds its commit requests, completion
 	// record and log chunks.
 	StagingPrefixes []*StagingPrefix `protobuf:"bytes,6,rep,name=staging_prefixes,json=stagingPrefixes,proto3" json:"staging_prefixes,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// The session the attempt runs in, if any, instead of a container of its own.
+	Session *SessionRef `protobuf:"bytes,7,opt,name=session,proto3" json:"session,omitempty"`
+	// The SHA-256 hash of the token the owner generated in its claim, so that a replica that adopts the attempt
+	// or session accepts the same token from the unit.
+	TokenHash     []byte `protobuf:"bytes,8,opt,name=token_hash,json=tokenHash,proto3" json:"token_hash,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *LaunchSpec) Reset() {
@@ -164,6 +169,20 @@ func (x *LaunchSpec) GetSecretRefs() []string {
 func (x *LaunchSpec) GetStagingPrefixes() []*StagingPrefix {
 	if x != nil {
 		return x.StagingPrefixes
+	}
+	return nil
+}
+
+func (x *LaunchSpec) GetSession() *SessionRef {
+	if x != nil {
+		return x.Session
+	}
+	return nil
+}
+
+func (x *LaunchSpec) GetTokenHash() []byte {
+	if x != nil {
+		return x.TokenHash
 	}
 	return nil
 }
@@ -422,7 +441,7 @@ var File_tobenamed_agent_v1alpha1_launch_proto protoreflect.FileDescriptor
 
 const file_tobenamed_agent_v1alpha1_launch_proto_rawDesc = "" +
 	"\n" +
-	"%tobenamed/agent/v1alpha1/launch.proto\x12\x18tobenamed.agent.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\"\xe7\x02\n" +
+	"%tobenamed/agent/v1alpha1/launch.proto\x12\x18tobenamed.agent.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\x1a&tobenamed/agent/v1alpha1/attempt.proto\"\xc6\x03\n" +
 	"\n" +
 	"LaunchSpec\x12\x14\n" +
 	"\x05image\x18\x01 \x01(\tR\x05image\x12A\n" +
@@ -431,7 +450,10 @@ const file_tobenamed_agent_v1alpha1_launch_proto_rawDesc = "" +
 	"\x11credential_scopes\x18\x04 \x03(\v2).tobenamed.agent.v1alpha1.CredentialScopeR\x10credentialScopes\x12\x1f\n" +
 	"\vsecret_refs\x18\x05 \x03(\tR\n" +
 	"secretRefs\x12R\n" +
-	"\x10staging_prefixes\x18\x06 \x03(\v2'.tobenamed.agent.v1alpha1.StagingPrefixR\x0fstagingPrefixes\"\x93\x01\n" +
+	"\x10staging_prefixes\x18\x06 \x03(\v2'.tobenamed.agent.v1alpha1.StagingPrefixR\x0fstagingPrefixes\x12>\n" +
+	"\asession\x18\a \x01(\v2$.tobenamed.agent.v1alpha1.SessionRefR\asession\x12\x1d\n" +
+	"\n" +
+	"token_hash\x18\b \x01(\fR\ttokenHash\"\x93\x01\n" +
 	"\tResources\x12\x1d\n" +
 	"\n" +
 	"cpu_millis\x18\x01 \x01(\x03R\tcpuMillis\x12!\n" +
@@ -481,20 +503,22 @@ var file_tobenamed_agent_v1alpha1_launch_proto_goTypes = []any{
 	(*StagingPrefix)(nil),       // 5: tobenamed.agent.v1alpha1.StagingPrefix
 	nil,                         // 6: tobenamed.agent.v1alpha1.StorageTarget.LocationEntry
 	(*durationpb.Duration)(nil), // 7: google.protobuf.Duration
+	(*SessionRef)(nil),          // 8: tobenamed.agent.v1alpha1.SessionRef
 }
 var file_tobenamed_agent_v1alpha1_launch_proto_depIdxs = []int32{
 	2, // 0: tobenamed.agent.v1alpha1.LaunchSpec.resources:type_name -> tobenamed.agent.v1alpha1.Resources
 	7, // 1: tobenamed.agent.v1alpha1.LaunchSpec.timeout:type_name -> google.protobuf.Duration
 	3, // 2: tobenamed.agent.v1alpha1.LaunchSpec.credential_scopes:type_name -> tobenamed.agent.v1alpha1.CredentialScope
 	5, // 3: tobenamed.agent.v1alpha1.LaunchSpec.staging_prefixes:type_name -> tobenamed.agent.v1alpha1.StagingPrefix
-	4, // 4: tobenamed.agent.v1alpha1.CredentialScope.storage_target:type_name -> tobenamed.agent.v1alpha1.StorageTarget
-	0, // 5: tobenamed.agent.v1alpha1.CredentialScope.access:type_name -> tobenamed.agent.v1alpha1.ScopeAccess
-	6, // 6: tobenamed.agent.v1alpha1.StorageTarget.location:type_name -> tobenamed.agent.v1alpha1.StorageTarget.LocationEntry
-	7, // [7:7] is the sub-list for method output_type
-	7, // [7:7] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	8, // 4: tobenamed.agent.v1alpha1.LaunchSpec.session:type_name -> tobenamed.agent.v1alpha1.SessionRef
+	4, // 5: tobenamed.agent.v1alpha1.CredentialScope.storage_target:type_name -> tobenamed.agent.v1alpha1.StorageTarget
+	0, // 6: tobenamed.agent.v1alpha1.CredentialScope.access:type_name -> tobenamed.agent.v1alpha1.ScopeAccess
+	6, // 7: tobenamed.agent.v1alpha1.StorageTarget.location:type_name -> tobenamed.agent.v1alpha1.StorageTarget.LocationEntry
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_tobenamed_agent_v1alpha1_launch_proto_init() }
@@ -502,6 +526,7 @@ func file_tobenamed_agent_v1alpha1_launch_proto_init() {
 	if File_tobenamed_agent_v1alpha1_launch_proto != nil {
 		return
 	}
+	file_tobenamed_agent_v1alpha1_attempt_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
