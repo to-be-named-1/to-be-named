@@ -287,9 +287,59 @@ enum CommitStatus {
   COMMIT_STATUS_REFUSED = 5;
 }
 
-message ReportEndRequest {}
+message ReportEndRequest {
+  repeated End reports = 1;
+}
 
-message ReportEndResponse {}
+// The end of an attempt, sent once its commit requests are answered.
+message End {
+  AttemptRef attempt = 1;
+  uint64 sequence = 2;
+  AttemptOutcome outcome = 3;
+  // Set when the outcome is failed.
+  FailureClass failure_class = 4;
+  // The error, set when the outcome is failed: a dotted code such as "node.import_error", and a short message
+  // passed through the classification filter. Full traces stay in the customer's logs.
+  string error_code = 5;
+  string error_message = 6;
+  // The exit status of the unit's process, when it exited.
+  optional int32 exit_status = 7;
+  int64 peak_memory_bytes = 8;
+  google.protobuf.Duration cpu_time = 9;
+  Durations durations = 10;
+  // The unit's results, whose type depends on the kind of unit: value outputs and the size measures of outputs,
+  // probe results, derivation results, adoption scans or the results of maintenance jobs.
+  oneof results {
+    // Up to 1 MiB by default.
+    Payload results_inline = 11;
+    // Larger results, written to the attempt's staging.
+    StagedObject results_location = 12;
+  }
+}
+
+// The durations the agent measured for an attempt.
+message Durations {
+  // Pulling the unit's image.
+  google.protobuf.Duration image_pull = 1;
+  // From creating the unit's container to the unit running.
+  google.protobuf.Duration start = 2;
+  // From the unit running to its end.
+  google.protobuf.Duration run = 3;
+}
+
+// An object in an attempt's staging.
+message StagedObject {
+  string storage_target_id = 1;
+  // The object's path under the storage target's base location, with "/" as separator.
+  string path = 2;
+  // The SHA-256 digest of the object, 32 bytes.
+  bytes sha256 = 3;
+}
+
+// The answers, in the order of the reports.
+message ReportEndResponse {
+  repeated TransitionAnswer answers = 1;
+}
 
 message CheckSideEffectRequest {
   repeated SideEffectCheck checks = 1;
