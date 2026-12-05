@@ -12,6 +12,9 @@ message LaunchSpec {
   Resources resources = 2;
   // How long the unit may run. The agent stops a unit that exceeds it, which then fails with the timeout class.
   google.protobuf.Duration timeout = 3;
+  // The storage the unit may reach. The agent mints a credential for each scope, narrowed to its prefix, or has
+  // the backend mount the prefix where the storage has no such credentials.
+  repeated CredentialScope credential_scopes = 4;
 }
 
 // The resources a unit is granted.
@@ -20,4 +23,32 @@ message Resources {
   int64 memory_bytes = 2;
   int64 ephemeral_disk_bytes = 3;
   int64 gpus = 4;
+}
+
+// One prefix on a storage target that a unit may read or write.
+message CredentialScope {
+  StorageTarget storage_target = 1;
+  // The prefix under the storage target's base location, with "/" as separator.
+  string prefix = 2;
+  ScopeAccess access = 3;
+}
+
+// What a credential scope allows.
+enum ScopeAccess {
+  SCOPE_ACCESS_UNSPECIFIED = 0;
+  // Reading and listing objects under the prefix.
+  SCOPE_ACCESS_READ = 1;
+  // Creating and listing objects under the prefix, and nothing else: no overwrite and no delete.
+  SCOPE_ACCESS_WRITE = 2;
+}
+
+// A storage target, as much as the agent needs to mint credentials for it.
+message StorageTarget {
+  // The storage target, a UUID in its text form.
+  string storage_target_id = 1;
+  // The storage kind, from the platform's vocabulary of storage kinds, such as "s3" or "filesystem".
+  string storage_kind = 2;
+  // The base location: the fields of an address in the schema the kind's connector declares, such as a bucket
+  // and a region.
+  map<string, string> location = 3;
 }
