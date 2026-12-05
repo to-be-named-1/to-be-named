@@ -17,7 +17,7 @@ export MSYS_NO_PATHCONV := 1
 
 .DEFAULT_GOAL := help
 
-.PHONY: help docs-up docs-down docs-validate docs-inspect docs-export docs-link docs-check docs-build-dir ir-check \n	go-test go-lint go-check py-check web-check check
+.PHONY: help docs-up docs-down docs-validate docs-inspect docs-export docs-link docs-check docs-build-dir ir-check \n	go-test go-lint go-check proto-gen proto-check py-check web-check check
 
 help: ## List the available targets
 	@$(PYTHON) -c "import re; [print(f'{m[1]:<15} {m[2]}') for m in re.finditer(r'^([a-z][a-z-]+):.*?## (.+)$$', open('Makefile', encoding='utf-8').read(), re.M)]"
@@ -68,6 +68,17 @@ go-lint: ## Lint and check formatting with golangci-lint
 
 go-check: go-test go-lint ## Run every Go check
 
+# --- Protobuf contracts (proto) and the Go code generated from them (internal/gen) ---
+
+# The commit whose contracts proto-check checks for breaking changes against; CI passes the pull request's base.
+PROTO_BASE ?= origin/dev
+
+proto-gen: ## Generate Go code from proto/ into internal/gen
+	sh tools/proto/buf.sh generate
+
+proto-check: ## Lint the protobuf contracts, check breaking changes and that internal/gen is current
+	$(COMPOSE) run --rm -e BASE=$(PROTO_BASE) proto-check
+
 # --- Python: unit runtime and SDK ---
 
 py-check: ## Lint, format-check, type-check and test the Python workspace
@@ -90,4 +101,4 @@ web-check: ## Install, lint, type-check, test and build the web application
 
 # --- Everything ---
 
-check: docs-check ir-check go-check py-check web-check ## Run every check a commit must pass
+check: docs-check ir-check go-check proto-check py-check web-check ## Run every check a commit must pass
