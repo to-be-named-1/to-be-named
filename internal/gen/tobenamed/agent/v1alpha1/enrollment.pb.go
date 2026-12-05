@@ -130,9 +130,21 @@ func (x *EnrollResponse) GetControlPlaneRootKey() []byte {
 }
 
 type RegisterReplicaRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The enrollment whose key signs this request.
+	EnrollmentId string `protobuf:"bytes,1,opt,name=enrollment_id,json=enrollmentId,proto3" json:"enrollment_id,omitempty"`
+	// A random identifier the replica chooses at start-up and never persists. It labels the replica's calls and
+	// logs and grants no authority.
+	ReplicaId string `protobuf:"bytes,2,opt,name=replica_id,json=replicaId,proto3" json:"replica_id,omitempty"`
+	// The replica key generated at start-up: an Ed25519 public key, 32 bytes. A key already known to the control
+	// plane is refused.
+	ReplicaPublicKey []byte `protobuf:"bytes,3,opt,name=replica_public_key,json=replicaPublicKey,proto3" json:"replica_public_key,omitempty"`
+	// Proof of possession of the replica key: the Ed25519 signature, by the replica key, over the bytes of
+	// "tobenamed.agent.v1alpha1.RegisterReplica", enrollment_id, replica_id and replica_public_key, each preceded
+	// by its length as a 4-byte big-endian integer.
+	ReplicaKeyProof []byte `protobuf:"bytes,4,opt,name=replica_key_proof,json=replicaKeyProof,proto3" json:"replica_key_proof,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *RegisterReplicaRequest) Reset() {
@@ -163,6 +175,34 @@ func (x *RegisterReplicaRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use RegisterReplicaRequest.ProtoReflect.Descriptor instead.
 func (*RegisterReplicaRequest) Descriptor() ([]byte, []int) {
 	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *RegisterReplicaRequest) GetEnrollmentId() string {
+	if x != nil {
+		return x.EnrollmentId
+	}
+	return ""
+}
+
+func (x *RegisterReplicaRequest) GetReplicaId() string {
+	if x != nil {
+		return x.ReplicaId
+	}
+	return ""
+}
+
+func (x *RegisterReplicaRequest) GetReplicaPublicKey() []byte {
+	if x != nil {
+		return x.ReplicaPublicKey
+	}
+	return nil
+}
+
+func (x *RegisterReplicaRequest) GetReplicaKeyProof() []byte {
+	if x != nil {
+		return x.ReplicaKeyProof
+	}
+	return nil
 }
 
 type RegisterReplicaResponse struct {
@@ -211,8 +251,13 @@ const file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc = "" +
 	"\x15enrollment_public_key\x18\x02 \x01(\fR\x13enrollmentPublicKey\"j\n" +
 	"\x0eEnrollResponse\x12#\n" +
 	"\renrollment_id\x18\x01 \x01(\tR\fenrollmentId\x123\n" +
-	"\x16control_plane_root_key\x18\x02 \x01(\fR\x13controlPlaneRootKey\"\x18\n" +
-	"\x16RegisterReplicaRequest\"\x19\n" +
+	"\x16control_plane_root_key\x18\x02 \x01(\fR\x13controlPlaneRootKey\"\xb6\x01\n" +
+	"\x16RegisterReplicaRequest\x12#\n" +
+	"\renrollment_id\x18\x01 \x01(\tR\fenrollmentId\x12\x1d\n" +
+	"\n" +
+	"replica_id\x18\x02 \x01(\tR\treplicaId\x12,\n" +
+	"\x12replica_public_key\x18\x03 \x01(\fR\x10replicaPublicKey\x12*\n" +
+	"\x11replica_key_proof\x18\x04 \x01(\fR\x0freplicaKeyProof\"\x19\n" +
 	"\x17RegisterReplicaResponse2\xe8\x01\n" +
 	"\x11EnrollmentService\x12[\n" +
 	"\x06Enroll\x12'.tobenamed.agent.v1alpha1.EnrollRequest\x1a(.tobenamed.agent.v1alpha1.EnrollResponse\x12v\n" +

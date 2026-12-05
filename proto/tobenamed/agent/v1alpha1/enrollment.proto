@@ -31,6 +31,19 @@ message EnrollResponse {
   bytes control_plane_root_key = 2;
 }
 
-message RegisterReplicaRequest {}
+message RegisterReplicaRequest {
+  // The enrollment whose key signs this request.
+  string enrollment_id = 1;
+  // A random identifier the replica chooses at start-up and never persists. It labels the replica's calls and
+  // logs and grants no authority.
+  string replica_id = 2;
+  // The replica key generated at start-up: an Ed25519 public key, 32 bytes. A key already known to the control
+  // plane is refused.
+  bytes replica_public_key = 3;
+  // Proof of possession of the replica key: the Ed25519 signature, by the replica key, over the bytes of
+  // "tobenamed.agent.v1alpha1.RegisterReplica", enrollment_id, replica_id and replica_public_key, each preceded
+  // by its length as a 4-byte big-endian integer.
+  bytes replica_key_proof = 4;
+}
 
 message RegisterReplicaResponse {}
