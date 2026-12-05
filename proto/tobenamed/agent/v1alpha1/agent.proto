@@ -221,9 +221,30 @@ message TransitionAnswer {
   AttemptState state = 3;
 }
 
-message CommitCheckpointRequest {}
+message CommitCheckpointRequest {
+  repeated StagedCheckpoint checkpoints = 1;
+}
 
-message CommitCheckpointResponse {}
+// A checkpoint commit a unit staged. It has the shape of a commit request; the latest checkpoint of an attempt
+// wins and only it is kept.
+message StagedCheckpoint {
+  AttemptRef attempt = 1;
+  uint64 sequence = 2;
+  // The attempt's checkpoint counter. With the attempt, it identifies the checkpoint.
+  uint64 checkpoint = 3;
+  Payload request = 4;
+}
+
+// The answers, in the order of the checkpoints.
+message CommitCheckpointResponse {
+  repeated CheckpointAnswer answers = 1;
+}
+
+message CheckpointAnswer {
+  Delivery delivery = 1;
+  // Set when the delivery status is applied.
+  CommitVerdict verdict = 2;
+}
 
 message CommitRequest {
   repeated StagedCommit commits = 1;
