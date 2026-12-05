@@ -4,6 +4,8 @@ package tobenamed.agent.v1alpha1;
 
 import "google/protobuf/duration.proto";
 import "tobenamed/agent/v1alpha1/attempt.proto";
+import "tobenamed/agent/v1alpha1/delivery.proto";
+import "tobenamed/agent/v1alpha1/launch.proto";
 import "tobenamed/agent/v1alpha1/work.proto";
 
 // Everything a registered replica does, signed with its replica key. State-bearing calls carry messages of one
@@ -123,9 +125,50 @@ message Adoption {
   uint64 last_applied_sequence = 2;
 }
 
-message ClaimRequest {}
+message ClaimRequest {
+  repeated Claim claims = 1;
+}
 
-message ClaimResponse {}
+// A claim of one offered attempt or session.
+message Claim {
+  LeaseHolder holder = 1;
+  // The attempt's sequence number; unset for a session, which has none.
+  uint64 sequence = 2;
+  // The SHA-256 hash of a random token the replica generated for the attempt or session. The unit presents the
+  // token to the agent on every call.
+  bytes token_hash = 3;
+}
+
+// The answers, in the order of the claims.
+message ClaimResponse {
+  repeated ClaimAnswer answers = 1;
+}
+
+message ClaimAnswer {
+  Delivery delivery = 1;
+  // Set when the delivery status is applied.
+  oneof result {
+    Claimed claimed = 2;
+    Taken taken = 3;
+    Withdrawn withdrawn = 4;
+  }
+}
+
+// The replica owns the attempt or session; its lease starts when the claim was received.
+message Claimed {
+  LaunchSpec launch = 1;
+  // The lease duration, counted from the receipt of this answer.
+  google.protobuf.Duration lease_duration = 2;
+}
+
+// Another replica claimed the attempt or session after it was offered again.
+message Taken {}
+
+// The attempt or session is no longer to run.
+message Withdrawn {
+  // Canceled or preempted.
+  StopReason reason = 1;
+}
 
 message GetUnitSpecificationRequest {}
 
