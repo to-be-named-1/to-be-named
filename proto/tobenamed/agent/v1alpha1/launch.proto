@@ -15,6 +15,12 @@ message LaunchSpec {
   // The storage the unit may reach. The agent mints a credential for each scope, narrowed to its prefix, or has
   // the backend mount the prefix where the storage has no such credentials.
   repeated CredentialScope credential_scopes = 4;
+  // References to the secrets the unit may ask for, each a string the agent's secret manager resolves, such as a
+  // path or a resource name. The agent resolves no other reference for the unit.
+  repeated string secret_refs = 5;
+  // The attempt's staging prefix on each storage target it writes, which holds its commit requests, completion
+  // record and log chunks.
+  repeated StagingPrefix staging_prefixes = 6;
 }
 
 // The resources a unit is granted.
@@ -51,4 +57,11 @@ message StorageTarget {
   // The base location: the fields of an address in the schema the kind's connector declares, such as a bucket
   // and a region.
   map<string, string> location = 3;
+}
+
+// An attempt's staging prefix on one storage target.
+message StagingPrefix {
+  string storage_target_id = 1;
+  // The prefix under the storage target's base location, with "/" as separator.
+  string prefix = 2;
 }

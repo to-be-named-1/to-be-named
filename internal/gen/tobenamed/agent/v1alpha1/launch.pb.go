@@ -86,8 +86,14 @@ type LaunchSpec struct {
 	// The storage the unit may reach. The agent mints a credential for each scope, narrowed to its prefix, or has
 	// the backend mount the prefix where the storage has no such credentials.
 	CredentialScopes []*CredentialScope `protobuf:"bytes,4,rep,name=credential_scopes,json=credentialScopes,proto3" json:"credential_scopes,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// References to the secrets the unit may ask for, each a string the agent's secret manager resolves, such as a
+	// path or a resource name. The agent resolves no other reference for the unit.
+	SecretRefs []string `protobuf:"bytes,5,rep,name=secret_refs,json=secretRefs,proto3" json:"secret_refs,omitempty"`
+	// The attempt's staging prefix on each storage target it writes, which holds its commit requests, completion
+	// record and log chunks.
+	StagingPrefixes []*StagingPrefix `protobuf:"bytes,6,rep,name=staging_prefixes,json=stagingPrefixes,proto3" json:"staging_prefixes,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *LaunchSpec) Reset() {
@@ -144,6 +150,20 @@ func (x *LaunchSpec) GetTimeout() *durationpb.Duration {
 func (x *LaunchSpec) GetCredentialScopes() []*CredentialScope {
 	if x != nil {
 		return x.CredentialScopes
+	}
+	return nil
+}
+
+func (x *LaunchSpec) GetSecretRefs() []string {
+	if x != nil {
+		return x.SecretRefs
+	}
+	return nil
+}
+
+func (x *LaunchSpec) GetStagingPrefixes() []*StagingPrefix {
+	if x != nil {
+		return x.StagingPrefixes
 	}
 	return nil
 }
@@ -344,17 +364,74 @@ func (x *StorageTarget) GetLocation() map[string]string {
 	return nil
 }
 
+// An attempt's staging prefix on one storage target.
+type StagingPrefix struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	StorageTargetId string                 `protobuf:"bytes,1,opt,name=storage_target_id,json=storageTargetId,proto3" json:"storage_target_id,omitempty"`
+	// The prefix under the storage target's base location, with "/" as separator.
+	Prefix        string `protobuf:"bytes,2,opt,name=prefix,proto3" json:"prefix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StagingPrefix) Reset() {
+	*x = StagingPrefix{}
+	mi := &file_tobenamed_agent_v1alpha1_launch_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StagingPrefix) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StagingPrefix) ProtoMessage() {}
+
+func (x *StagingPrefix) ProtoReflect() protoreflect.Message {
+	mi := &file_tobenamed_agent_v1alpha1_launch_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StagingPrefix.ProtoReflect.Descriptor instead.
+func (*StagingPrefix) Descriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_launch_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *StagingPrefix) GetStorageTargetId() string {
+	if x != nil {
+		return x.StorageTargetId
+	}
+	return ""
+}
+
+func (x *StagingPrefix) GetPrefix() string {
+	if x != nil {
+		return x.Prefix
+	}
+	return ""
+}
+
 var File_tobenamed_agent_v1alpha1_launch_proto protoreflect.FileDescriptor
 
 const file_tobenamed_agent_v1alpha1_launch_proto_rawDesc = "" +
 	"\n" +
-	"%tobenamed/agent/v1alpha1/launch.proto\x12\x18tobenamed.agent.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\"\xf2\x01\n" +
+	"%tobenamed/agent/v1alpha1/launch.proto\x12\x18tobenamed.agent.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\"\xe7\x02\n" +
 	"\n" +
 	"LaunchSpec\x12\x14\n" +
 	"\x05image\x18\x01 \x01(\tR\x05image\x12A\n" +
 	"\tresources\x18\x02 \x01(\v2#.tobenamed.agent.v1alpha1.ResourcesR\tresources\x123\n" +
 	"\atimeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\atimeout\x12V\n" +
-	"\x11credential_scopes\x18\x04 \x03(\v2).tobenamed.agent.v1alpha1.CredentialScopeR\x10credentialScopes\"\x93\x01\n" +
+	"\x11credential_scopes\x18\x04 \x03(\v2).tobenamed.agent.v1alpha1.CredentialScopeR\x10credentialScopes\x12\x1f\n" +
+	"\vsecret_refs\x18\x05 \x03(\tR\n" +
+	"secretRefs\x12R\n" +
+	"\x10staging_prefixes\x18\x06 \x03(\v2'.tobenamed.agent.v1alpha1.StagingPrefixR\x0fstagingPrefixes\"\x93\x01\n" +
 	"\tResources\x12\x1d\n" +
 	"\n" +
 	"cpu_millis\x18\x01 \x01(\x03R\tcpuMillis\x12!\n" +
@@ -371,7 +448,10 @@ const file_tobenamed_agent_v1alpha1_launch_proto_rawDesc = "" +
 	"\blocation\x18\x03 \x03(\v25.tobenamed.agent.v1alpha1.StorageTarget.LocationEntryR\blocation\x1a;\n" +
 	"\rLocationEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01*Z\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"S\n" +
+	"\rStagingPrefix\x12*\n" +
+	"\x11storage_target_id\x18\x01 \x01(\tR\x0fstorageTargetId\x12\x16\n" +
+	"\x06prefix\x18\x02 \x01(\tR\x06prefix*Z\n" +
 	"\vScopeAccess\x12\x1c\n" +
 	"\x18SCOPE_ACCESS_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11SCOPE_ACCESS_READ\x10\x01\x12\x16\n" +
@@ -391,28 +471,30 @@ func file_tobenamed_agent_v1alpha1_launch_proto_rawDescGZIP() []byte {
 }
 
 var file_tobenamed_agent_v1alpha1_launch_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_tobenamed_agent_v1alpha1_launch_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_tobenamed_agent_v1alpha1_launch_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_tobenamed_agent_v1alpha1_launch_proto_goTypes = []any{
 	(ScopeAccess)(0),            // 0: tobenamed.agent.v1alpha1.ScopeAccess
 	(*LaunchSpec)(nil),          // 1: tobenamed.agent.v1alpha1.LaunchSpec
 	(*Resources)(nil),           // 2: tobenamed.agent.v1alpha1.Resources
 	(*CredentialScope)(nil),     // 3: tobenamed.agent.v1alpha1.CredentialScope
 	(*StorageTarget)(nil),       // 4: tobenamed.agent.v1alpha1.StorageTarget
-	nil,                         // 5: tobenamed.agent.v1alpha1.StorageTarget.LocationEntry
-	(*durationpb.Duration)(nil), // 6: google.protobuf.Duration
+	(*StagingPrefix)(nil),       // 5: tobenamed.agent.v1alpha1.StagingPrefix
+	nil,                         // 6: tobenamed.agent.v1alpha1.StorageTarget.LocationEntry
+	(*durationpb.Duration)(nil), // 7: google.protobuf.Duration
 }
 var file_tobenamed_agent_v1alpha1_launch_proto_depIdxs = []int32{
 	2, // 0: tobenamed.agent.v1alpha1.LaunchSpec.resources:type_name -> tobenamed.agent.v1alpha1.Resources
-	6, // 1: tobenamed.agent.v1alpha1.LaunchSpec.timeout:type_name -> google.protobuf.Duration
+	7, // 1: tobenamed.agent.v1alpha1.LaunchSpec.timeout:type_name -> google.protobuf.Duration
 	3, // 2: tobenamed.agent.v1alpha1.LaunchSpec.credential_scopes:type_name -> tobenamed.agent.v1alpha1.CredentialScope
-	4, // 3: tobenamed.agent.v1alpha1.CredentialScope.storage_target:type_name -> tobenamed.agent.v1alpha1.StorageTarget
-	0, // 4: tobenamed.agent.v1alpha1.CredentialScope.access:type_name -> tobenamed.agent.v1alpha1.ScopeAccess
-	5, // 5: tobenamed.agent.v1alpha1.StorageTarget.location:type_name -> tobenamed.agent.v1alpha1.StorageTarget.LocationEntry
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	5, // 3: tobenamed.agent.v1alpha1.LaunchSpec.staging_prefixes:type_name -> tobenamed.agent.v1alpha1.StagingPrefix
+	4, // 4: tobenamed.agent.v1alpha1.CredentialScope.storage_target:type_name -> tobenamed.agent.v1alpha1.StorageTarget
+	0, // 5: tobenamed.agent.v1alpha1.CredentialScope.access:type_name -> tobenamed.agent.v1alpha1.ScopeAccess
+	6, // 6: tobenamed.agent.v1alpha1.StorageTarget.location:type_name -> tobenamed.agent.v1alpha1.StorageTarget.LocationEntry
+	7, // [7:7] is the sub-list for method output_type
+	7, // [7:7] is the sub-list for method input_type
+	7, // [7:7] is the sub-list for extension type_name
+	7, // [7:7] is the sub-list for extension extendee
+	0, // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_tobenamed_agent_v1alpha1_launch_proto_init() }
@@ -426,7 +508,7 @@ func file_tobenamed_agent_v1alpha1_launch_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_launch_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_launch_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
