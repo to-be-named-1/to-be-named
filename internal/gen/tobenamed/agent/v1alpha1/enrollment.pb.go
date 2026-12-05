@@ -21,6 +21,107 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// The kinds of backend an agent drives.
+type BackendType int32
+
+const (
+	BackendType_BACKEND_TYPE_UNSPECIFIED BackendType = 0
+	BackendType_BACKEND_TYPE_KUBERNETES  BackendType = 1
+	// The single-machine container deployment.
+	BackendType_BACKEND_TYPE_SINGLE_MACHINE BackendType = 2
+)
+
+// Enum value maps for BackendType.
+var (
+	BackendType_name = map[int32]string{
+		0: "BACKEND_TYPE_UNSPECIFIED",
+		1: "BACKEND_TYPE_KUBERNETES",
+		2: "BACKEND_TYPE_SINGLE_MACHINE",
+	}
+	BackendType_value = map[string]int32{
+		"BACKEND_TYPE_UNSPECIFIED":    0,
+		"BACKEND_TYPE_KUBERNETES":     1,
+		"BACKEND_TYPE_SINGLE_MACHINE": 2,
+	}
+)
+
+func (x BackendType) Enum() *BackendType {
+	p := new(BackendType)
+	*p = x
+	return p
+}
+
+func (x BackendType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (BackendType) Descriptor() protoreflect.EnumDescriptor {
+	return file_tobenamed_agent_v1alpha1_enrollment_proto_enumTypes[0].Descriptor()
+}
+
+func (BackendType) Type() protoreflect.EnumType {
+	return &file_tobenamed_agent_v1alpha1_enrollment_proto_enumTypes[0]
+}
+
+func (x BackendType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use BackendType.Descriptor instead.
+func (BackendType) EnumDescriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{0}
+}
+
+// Processor architectures.
+type Architecture int32
+
+const (
+	Architecture_ARCHITECTURE_UNSPECIFIED Architecture = 0
+	Architecture_ARCHITECTURE_AMD64       Architecture = 1
+	Architecture_ARCHITECTURE_ARM64       Architecture = 2
+)
+
+// Enum value maps for Architecture.
+var (
+	Architecture_name = map[int32]string{
+		0: "ARCHITECTURE_UNSPECIFIED",
+		1: "ARCHITECTURE_AMD64",
+		2: "ARCHITECTURE_ARM64",
+	}
+	Architecture_value = map[string]int32{
+		"ARCHITECTURE_UNSPECIFIED": 0,
+		"ARCHITECTURE_AMD64":       1,
+		"ARCHITECTURE_ARM64":       2,
+	}
+)
+
+func (x Architecture) Enum() *Architecture {
+	p := new(Architecture)
+	*p = x
+	return p
+}
+
+func (x Architecture) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Architecture) Descriptor() protoreflect.EnumDescriptor {
+	return file_tobenamed_agent_v1alpha1_enrollment_proto_enumTypes[1].Descriptor()
+}
+
+func (Architecture) Type() protoreflect.EnumType {
+	return &file_tobenamed_agent_v1alpha1_enrollment_proto_enumTypes[1]
+}
+
+func (x Architecture) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Architecture.Descriptor instead.
+func (Architecture) EnumDescriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{1}
+}
+
 type EnrollRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The identifier part of the enrollment token. The secret part signs the request and is never sent.
@@ -143,8 +244,14 @@ type RegisterReplicaRequest struct {
 	// "tobenamed.agent.v1alpha1.RegisterReplica", enrollment_id, replica_id and replica_public_key, each preceded
 	// by its length as a 4-byte big-endian integer.
 	ReplicaKeyProof []byte `protobuf:"bytes,4,opt,name=replica_key_proof,json=replicaKeyProof,proto3" json:"replica_key_proof,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// The protocol majors the replica supports.
+	ProtocolMajors []uint32 `protobuf:"varint,5,rep,packed,name=protocol_majors,json=protocolMajors,proto3" json:"protocol_majors,omitempty"`
+	// Named features the replica supports. Work that needs a feature is offered only to replicas that declare it.
+	Features []string `protobuf:"bytes,6,rep,name=features,proto3" json:"features,omitempty"`
+	// What the replica runs on. A change to any of it is a new session.
+	Capabilities  *Capabilities `protobuf:"bytes,7,opt,name=capabilities,proto3" json:"capabilities,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RegisterReplicaRequest) Reset() {
@@ -205,6 +312,27 @@ func (x *RegisterReplicaRequest) GetReplicaKeyProof() []byte {
 	return nil
 }
 
+func (x *RegisterReplicaRequest) GetProtocolMajors() []uint32 {
+	if x != nil {
+		return x.ProtocolMajors
+	}
+	return nil
+}
+
+func (x *RegisterReplicaRequest) GetFeatures() []string {
+	if x != nil {
+		return x.Features
+	}
+	return nil
+}
+
+func (x *RegisterReplicaRequest) GetCapabilities() *Capabilities {
+	if x != nil {
+		return x.Capabilities
+	}
+	return nil
+}
+
 type RegisterReplicaResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -241,6 +369,106 @@ func (*RegisterReplicaResponse) Descriptor() ([]byte, []int) {
 	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{3}
 }
 
+// What a replica runs on, sent at registration.
+type Capabilities struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The backend the replica drives. It must match the pool's declaration.
+	BackendType BackendType `protobuf:"varint,1,opt,name=backend_type,json=backendType,proto3,enum=tobenamed.agent.v1alpha1.BackendType" json:"backend_type,omitempty"`
+	// The region the replica runs in. It must match the pool's declaration.
+	Region string `protobuf:"bytes,2,opt,name=region,proto3" json:"region,omitempty"`
+	// The processor architectures the backend can run.
+	Architectures []Architecture `protobuf:"varint,3,rep,packed,name=architectures,proto3,enum=tobenamed.agent.v1alpha1.Architecture" json:"architectures,omitempty"`
+	// The most memory a single unit may be granted, in bytes.
+	MaxUnitMemoryBytes int64 `protobuf:"varint,4,opt,name=max_unit_memory_bytes,json=maxUnitMemoryBytes,proto3" json:"max_unit_memory_bytes,omitempty"`
+	// The most ephemeral disk a single unit may be granted, in bytes.
+	MaxUnitEphemeralDiskBytes int64 `protobuf:"varint,5,opt,name=max_unit_ephemeral_disk_bytes,json=maxUnitEphemeralDiskBytes,proto3" json:"max_unit_ephemeral_disk_bytes,omitempty"`
+	// The agent's build, such as its version.
+	Build string `protobuf:"bytes,6,opt,name=build,proto3" json:"build,omitempty"`
+	// The address at which the replica serves units.
+	UnitEndpoint  string `protobuf:"bytes,7,opt,name=unit_endpoint,json=unitEndpoint,proto3" json:"unit_endpoint,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Capabilities) Reset() {
+	*x = Capabilities{}
+	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Capabilities) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Capabilities) ProtoMessage() {}
+
+func (x *Capabilities) ProtoReflect() protoreflect.Message {
+	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Capabilities.ProtoReflect.Descriptor instead.
+func (*Capabilities) Descriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *Capabilities) GetBackendType() BackendType {
+	if x != nil {
+		return x.BackendType
+	}
+	return BackendType_BACKEND_TYPE_UNSPECIFIED
+}
+
+func (x *Capabilities) GetRegion() string {
+	if x != nil {
+		return x.Region
+	}
+	return ""
+}
+
+func (x *Capabilities) GetArchitectures() []Architecture {
+	if x != nil {
+		return x.Architectures
+	}
+	return nil
+}
+
+func (x *Capabilities) GetMaxUnitMemoryBytes() int64 {
+	if x != nil {
+		return x.MaxUnitMemoryBytes
+	}
+	return 0
+}
+
+func (x *Capabilities) GetMaxUnitEphemeralDiskBytes() int64 {
+	if x != nil {
+		return x.MaxUnitEphemeralDiskBytes
+	}
+	return 0
+}
+
+func (x *Capabilities) GetBuild() string {
+	if x != nil {
+		return x.Build
+	}
+	return ""
+}
+
+func (x *Capabilities) GetUnitEndpoint() string {
+	if x != nil {
+		return x.UnitEndpoint
+	}
+	return ""
+}
+
 var File_tobenamed_agent_v1alpha1_enrollment_proto protoreflect.FileDescriptor
 
 const file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc = "" +
@@ -251,14 +479,33 @@ const file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc = "" +
 	"\x15enrollment_public_key\x18\x02 \x01(\fR\x13enrollmentPublicKey\"j\n" +
 	"\x0eEnrollResponse\x12#\n" +
 	"\renrollment_id\x18\x01 \x01(\tR\fenrollmentId\x123\n" +
-	"\x16control_plane_root_key\x18\x02 \x01(\fR\x13controlPlaneRootKey\"\xb6\x01\n" +
+	"\x16control_plane_root_key\x18\x02 \x01(\fR\x13controlPlaneRootKey\"\xc7\x02\n" +
 	"\x16RegisterReplicaRequest\x12#\n" +
 	"\renrollment_id\x18\x01 \x01(\tR\fenrollmentId\x12\x1d\n" +
 	"\n" +
 	"replica_id\x18\x02 \x01(\tR\treplicaId\x12,\n" +
 	"\x12replica_public_key\x18\x03 \x01(\fR\x10replicaPublicKey\x12*\n" +
-	"\x11replica_key_proof\x18\x04 \x01(\fR\x0freplicaKeyProof\"\x19\n" +
-	"\x17RegisterReplicaResponse2\xe8\x01\n" +
+	"\x11replica_key_proof\x18\x04 \x01(\fR\x0freplicaKeyProof\x12'\n" +
+	"\x0fprotocol_majors\x18\x05 \x03(\rR\x0eprotocolMajors\x12\x1a\n" +
+	"\bfeatures\x18\x06 \x03(\tR\bfeatures\x12J\n" +
+	"\fcapabilities\x18\a \x01(\v2&.tobenamed.agent.v1alpha1.CapabilitiesR\fcapabilities\"\x19\n" +
+	"\x17RegisterReplicaResponse\"\xee\x02\n" +
+	"\fCapabilities\x12H\n" +
+	"\fbackend_type\x18\x01 \x01(\x0e2%.tobenamed.agent.v1alpha1.BackendTypeR\vbackendType\x12\x16\n" +
+	"\x06region\x18\x02 \x01(\tR\x06region\x12L\n" +
+	"\rarchitectures\x18\x03 \x03(\x0e2&.tobenamed.agent.v1alpha1.ArchitectureR\rarchitectures\x121\n" +
+	"\x15max_unit_memory_bytes\x18\x04 \x01(\x03R\x12maxUnitMemoryBytes\x12@\n" +
+	"\x1dmax_unit_ephemeral_disk_bytes\x18\x05 \x01(\x03R\x19maxUnitEphemeralDiskBytes\x12\x14\n" +
+	"\x05build\x18\x06 \x01(\tR\x05build\x12#\n" +
+	"\runit_endpoint\x18\a \x01(\tR\funitEndpoint*i\n" +
+	"\vBackendType\x12\x1c\n" +
+	"\x18BACKEND_TYPE_UNSPECIFIED\x10\x00\x12\x1b\n" +
+	"\x17BACKEND_TYPE_KUBERNETES\x10\x01\x12\x1f\n" +
+	"\x1bBACKEND_TYPE_SINGLE_MACHINE\x10\x02*\\\n" +
+	"\fArchitecture\x12\x1c\n" +
+	"\x18ARCHITECTURE_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12ARCHITECTURE_AMD64\x10\x01\x12\x16\n" +
+	"\x12ARCHITECTURE_ARM64\x10\x022\xe8\x01\n" +
 	"\x11EnrollmentService\x12[\n" +
 	"\x06Enroll\x12'.tobenamed.agent.v1alpha1.EnrollRequest\x1a(.tobenamed.agent.v1alpha1.EnrollResponse\x12v\n" +
 	"\x0fRegisterReplica\x120.tobenamed.agent.v1alpha1.RegisterReplicaRequest\x1a1.tobenamed.agent.v1alpha1.RegisterReplicaResponseB\x8b\x02\n" +
@@ -276,23 +523,30 @@ func file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP() []byte {
 	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescData
 }
 
-var file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_tobenamed_agent_v1alpha1_enrollment_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_tobenamed_agent_v1alpha1_enrollment_proto_goTypes = []any{
-	(*EnrollRequest)(nil),           // 0: tobenamed.agent.v1alpha1.EnrollRequest
-	(*EnrollResponse)(nil),          // 1: tobenamed.agent.v1alpha1.EnrollResponse
-	(*RegisterReplicaRequest)(nil),  // 2: tobenamed.agent.v1alpha1.RegisterReplicaRequest
-	(*RegisterReplicaResponse)(nil), // 3: tobenamed.agent.v1alpha1.RegisterReplicaResponse
+	(BackendType)(0),                // 0: tobenamed.agent.v1alpha1.BackendType
+	(Architecture)(0),               // 1: tobenamed.agent.v1alpha1.Architecture
+	(*EnrollRequest)(nil),           // 2: tobenamed.agent.v1alpha1.EnrollRequest
+	(*EnrollResponse)(nil),          // 3: tobenamed.agent.v1alpha1.EnrollResponse
+	(*RegisterReplicaRequest)(nil),  // 4: tobenamed.agent.v1alpha1.RegisterReplicaRequest
+	(*RegisterReplicaResponse)(nil), // 5: tobenamed.agent.v1alpha1.RegisterReplicaResponse
+	(*Capabilities)(nil),            // 6: tobenamed.agent.v1alpha1.Capabilities
 }
 var file_tobenamed_agent_v1alpha1_enrollment_proto_depIdxs = []int32{
-	0, // 0: tobenamed.agent.v1alpha1.EnrollmentService.Enroll:input_type -> tobenamed.agent.v1alpha1.EnrollRequest
-	2, // 1: tobenamed.agent.v1alpha1.EnrollmentService.RegisterReplica:input_type -> tobenamed.agent.v1alpha1.RegisterReplicaRequest
-	1, // 2: tobenamed.agent.v1alpha1.EnrollmentService.Enroll:output_type -> tobenamed.agent.v1alpha1.EnrollResponse
-	3, // 3: tobenamed.agent.v1alpha1.EnrollmentService.RegisterReplica:output_type -> tobenamed.agent.v1alpha1.RegisterReplicaResponse
-	2, // [2:4] is the sub-list for method output_type
-	0, // [0:2] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	6, // 0: tobenamed.agent.v1alpha1.RegisterReplicaRequest.capabilities:type_name -> tobenamed.agent.v1alpha1.Capabilities
+	0, // 1: tobenamed.agent.v1alpha1.Capabilities.backend_type:type_name -> tobenamed.agent.v1alpha1.BackendType
+	1, // 2: tobenamed.agent.v1alpha1.Capabilities.architectures:type_name -> tobenamed.agent.v1alpha1.Architecture
+	2, // 3: tobenamed.agent.v1alpha1.EnrollmentService.Enroll:input_type -> tobenamed.agent.v1alpha1.EnrollRequest
+	4, // 4: tobenamed.agent.v1alpha1.EnrollmentService.RegisterReplica:input_type -> tobenamed.agent.v1alpha1.RegisterReplicaRequest
+	3, // 5: tobenamed.agent.v1alpha1.EnrollmentService.Enroll:output_type -> tobenamed.agent.v1alpha1.EnrollResponse
+	5, // 6: tobenamed.agent.v1alpha1.EnrollmentService.RegisterReplica:output_type -> tobenamed.agent.v1alpha1.RegisterReplicaResponse
+	5, // [5:7] is the sub-list for method output_type
+	3, // [3:5] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_tobenamed_agent_v1alpha1_enrollment_proto_init() }
@@ -305,13 +559,14 @@ func file_tobenamed_agent_v1alpha1_enrollment_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   4,
+			NumEnums:      2,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_tobenamed_agent_v1alpha1_enrollment_proto_goTypes,
 		DependencyIndexes: file_tobenamed_agent_v1alpha1_enrollment_proto_depIdxs,
+		EnumInfos:         file_tobenamed_agent_v1alpha1_enrollment_proto_enumTypes,
 		MessageInfos:      file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes,
 	}.Build()
 	File_tobenamed_agent_v1alpha1_enrollment_proto = out.File

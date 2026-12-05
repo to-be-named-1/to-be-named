@@ -44,6 +44,45 @@ message RegisterReplicaRequest {
   // "tobenamed.agent.v1alpha1.RegisterReplica", enrollment_id, replica_id and replica_public_key, each preceded
   // by its length as a 4-byte big-endian integer.
   bytes replica_key_proof = 4;
+  // The protocol majors the replica supports.
+  repeated uint32 protocol_majors = 5;
+  // Named features the replica supports. Work that needs a feature is offered only to replicas that declare it.
+  repeated string features = 6;
+  // What the replica runs on. A change to any of it is a new session.
+  Capabilities capabilities = 7;
 }
 
 message RegisterReplicaResponse {}
+
+// What a replica runs on, sent at registration.
+message Capabilities {
+  // The backend the replica drives. It must match the pool's declaration.
+  BackendType backend_type = 1;
+  // The region the replica runs in. It must match the pool's declaration.
+  string region = 2;
+  // The processor architectures the backend can run.
+  repeated Architecture architectures = 3;
+  // The most memory a single unit may be granted, in bytes.
+  int64 max_unit_memory_bytes = 4;
+  // The most ephemeral disk a single unit may be granted, in bytes.
+  int64 max_unit_ephemeral_disk_bytes = 5;
+  // The agent's build, such as its version.
+  string build = 6;
+  // The address at which the replica serves units.
+  string unit_endpoint = 7;
+}
+
+// The kinds of backend an agent drives.
+enum BackendType {
+  BACKEND_TYPE_UNSPECIFIED = 0;
+  BACKEND_TYPE_KUBERNETES = 1;
+  // The single-machine container deployment.
+  BACKEND_TYPE_SINGLE_MACHINE = 2;
+}
+
+// Processor architectures.
+enum Architecture {
+  ARCHITECTURE_UNSPECIFIED = 0;
+  ARCHITECTURE_AMD64 = 1;
+  ARCHITECTURE_ARM64 = 2;
+}
