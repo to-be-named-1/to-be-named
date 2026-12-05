@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package tobenamed.agent.v1alpha1;
 
+import "google/protobuf/duration.proto";
 import "tobenamed/agent/v1alpha1/attempt.proto";
 import "tobenamed/agent/v1alpha1/work.proto";
 
@@ -97,7 +98,30 @@ message PoolReport {
   int64 backlog_units = 4;
 }
 
-message HeartbeatResponse {}
+message HeartbeatResponse {
+  // The attempts and sessions the replica must stop, each with its reason: those the control plane no longer
+  // recognizes among the renewals.
+  repeated Stop stops = 1;
+  // Attempts and sessions assigned to the replica because their owner stopped sending heartbeats.
+  repeated Adoption adoptions = 2;
+  // Attempts and sessions the replica no longer owns. It forgets them without stopping their containers, which
+  // another replica now owns.
+  repeated LeaseHolder releases = 3;
+  // Whether the replica is draining. Restated in every response until the replica acknowledges it.
+  bool draining = 4;
+  // Whether the replica is its pool's reporter and sends the pool report.
+  bool pool_reporter = 5;
+  // The lease duration, counted from the receipt of this response.
+  google.protobuf.Duration lease_duration = 6;
+}
+
+// An attempt or session that a replica takes over. The replica finds its container by the backend label that
+// carries its identifier, fetches its specification and renews its lease.
+message Adoption {
+  LeaseHolder holder = 1;
+  // The last sequence number applied for an adopted attempt; numbering continues from it.
+  uint64 last_applied_sequence = 2;
+}
 
 message ClaimRequest {}
 
