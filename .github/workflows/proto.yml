@@ -1,0 +1,40 @@
+name: proto
+
+# Runs on every pull request, so that the required check always reports; the check job itself runs only
+# when files it covers changed since the pull request's base (tools/ci/changed.sh). There is no push trigger:
+# a second run on the same commit would report a check of the same name, compared with a different base.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: proto-changes
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.diff.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: echo "run=$(sh tools/ci/changed.sh '^(proto/.*|internal/gen/.*|buf\.yaml|buf\.gen\.yaml|go\.mod|go\.sum|tools/proto/.*|docker-compose\.yml|Makefile|\.github/workflows/proto\.yml|tools/ci/.*)$')" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: proto-check
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      # The full history, so that buf breaking can read the pull request's base.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check
+        run: make proto-check PROTO_BASE=${{ github.event.pull_request.base.sha }}

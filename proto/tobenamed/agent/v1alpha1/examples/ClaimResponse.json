@@ -1,0 +1,64 @@
+{
+  "answers": [
+    {
+      "delivery": {
+        "status": "DELIVERY_STATUS_APPLIED"
+      },
+      "claimed": {
+        "launch": {
+          "image": "registry.example.com/units/python@sha256:abababababababababababababababababababababababababababababababab",
+          "resources": {
+            "cpuMillis": "2000",
+            "memoryBytes": "8589934592",
+            "ephemeralDiskBytes": "21474836480",
+            "gpus": "0"
+          },
+          "timeout": "3600s",
+          "credentialScopes": [
+            {
+              "storageTarget": {
+                "storageTargetId": "0190f1c0-0a1b-7c2d-8e3f-405162738405",
+                "storageKind": "s3",
+                "location": {
+                  "bucket": "acme-data",
+                  "region": "eu-west-1"
+                }
+              },
+              "prefix": "0190f1c2-7a3e-7c1d-9b2a-4f6e8d0c1a01/projects/0190f1c1-1a2b-7c3d-8e4f-506172839406/datasets/sales.orders--7k2m/0190f1c6-0000-7000-8000-000000000001/",
+              "access": "SCOPE_ACCESS_READ"
+            },
+            {
+              "storageTarget": {
+                "storageTargetId": "0190f1c0-0a1b-7c2d-8e3f-405162738405",
+                "storageKind": "s3",
+                "location": {
+                  "bucket": "acme-data",
+                  "region": "eu-west-1"
+                }
+              },
+              "prefix": "0190f1c2-7a3e-7c1d-9b2a-4f6e8d0c1a01/projects/0190f1c1-1a2b-7c3d-8e4f-506172839406/datasets/sales.daily--9p4q/0190f1c6-0000-7000-8000-000000000002/",
+              "access": "SCOPE_ACCESS_WRITE"
+            }
+          ],
+          "secretRefs": [
+            "arn:aws:secretsmanager:eu-west-1:123456789012:secret:warehouse-password"
+          ],
+          "stagingPrefixes": [
+            {
+              "storageTargetId": "0190f1c0-0a1b-7c2d-8e3f-405162738405",
+              "prefix": "0190f1c2-7a3e-7c1d-9b2a-4f6e8d0c1a01/projects/0190f1c1-1a2b-7c3d-8e4f-506172839406/attempts/0190f1c4-1b2c-7d3e-8f40-5a6b7c8d9e02/"
+            }
+          ],
+          "tokenHash": "CgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCk="
+        },
+        "leaseDuration": "60s"
+      }
+    },
+    {
+      "delivery": {
+        "status": "DELIVERY_STATUS_APPLIED"
+      },
+      "taken": {}
+    }
+  ]
+}

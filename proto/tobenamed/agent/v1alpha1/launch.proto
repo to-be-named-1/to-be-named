@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package tobenamed.agent.v1alpha1;
+
+import "google/protobuf/duration.proto";
+import "tobenamed/agent/v1alpha1/attempt.proto";
+
+// The launch part of a unit specification, read by the agent: what it needs to start the unit's container or
+// to run the attempt in its session.
+message LaunchSpec {
+  // The unit's image, by digest, such as "registry.example.com/units/python@sha256:…".
+  string image = 1;
+  Resources resources = 2;
+  // How long the unit may run. The agent stops a unit that exceeds it, which then fails with the timeout class.
+  google.protobuf.Duration timeout = 3;
+  // The storage the unit may reach. The agent mints a credential for each scope, narrowed to its prefix, or has
+  // the backend mount the prefix where the storage has no such credentials.
+  repeated CredentialScope credential_scopes = 4;
+  // References to the secrets the unit may ask for, each a string the agent's secret manager resolves, such as a
+  // path or a resource name. The agent resolves no other reference for the unit.
+  repeated string secret_refs = 5;
+  // The attempt's staging prefix on each storage target it writes, which holds its commit requests, completion
+  // record and log chunks.
+  repeated StagingPrefix staging_prefixes = 6;
+  // The session the attempt runs in, if any, instead of a container of its own.
+  SessionRef session = 7;
+  // The SHA-256 hash of the token the owner generated in its claim, so that a replica that adopts the attempt
+  // or session accepts the same token from the unit.
+  bytes token_hash = 8;
+  // For a session: how many attempts it runs at once. Zero means one.
+  uint32 max_concurrent_attempts = 9;
+}
+
+// The resources a unit is granted.
+message Resources {
+  int64 cpu_millis = 1;
+  int64 memory_bytes = 2;
+  int64 ephemeral_disk_bytes = 3;
+  int64 gpus = 4;
+}
+
+// One prefix on a storage target that a unit may read or write.
+message CredentialScope {
+  StorageTarget storage_target = 1;
+  // The prefix under the storage target's base location, with "/" as separator.
+  string prefix = 2;
+  ScopeAccess access = 3;
+}
+
+// What a credential scope allows.
+enum ScopeAccess {
+  SCOPE_ACCESS_UNSPECIFIED = 0;
+  // Reading and listing objects under the prefix.
+  SCOPE_ACCESS_READ = 1;
+  // Creating and listing objects under the prefix, and nothing else: no overwrite and no delete.
+  SCOPE_ACCESS_WRITE = 2;
+}
+
+// A storage target, as much as the agent needs to mint credentials for it.
+message StorageTarget {
+  // The storage target, a UUID in its text form.
+  string storage_target_id = 1;
+  // The storage kind, from the platform's vocabulary of storage kinds, such as "s3" or "filesystem".
+  string storage_kind = 2;
+  // The base location: the fields of an address in the schema the kind's connector declares, such as a bucket
+  // and a region.
+  map<string, string> location = 3;
+}
+
+// An attempt's staging prefix on one storage target.
+message StagingPrefix {
+  string storage_target_id = 1;
+  // The prefix under the storage target's base location, with "/" as separator.
+  string prefix = 2;
+}

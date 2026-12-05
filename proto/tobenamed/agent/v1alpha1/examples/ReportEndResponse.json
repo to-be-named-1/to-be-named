@@ -1,0 +1,20 @@
+{
+  "answers": [
+    {
+      "delivery": {
+        "status": "DELIVERY_STATUS_APPLIED"
+      },
+      "accepted": true,
+      "state": {
+        "phase": "ATTEMPT_PHASE_ENDED",
+        "outcome": "ATTEMPT_OUTCOME_COMMITTED"
+      }
+    },
+    {
+      "delivery": {
+        "status": "DELIVERY_STATUS_NOT_OWNER",
+        "lastAppliedSequence": "2"
+      }
+    }
+  ]
+}

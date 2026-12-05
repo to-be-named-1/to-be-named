@@ -1,0 +1,16 @@
+{
+  "launch": {
+    "image": "registry.example.com/units/python@sha256:abababababababababababababababababababababababababababababababab",
+    "timeout": "3600s",
+    "session": {
+      "tenantId": "0190f1c2-7a3e-7c1d-9b2a-4f6e8d0c1a01",
+      "sessionId": "0190f1c5-2c3d-7e4f-9051-6b7c8d9e0f04"
+    },
+    "tokenHash": "CgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCk="
+  },
+  "execution": {
+    "type": "tobenamed.unit.v1alpha1.ExecutionSpec",
+    "major": 1,
+    "data": "MjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJ"
+  }
+}
