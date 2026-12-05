@@ -1,0 +1,14 @@
+{
+  "answers": [
+    {
+      "delivery": {
+        "status": "DELIVERY_STATUS_APPLIED"
+      },
+      "accepted": true,
+      "state": {
+        "phase": "ATTEMPT_PHASE_ACTIVE",
+        "subState": "ATTEMPT_SUB_STATE_RUNNING"
+      }
+    }
+  ]
+}

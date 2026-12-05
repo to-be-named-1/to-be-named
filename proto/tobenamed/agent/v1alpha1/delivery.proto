@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package tobenamed.agent.v1alpha1;
+
+// How the control plane handled one state-bearing message, shared by the answers of every state-bearing call.
+// A message is answered with its call's own result only when its status is applied.
+message Delivery {
+  DeliveryStatus status = 1;
+  // The attempt's last applied sequence number, set when the status is not applied.
+  uint64 last_applied_sequence = 2;
+}
+
+// The cases of handling a state-bearing message.
+enum DeliveryStatus {
+  DELIVERY_STATUS_UNSPECIFIED = 0;
+  // The message was applied, or it repeats the last applied message, whose recorded answer is returned.
+  DELIVERY_STATUS_APPLIED = 1;
+  // The message's sequence number is older than the last applied one.
+  DELIVERY_STATUS_ALREADY_APPLIED = 2;
+  // The message carries the last applied sequence number with different content.
+  DELIVERY_STATUS_CONFLICT = 3;
+  // The message skips sequence numbers; the agent resends the missing messages first.
+  DELIVERY_STATUS_OUT_OF_ORDER = 4;
+  // The sending replica does not own the attempt.
+  DELIVERY_STATUS_NOT_OWNER = 5;
+}

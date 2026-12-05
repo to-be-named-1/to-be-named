@@ -1,0 +1,11 @@
+{
+  "verdicts": [
+    {
+      "status": "COMMIT_STATUS_COMMITTED"
+    },
+    {
+      "status": "COMMIT_STATUS_REFUSED",
+      "reason": "contract does not match the derived contract"
+    }
+  ]
+}

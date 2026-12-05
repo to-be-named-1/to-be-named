@@ -37,6 +37,16 @@ services:
       - go-build:/root/.cache/go-build
       - go-lint-cache:/cache/golangci-lint
 
+  proto-check:
+    image: golang:1.27.0
+    profiles: [proto]
+    working_dir: /src
+    entrypoint: ["sh", "tools/proto/check.sh"]
+    volumes:
+      - ./:/src:ro
+      - go-mod:/go/pkg/mod
+      - go-build:/root/.cache/go-build
+
   rustfs:
     image: rustfs/rustfs:1.0.7
     profiles: [storage]

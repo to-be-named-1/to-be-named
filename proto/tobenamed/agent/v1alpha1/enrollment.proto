@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+package tobenamed.agent.v1alpha1;
+
+import "google/protobuf/duration.proto";
+
+// Enrollment of a pool's agents and registration of agent replicas. These methods are the only ones not signed
+// with a replica key: Enroll is signed with the secret of a one-time enrollment token, and RegisterReplica with
+// an enrollment key.
+service EnrollmentService {
+  // Registers a long-lived enrollment key for a pool with a one-time enrollment token. The token's secret never
+  // travels: the request is signed with it, covering the new public key, and the response is signed with it,
+  // covering the control plane's root key, which the agent pins.
+  rpc Enroll(EnrollRequest) returns (EnrollResponse);
+
+  // Registers a replica key generated in memory by a starting replica and opens the replica's session. The
+  // request is signed with the enrollment key and proves possession of the replica key. The control plane
+  // chooses the highest protocol major both sides support, or refuses with failed_precondition and a
+  // SupportedProtocolMajors detail.
+  rpc RegisterReplica(RegisterReplicaRequest) returns (RegisterReplicaResponse);
+}
+
+message EnrollRequest {
+  // The identifier part of the enrollment token. The secret part signs the request and is never sent.
+  string token_id = 1;
+  // The new enrollment key: an Ed25519 public key, 32 bytes.
+  bytes enrollment_public_key = 2;
+}
+
+message EnrollResponse {
+  // Identifies the enrollment; the agent writes it to its key file with the enrollment key.
+  string enrollment_id = 1;
+  // The control plane's root key: an Ed25519 public key, 32 bytes, which the agent pins.
+  bytes control_plane_root_key = 2;
+}
+
+message RegisterReplicaRequest {
+  // The enrollment whose key signs this request.
+  string enrollment_id = 1;
+  // A random identifier the replica chooses at start-up and never persists. It labels the replica's calls and
+  // logs and grants no authority.
+  string replica_id = 2;
+  // The replica key generated at start-up: an Ed25519 public key, 32 bytes. A key already known to the control
+  // plane is refused.
+  bytes replica_public_key = 3;
+  // Proof of possession of the replica key: the Ed25519 signature, by the replica key, over the bytes of
+  // "tobenamed.agent.v1alpha1.RegisterReplica", enrollment_id, replica_id and replica_public_key, each preceded
+  // by its length as a 4-byte big-endian integer.
+  bytes replica_key_proof = 4;
+  // The protocol majors the replica supports.
+  repeated uint32 protocol_majors = 5;
+  // Named features the replica supports. Work that needs a feature is offered only to replicas that declare it.
+  repeated string features = 6;
+  // What the replica runs on. A change to any of it is a new session.
+  Capabilities capabilities = 7;
+}
+
+message RegisterReplicaResponse {
+  // The protocol major chosen for the session.
+  uint32 protocol_major = 1;
+  // The root keys that replaced the pinned key, oldest first. The agent verifies the chain from its pinned key
+  // and holds the result in memory; the key file is never rewritten.
+  repeated RootKeyRotation root_key_chain = 2;
+  // How often the replica sends a heartbeat.
+  google.protobuf.Duration heartbeat_interval = 3;
+  // How long a replica key stays valid; the replica rotates its key before then.
+  google.protobuf.Duration replica_key_lifetime = 4;
+}
+
+// What a replica runs on, sent at registration.
+message Capabilities {
+  // The backend the replica drives. It must match the pool's declaration.
+  BackendType backend_type = 1;
+  // The region the replica runs in. It must match the pool's declaration.
+  string region = 2;
+  // The processor architectures the backend can run.
+  repeated Architecture architectures = 3;
+  // The most memory a single unit may be granted, in bytes.
+  int64 max_unit_memory_bytes = 4;
+  // The most ephemeral disk a single unit may be granted, in bytes.
+  int64 max_unit_ephemeral_disk_bytes = 5;
+  // The agent's build, such as its version.
+  string build = 6;
+  // The address at which the replica serves units.
+  string unit_endpoint = 7;
+}
+
+// The kinds of backend an agent drives.
+enum BackendType {
+  BACKEND_TYPE_UNSPECIFIED = 0;
+  BACKEND_TYPE_KUBERNETES = 1;
+  // The single-machine container deployment.
+  BACKEND_TYPE_SINGLE_MACHINE = 2;
+}
+
+// Processor architectures.
+enum Architecture {
+  ARCHITECTURE_UNSPECIFIED = 0;
+  ARCHITECTURE_AMD64 = 1;
+  ARCHITECTURE_ARM64 = 2;
+}
+
+// One rotation of the control plane's root key.
+message RootKeyRotation {
+  // The new root key: an Ed25519 public key, 32 bytes.
+  bytes root_key = 1;
+  // The Ed25519 signature, by the previous root key, over the bytes of
+  // "tobenamed.agent.v1alpha1.RootKeyRotation" followed by root_key.
+  bytes signature = 2;
+}
+
+// Error detail of a registration refused because the replica supports none of the control plane's protocol
+// majors.
+message SupportedProtocolMajors {
+  // The lowest major the control plane supports.
+  uint32 min = 1;
+  // The highest major the control plane supports.
+  uint32 max = 2;
+}

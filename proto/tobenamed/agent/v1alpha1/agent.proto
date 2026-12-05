@@ -1,0 +1,379 @@
+syntax = "proto3";
+
+package tobenamed.agent.v1alpha1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "tobenamed/agent/v1alpha1/attempt.proto";
+import "tobenamed/agent/v1alpha1/delivery.proto";
+import "tobenamed/agent/v1alpha1/launch.proto";
+import "tobenamed/agent/v1alpha1/payload.proto";
+import "tobenamed/agent/v1alpha1/work.proto";
+
+// Everything a registered replica does, signed with its replica key. State-bearing calls carry messages of one
+// kind, batched across attempts, each with its own sequence number and its own verdict in the response; a call
+// fails as a whole only when nothing in it can be processed.
+service AgentService {
+  // Replaces the replica's key. The request is signed with the current key and proves possession of the new one;
+  // the previous key stays valid for one heartbeat, for requests in flight.
+  rpc RotateReplicaKey(RotateReplicaKeyRequest) returns (RotateReplicaKeyResponse);
+
+  // Ends the replica's session on a graceful shutdown: retires its key and ends its long-poll.
+  rpc RetireReplica(RetireReplicaRequest) returns (RetireReplicaResponse);
+
+  // The replica's long-poll. Returns as soon as anything is pending for the replica (offers, stops, drains and
+  // log requests), and otherwise returns empty after a timeout. Its items are best effort: the stop set in
+  // heartbeat responses is the guarantee.
+  rpc Poll(PollRequest) returns (PollResponse);
+
+  // Renews every lease the replica holds. The response carries the stop set, the attempts adopted and released,
+  // the drain state, the lease duration and the current nonce. Heartbeats are not sequence-numbered and are
+  // never retried.
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+
+  // Claims offered attempts. Each claim is answered claimed, with the launch part of the unit specification and
+  // the lease duration; taken, by another replica; or withdrawn.
+  rpc Claim(ClaimRequest) returns (ClaimResponse);
+
+  // Fetches an attempt's unit specification, for a replica that adopts the attempt or restarts.
+  rpc GetUnitSpecification(GetUnitSpecificationRequest) returns (GetUnitSpecificationResponse);
+
+  // Fetches a compiled plan by its content hash. The agent checks it against the hash and caches it.
+  rpc GetCompiledPlan(GetCompiledPlanRequest) returns (GetCompiledPlanResponse);
+
+  // Reports that attempts' units are running.
+  rpc ReportRunning(ReportRunningRequest) returns (ReportRunningResponse);
+
+  // Commits attempts' checkpoints. For each attempt the latest checkpoint wins and only it is kept.
+  rpc CommitCheckpoint(CommitCheckpointRequest) returns (CommitCheckpointResponse);
+
+  // Checks, before a side-effecting step of a unit, that its attempt is current and not ended, and records the
+  // intent to perform the step. Steps of one attempt are checked in order.
+  rpc CheckSideEffect(CheckSideEffectRequest) returns (CheckSideEffectResponse);
+
+  // Submits commit requests, each covering one commit unit and committed in its own transaction, with its own
+  // verdict: committed, fenced, quarantined, awaiting approval or refused.
+  rpc Commit(CommitRequest) returns (CommitResponse);
+
+  // Reports the end of attempts: outcome, failure class, exit status, resource use, durations and the unit's
+  // results.
+  rpc ReportEnd(ReportEndRequest) returns (ReportEndResponse);
+}
+
+message RotateReplicaKeyRequest {
+  // The new replica key: an Ed25519 public key, 32 bytes. A key already known to the control plane is refused.
+  bytes replica_public_key = 1;
+  // Proof of possession of the new key: the Ed25519 signature, by the new key, over the bytes of
+  // "tobenamed.agent.v1alpha1.RotateReplicaKey", the replica's identifier and replica_public_key, each preceded
+  // by its length as a 4-byte big-endian integer.
+  bytes replica_key_proof = 2;
+}
+
+message RotateReplicaKeyResponse {}
+
+message RetireReplicaRequest {}
+
+message RetireReplicaResponse {}
+
+// The replica is identified by the key that signs the request. A second long-poll from the same replica
+// replaces the first.
+message PollRequest {}
+
+// Everything pending for the replica, up to a size limit; empty when nothing became pending before the timeout.
+message PollResponse {
+  repeated PollItem items = 1;
+}
+
+// One signal of the long-poll.
+message PollItem {
+  oneof item {
+    Offer offer = 1;
+    Stop stop = 2;
+    Drain drain = 3;
+  }
+}
+
+message HeartbeatRequest {
+  // Every attempt and session whose lease the replica renews.
+  repeated LeaseHolder renewals = 1;
+  // The pool's free capacity and backlog, sent only by the replica the control plane designates as the pool's
+  // reporter.
+  PoolReport pool_report = 2;
+  // Set once the replica has received a drain and stopped claiming new work.
+  bool drain_acknowledged = 3;
+  // The attempts and sessions assigned to the replica by adoption that it has taken over.
+  repeated LeaseHolder adoptions_acknowledged = 4;
+}
+
+// The free capacity of the backend a pool drives, and the backlog of units submitted to it and not yet started.
+message PoolReport {
+  int64 free_cpu_millis = 1;
+  int64 free_memory_bytes = 2;
+  int64 free_gpus = 3;
+  int64 backlog_units = 4;
+}
+
+message HeartbeatResponse {
+  // The attempts and sessions the replica must stop, each with its reason: those the control plane no longer
+  // recognizes among the renewals.
+  repeated Stop stops = 1;
+  // Attempts and sessions assigned to the replica because their owner stopped sending heartbeats.
+  repeated Adoption adoptions = 2;
+  // Attempts and sessions the replica no longer owns. It forgets them without stopping their containers, which
+  // another replica now owns.
+  repeated LeaseHolder releases = 3;
+  // Whether the replica is draining. Restated in every response until the replica acknowledges it.
+  bool draining = 4;
+  // Whether the replica is its pool's reporter and sends the pool report.
+  bool pool_reporter = 5;
+  // The lease duration, counted from the receipt of this response.
+  google.protobuf.Duration lease_duration = 6;
+}
+
+// An attempt or session that a replica takes over. The replica finds its container by the backend label that
+// carries its identifier, fetches its specification and renews its lease.
+message Adoption {
+  LeaseHolder holder = 1;
+  // The last sequence number applied for an adopted attempt; numbering continues from it.
+  uint64 last_applied_sequence = 2;
+}
+
+message ClaimRequest {
+  repeated Claim claims = 1;
+}
+
+// A claim of one offered attempt or session.
+message Claim {
+  LeaseHolder holder = 1;
+  // The attempt's sequence number; unset for a session, which has none.
+  uint64 sequence = 2;
+  // The SHA-256 hash of a random token the replica generated for the attempt or session. The unit presents the
+  // token to the agent on every call.
+  bytes token_hash = 3;
+}
+
+// The answers, in the order of the claims.
+message ClaimResponse {
+  repeated ClaimAnswer answers = 1;
+}
+
+message ClaimAnswer {
+  Delivery delivery = 1;
+  // Set when the delivery status is applied.
+  oneof result {
+    Claimed claimed = 2;
+    Taken taken = 3;
+    Withdrawn withdrawn = 4;
+  }
+}
+
+// The replica owns the attempt or session; its lease starts when the claim was received.
+message Claimed {
+  LaunchSpec launch = 1;
+  // The lease duration, counted from the receipt of this answer.
+  google.protobuf.Duration lease_duration = 2;
+}
+
+// Another replica claimed the attempt or session after it was offered again.
+message Taken {}
+
+// The attempt or session is no longer to run.
+message Withdrawn {
+  // Canceled or preempted.
+  StopReason reason = 1;
+}
+
+// Authorized by the replica's pool, so that a replica that adopts the attempt or session can fetch it.
+message GetUnitSpecificationRequest {
+  LeaseHolder holder = 1;
+}
+
+message GetUnitSpecificationResponse {
+  LaunchSpec launch = 1;
+  // The execution part, read only by the unit; unset for a session, whose attempts each bring their own.
+  Payload execution = 2;
+}
+
+message GetCompiledPlanRequest {}
+
+message GetCompiledPlanResponse {}
+
+message ReportRunningRequest {
+  repeated Running reports = 1;
+}
+
+// Reports that an attempt's unit is running.
+message Running {
+  AttemptRef attempt = 1;
+  uint64 sequence = 2;
+}
+
+// The answers, in the order of the reports.
+message ReportRunningResponse {
+  repeated TransitionAnswer answers = 1;
+}
+
+// The answer to a state transition an agent reports.
+message TransitionAnswer {
+  Delivery delivery = 1;
+  // Whether the transition was applied. A refused transition is answered with the attempt's current state.
+  bool accepted = 2;
+  AttemptState state = 3;
+}
+
+message CommitCheckpointRequest {
+  repeated StagedCheckpoint checkpoints = 1;
+}
+
+// A checkpoint commit a unit staged. It has the shape of a commit request; the latest checkpoint of an attempt
+// wins and only it is kept.
+message StagedCheckpoint {
+  AttemptRef attempt = 1;
+  uint64 sequence = 2;
+  // The attempt's checkpoint counter. With the attempt, it identifies the checkpoint.
+  uint64 checkpoint = 3;
+  Payload request = 4;
+}
+
+// The answers, in the order of the checkpoints.
+message CommitCheckpointResponse {
+  repeated CheckpointAnswer answers = 1;
+}
+
+message CheckpointAnswer {
+  Delivery delivery = 1;
+  // Set when the delivery status is applied.
+  CommitVerdict verdict = 2;
+}
+
+message CommitRequest {
+  repeated StagedCommit commits = 1;
+}
+
+// One commit request a unit staged, covering one commit unit: one dataset, one publication group, one append to
+// an open partition or one artifact bound to no dataset. Commit requests of one attempt are independent, so
+// they carry no sequence number; a repeated request is answered from its commit record.
+message StagedCommit {
+  AttemptRef attempt = 1;
+  // The commit unit, as the execution part names it. With the attempt, it identifies the request, so that a
+  // request rebuilt from staging is the same request.
+  string commit_unit = 2;
+  // The commit request as the unit wrote it, with the outputs, manifests, contracts, quality-gate results and
+  // read records the control plane checks and commits.
+  Payload request = 3;
+}
+
+// The verdicts, in the order of the commits.
+message CommitResponse {
+  repeated CommitVerdict verdicts = 1;
+}
+
+// How the control plane answered a commit request, each committed in its own transaction.
+message CommitVerdict {
+  CommitStatus status = 1;
+  // Why the request was refused, when it was.
+  string reason = 2;
+}
+
+enum CommitStatus {
+  COMMIT_STATUS_UNSPECIFIED = 0;
+  COMMIT_STATUS_COMMITTED = 1;
+  // A newer attempt of the task run superseded the attempt.
+  COMMIT_STATUS_FENCED = 2;
+  // A quality gate failed; the version is kept in quarantine.
+  COMMIT_STATUS_QUARANTINED = 3;
+  // The commit awaits an approval; the attempt ends held and the control plane completes the commit later.
+  COMMIT_STATUS_AWAITING_APPROVAL = 4;
+  COMMIT_STATUS_REFUSED = 5;
+}
+
+message ReportEndRequest {
+  repeated End reports = 1;
+}
+
+// The end of an attempt, sent once its commit requests are answered.
+message End {
+  AttemptRef attempt = 1;
+  uint64 sequence = 2;
+  AttemptOutcome outcome = 3;
+  // Set when the outcome is failed.
+  FailureClass failure_class = 4;
+  // The error, set when the outcome is failed: a dotted code such as "node.import_error", and a short message
+  // passed through the classification filter. Full traces stay in the customer's logs.
+  string error_code = 5;
+  string error_message = 6;
+  // The exit status of the unit's process, when it exited.
+  optional int32 exit_status = 7;
+  int64 peak_memory_bytes = 8;
+  google.protobuf.Duration cpu_time = 9;
+  Durations durations = 10;
+  // The unit's results, whose type depends on the kind of unit: value outputs and the size measures of outputs,
+  // probe results, derivation results, adoption scans or the results of maintenance jobs.
+  oneof results {
+    // Up to 1 MiB by default.
+    Payload results_inline = 11;
+    // Larger results, written to the attempt's staging.
+    StagedObject results_location = 12;
+  }
+}
+
+// The durations the agent measured for an attempt.
+message Durations {
+  // Pulling the unit's image.
+  google.protobuf.Duration image_pull = 1;
+  // From creating the unit's container to the unit running.
+  google.protobuf.Duration start = 2;
+  // From the unit running to its end.
+  google.protobuf.Duration run = 3;
+}
+
+// An object in an attempt's staging.
+message StagedObject {
+  string storage_target_id = 1;
+  // The object's path under the storage target's base location, with "/" as separator.
+  string path = 2;
+  // The SHA-256 digest of the object, 32 bytes.
+  bytes sha256 = 3;
+}
+
+// The answers, in the order of the reports.
+message ReportEndResponse {
+  repeated TransitionAnswer answers = 1;
+}
+
+message CheckSideEffectRequest {
+  repeated SideEffectCheck checks = 1;
+}
+
+// A check before one side-effecting step.
+message SideEffectCheck {
+  AttemptRef attempt = 1;
+  uint64 sequence = 2;
+  // The step, as node code names it; unique within the task run.
+  string step = 3;
+}
+
+// The answers, in the order of the checks.
+message CheckSideEffectResponse {
+  repeated SideEffectAnswer answers = 1;
+}
+
+message SideEffectAnswer {
+  Delivery delivery = 1;
+  // Whether the attempt is current and not ended. When it is not, the step is not performed and the agent stops
+  // the attempt.
+  bool current = 2;
+  // The step's idempotency key, derived from the task run and the step, so that every attempt of the task run
+  // receives the same key.
+  string idempotency_key = 3;
+  // The intent an earlier attempt recorded for the step, if any, so that node code can inspect the target before
+  // acting again.
+  SideEffectIntent earlier_intent = 4;
+}
+
+// An intent recorded for a side-effecting step.
+message SideEffectIntent {
+  // The attempt that recorded it, a UUID in its text form.
+  string attempt_id = 1;
+  google.protobuf.Timestamp recorded_at = 2;
+}

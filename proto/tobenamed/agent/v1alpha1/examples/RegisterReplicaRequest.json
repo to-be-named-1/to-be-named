@@ -1,0 +1,24 @@
+{
+  "enrollmentId": "0190f1c3-3d4e-7f50-8162-7c8d9e0f1a07",
+  "replicaId": "r-5f2c9a71",
+  "replicaPublicKey": "UFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm8=",
+  "replicaKeyProof": "eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2tw==",
+  "protocolMajors": [
+    1
+  ],
+  "features": [
+    "sessions"
+  ],
+  "capabilities": {
+    "backendType": "BACKEND_TYPE_KUBERNETES",
+    "region": "eu-west-1",
+    "architectures": [
+      "ARCHITECTURE_AMD64",
+      "ARCHITECTURE_ARM64"
+    ],
+    "maxUnitMemoryBytes": "68719476736",
+    "maxUnitEphemeralDiskBytes": "214748364800",
+    "build": "0.1.0",
+    "unitEndpoint": "https://agent.data.svc:8443"
+  }
+}

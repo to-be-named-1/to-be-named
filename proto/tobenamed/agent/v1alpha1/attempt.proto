@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package tobenamed.agent.v1alpha1;
+
+// Identifies an attempt in every message about it.
+message AttemptRef {
+  // The tenant the attempt belongs to, a UUID in its text form.
+  string tenant_id = 1;
+  // The attempt, a UUID in its text form.
+  string attempt_id = 2;
+}
+
+// Identifies a session: a warm container that runs successive attempts, each in a fresh process. A session
+// holds a lease like an attempt, without a task run or an outcome.
+message SessionRef {
+  // The tenant the session belongs to, a UUID in its text form.
+  string tenant_id = 1;
+  // The session, a UUID in its text form.
+  string session_id = 2;
+}
+
+// What a lease is held by: an attempt or a session.
+message LeaseHolder {
+  oneof holder {
+    AttemptRef attempt = 1;
+    SessionRef session = 2;
+  }
+}
+
+// An attempt's state, as the control plane records it.
+message AttemptState {
+  AttemptPhase phase = 1;
+  // Set while the phase is pending or active.
+  AttemptSubState sub_state = 2;
+  // Set once the phase is ended.
+  AttemptOutcome outcome = 3;
+  // Set when the outcome is failed.
+  FailureClass failure_class = 4;
+}
+
+// The lifecycle phase of an attempt.
+enum AttemptPhase {
+  ATTEMPT_PHASE_UNSPECIFIED = 0;
+  ATTEMPT_PHASE_PENDING = 1;
+  ATTEMPT_PHASE_ACTIVE = 2;
+  ATTEMPT_PHASE_ENDED = 3;
+}
+
+// The sub-state of an attempt within its phase: offered while pending; starting, running or committing while
+// active.
+enum AttemptSubState {
+  ATTEMPT_SUB_STATE_UNSPECIFIED = 0;
+  ATTEMPT_SUB_STATE_OFFERED = 1;
+  ATTEMPT_SUB_STATE_STARTING = 2;
+  ATTEMPT_SUB_STATE_RUNNING = 3;
+  ATTEMPT_SUB_STATE_COMMITTING = 4;
+}
+
+// How an attempt ended.
+enum AttemptOutcome {
+  ATTEMPT_OUTCOME_UNSPECIFIED = 0;
+  // Every commit unit of the attempt was committed.
+  ATTEMPT_OUTCOME_COMMITTED = 1;
+  ATTEMPT_OUTCOME_FAILED = 2;
+  // The attempt's lease expired.
+  ATTEMPT_OUTCOME_LOST = 3;
+  ATTEMPT_OUTCOME_CANCELED = 4;
+  // A newer attempt of the task run superseded it.
+  ATTEMPT_OUTCOME_FENCED = 5;
+  // A commit awaits a quality-gate release or an approval; the control plane completes it later.
+  ATTEMPT_OUTCOME_HELD = 6;
+}
+
+// Why an attempt failed.
+enum FailureClass {
+  FAILURE_CLASS_UNSPECIFIED = 0;
+  FAILURE_CLASS_INFRASTRUCTURE = 1;
+  FAILURE_CLASS_RESOURCE_EXHAUSTED = 2;
+  FAILURE_CLASS_TIMEOUT = 3;
+  // An error of the node's code. The author's retry policy governs these; the platform retry budget governs
+  // the other classes.
+  FAILURE_CLASS_TASK_ERROR = 4;
+}

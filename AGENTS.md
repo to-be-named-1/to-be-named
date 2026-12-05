@@ -50,10 +50,12 @@ request, and add conformance cases with every schema change.
 | `make docs-link` | Turns bare decision and open-item references in `docs/` into links |
 | `make docs-check` | Structurizr validation and the documentation checks |
 | `make ir-check` | The IR schema against its conformance corpus |
+| `make proto-gen` | Generates Go code from `proto/` into `internal/gen`, which is committed |
+| `make proto-check` | `buf lint`, `buf breaking` against `dev` and a check that `internal/gen` is current |
 | `make check` | All of the above |
 
 Run the checks for every area you touched before proposing a commit. Docker is required for the Structurizr,
-IR and lint checks.
+IR, protobuf and lint checks.
 
 In CI, every workflow starts on every pull request, and on nothing else, since `main` and `dev` require all
 five checks (`go-check`, `python-check`, `web-check`, `architecture-check`, `ir-schema-check`). A first job

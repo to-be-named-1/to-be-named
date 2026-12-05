@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package tobenamed.agent.v1alpha1;
+
+import "tobenamed/agent/v1alpha1/attempt.proto";
+
+// Work offered to one replica, which claims it or lets the offer time out, after which it is offered to the next
+// replica.
+message Offer {
+  // The attempt or session offered.
+  LeaseHolder holder = 1;
+  // The session an offered attempt runs in, if any. Such an attempt is offered to the session's owner.
+  SessionRef session = 2;
+  // The features the work needs; it is offered only to replicas that declare them.
+  repeated string required_features = 3;
+}
+
+// Tells a replica to stop an attempt or a session.
+message Stop {
+  LeaseHolder holder = 1;
+  StopReason reason = 2;
+}
+
+// Why the control plane stops an attempt or a session.
+enum StopReason {
+  STOP_REASON_UNSPECIFIED = 0;
+  STOP_REASON_CANCELED = 1;
+  // Its resources were given to work of a higher priority.
+  STOP_REASON_PREEMPTED = 2;
+  // A newer attempt of the task run superseded it.
+  STOP_REASON_FENCED = 3;
+  // Its lease expired.
+  STOP_REASON_LOST = 4;
+}
+
+// Tells a replica to stop claiming new work, as before it shuts down. It keeps running what it holds, and
+// acknowledges the drain in its next heartbeat.
+message Drain {}

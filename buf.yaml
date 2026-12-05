@@ -1,0 +1,12 @@
+# buf configuration for the protobuf contracts under proto/ (make proto-check).
+version: v2
+modules:
+  - path: proto
+lint:
+  use:
+    - STANDARD
+breaking:
+  use:
+    - WIRE_JSON
+  # Packages with an unstable version suffix, such as v1alpha1, make no compatibility promise.
+  ignore_unstable_packages: true
