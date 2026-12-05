@@ -348,9 +348,18 @@ func (*PollItem_Stop) isPollItem_Item() {}
 func (*PollItem_Drain) isPollItem_Item() {}
 
 type HeartbeatRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Every attempt and session whose lease the replica renews.
+	Renewals []*LeaseHolder `protobuf:"bytes,1,rep,name=renewals,proto3" json:"renewals,omitempty"`
+	// The pool's free capacity and backlog, sent only by the replica the control plane designates as the pool's
+	// reporter.
+	PoolReport *PoolReport `protobuf:"bytes,2,opt,name=pool_report,json=poolReport,proto3" json:"pool_report,omitempty"`
+	// Set once the replica has received a drain and stopped claiming new work.
+	DrainAcknowledged bool `protobuf:"varint,3,opt,name=drain_acknowledged,json=drainAcknowledged,proto3" json:"drain_acknowledged,omitempty"`
+	// The attempts and sessions assigned to the replica by adoption that it has taken over.
+	AdoptionsAcknowledged []*LeaseHolder `protobuf:"bytes,4,rep,name=adoptions_acknowledged,json=adoptionsAcknowledged,proto3" json:"adoptions_acknowledged,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *HeartbeatRequest) Reset() {
@@ -383,6 +392,103 @@ func (*HeartbeatRequest) Descriptor() ([]byte, []int) {
 	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{7}
 }
 
+func (x *HeartbeatRequest) GetRenewals() []*LeaseHolder {
+	if x != nil {
+		return x.Renewals
+	}
+	return nil
+}
+
+func (x *HeartbeatRequest) GetPoolReport() *PoolReport {
+	if x != nil {
+		return x.PoolReport
+	}
+	return nil
+}
+
+func (x *HeartbeatRequest) GetDrainAcknowledged() bool {
+	if x != nil {
+		return x.DrainAcknowledged
+	}
+	return false
+}
+
+func (x *HeartbeatRequest) GetAdoptionsAcknowledged() []*LeaseHolder {
+	if x != nil {
+		return x.AdoptionsAcknowledged
+	}
+	return nil
+}
+
+// The free capacity of the backend a pool drives, and the backlog of units submitted to it and not yet started.
+type PoolReport struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	FreeCpuMillis   int64                  `protobuf:"varint,1,opt,name=free_cpu_millis,json=freeCpuMillis,proto3" json:"free_cpu_millis,omitempty"`
+	FreeMemoryBytes int64                  `protobuf:"varint,2,opt,name=free_memory_bytes,json=freeMemoryBytes,proto3" json:"free_memory_bytes,omitempty"`
+	FreeGpus        int64                  `protobuf:"varint,3,opt,name=free_gpus,json=freeGpus,proto3" json:"free_gpus,omitempty"`
+	BacklogUnits    int64                  `protobuf:"varint,4,opt,name=backlog_units,json=backlogUnits,proto3" json:"backlog_units,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *PoolReport) Reset() {
+	*x = PoolReport{}
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PoolReport) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PoolReport) ProtoMessage() {}
+
+func (x *PoolReport) ProtoReflect() protoreflect.Message {
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PoolReport.ProtoReflect.Descriptor instead.
+func (*PoolReport) Descriptor() ([]byte, []int) {
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *PoolReport) GetFreeCpuMillis() int64 {
+	if x != nil {
+		return x.FreeCpuMillis
+	}
+	return 0
+}
+
+func (x *PoolReport) GetFreeMemoryBytes() int64 {
+	if x != nil {
+		return x.FreeMemoryBytes
+	}
+	return 0
+}
+
+func (x *PoolReport) GetFreeGpus() int64 {
+	if x != nil {
+		return x.FreeGpus
+	}
+	return 0
+}
+
+func (x *PoolReport) GetBacklogUnits() int64 {
+	if x != nil {
+		return x.BacklogUnits
+	}
+	return 0
+}
+
 type HeartbeatResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -391,7 +497,7 @@ type HeartbeatResponse struct {
 
 func (x *HeartbeatResponse) Reset() {
 	*x = HeartbeatResponse{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[8]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -403,7 +509,7 @@ func (x *HeartbeatResponse) String() string {
 func (*HeartbeatResponse) ProtoMessage() {}
 
 func (x *HeartbeatResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[8]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -416,7 +522,7 @@ func (x *HeartbeatResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HeartbeatResponse.ProtoReflect.Descriptor instead.
 func (*HeartbeatResponse) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{8}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{9}
 }
 
 type ClaimRequest struct {
@@ -427,7 +533,7 @@ type ClaimRequest struct {
 
 func (x *ClaimRequest) Reset() {
 	*x = ClaimRequest{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[9]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -439,7 +545,7 @@ func (x *ClaimRequest) String() string {
 func (*ClaimRequest) ProtoMessage() {}
 
 func (x *ClaimRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[9]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -452,7 +558,7 @@ func (x *ClaimRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimRequest.ProtoReflect.Descriptor instead.
 func (*ClaimRequest) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{9}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{10}
 }
 
 type ClaimResponse struct {
@@ -463,7 +569,7 @@ type ClaimResponse struct {
 
 func (x *ClaimResponse) Reset() {
 	*x = ClaimResponse{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[10]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -475,7 +581,7 @@ func (x *ClaimResponse) String() string {
 func (*ClaimResponse) ProtoMessage() {}
 
 func (x *ClaimResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[10]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -488,7 +594,7 @@ func (x *ClaimResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimResponse.ProtoReflect.Descriptor instead.
 func (*ClaimResponse) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{10}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{11}
 }
 
 type GetUnitSpecificationRequest struct {
@@ -499,7 +605,7 @@ type GetUnitSpecificationRequest struct {
 
 func (x *GetUnitSpecificationRequest) Reset() {
 	*x = GetUnitSpecificationRequest{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[11]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -511,7 +617,7 @@ func (x *GetUnitSpecificationRequest) String() string {
 func (*GetUnitSpecificationRequest) ProtoMessage() {}
 
 func (x *GetUnitSpecificationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[11]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -524,7 +630,7 @@ func (x *GetUnitSpecificationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUnitSpecificationRequest.ProtoReflect.Descriptor instead.
 func (*GetUnitSpecificationRequest) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{11}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{12}
 }
 
 type GetUnitSpecificationResponse struct {
@@ -535,7 +641,7 @@ type GetUnitSpecificationResponse struct {
 
 func (x *GetUnitSpecificationResponse) Reset() {
 	*x = GetUnitSpecificationResponse{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[12]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -547,7 +653,7 @@ func (x *GetUnitSpecificationResponse) String() string {
 func (*GetUnitSpecificationResponse) ProtoMessage() {}
 
 func (x *GetUnitSpecificationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[12]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -560,7 +666,7 @@ func (x *GetUnitSpecificationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUnitSpecificationResponse.ProtoReflect.Descriptor instead.
 func (*GetUnitSpecificationResponse) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{12}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{13}
 }
 
 type GetCompiledPlanRequest struct {
@@ -571,7 +677,7 @@ type GetCompiledPlanRequest struct {
 
 func (x *GetCompiledPlanRequest) Reset() {
 	*x = GetCompiledPlanRequest{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[13]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -583,7 +689,7 @@ func (x *GetCompiledPlanRequest) String() string {
 func (*GetCompiledPlanRequest) ProtoMessage() {}
 
 func (x *GetCompiledPlanRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[13]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -596,7 +702,7 @@ func (x *GetCompiledPlanRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCompiledPlanRequest.ProtoReflect.Descriptor instead.
 func (*GetCompiledPlanRequest) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{13}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{14}
 }
 
 type GetCompiledPlanResponse struct {
@@ -607,7 +713,7 @@ type GetCompiledPlanResponse struct {
 
 func (x *GetCompiledPlanResponse) Reset() {
 	*x = GetCompiledPlanResponse{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[14]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -619,7 +725,7 @@ func (x *GetCompiledPlanResponse) String() string {
 func (*GetCompiledPlanResponse) ProtoMessage() {}
 
 func (x *GetCompiledPlanResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[14]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -632,7 +738,7 @@ func (x *GetCompiledPlanResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCompiledPlanResponse.ProtoReflect.Descriptor instead.
 func (*GetCompiledPlanResponse) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{14}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{15}
 }
 
 type ReportRunningRequest struct {
@@ -643,7 +749,7 @@ type ReportRunningRequest struct {
 
 func (x *ReportRunningRequest) Reset() {
 	*x = ReportRunningRequest{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[15]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -655,7 +761,7 @@ func (x *ReportRunningRequest) String() string {
 func (*ReportRunningRequest) ProtoMessage() {}
 
 func (x *ReportRunningRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[15]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -668,7 +774,7 @@ func (x *ReportRunningRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportRunningRequest.ProtoReflect.Descriptor instead.
 func (*ReportRunningRequest) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{15}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{16}
 }
 
 type ReportRunningResponse struct {
@@ -679,7 +785,7 @@ type ReportRunningResponse struct {
 
 func (x *ReportRunningResponse) Reset() {
 	*x = ReportRunningResponse{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[16]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -691,7 +797,7 @@ func (x *ReportRunningResponse) String() string {
 func (*ReportRunningResponse) ProtoMessage() {}
 
 func (x *ReportRunningResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[16]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -704,7 +810,7 @@ func (x *ReportRunningResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportRunningResponse.ProtoReflect.Descriptor instead.
 func (*ReportRunningResponse) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{16}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{17}
 }
 
 type CommitCheckpointRequest struct {
@@ -715,7 +821,7 @@ type CommitCheckpointRequest struct {
 
 func (x *CommitCheckpointRequest) Reset() {
 	*x = CommitCheckpointRequest{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[17]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -727,7 +833,7 @@ func (x *CommitCheckpointRequest) String() string {
 func (*CommitCheckpointRequest) ProtoMessage() {}
 
 func (x *CommitCheckpointRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[17]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -740,7 +846,7 @@ func (x *CommitCheckpointRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitCheckpointRequest.ProtoReflect.Descriptor instead.
 func (*CommitCheckpointRequest) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{17}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{18}
 }
 
 type CommitCheckpointResponse struct {
@@ -751,7 +857,7 @@ type CommitCheckpointResponse struct {
 
 func (x *CommitCheckpointResponse) Reset() {
 	*x = CommitCheckpointResponse{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[18]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -763,7 +869,7 @@ func (x *CommitCheckpointResponse) String() string {
 func (*CommitCheckpointResponse) ProtoMessage() {}
 
 func (x *CommitCheckpointResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[18]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -776,7 +882,7 @@ func (x *CommitCheckpointResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitCheckpointResponse.ProtoReflect.Descriptor instead.
 func (*CommitCheckpointResponse) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{18}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{19}
 }
 
 type CommitRequest struct {
@@ -787,7 +893,7 @@ type CommitRequest struct {
 
 func (x *CommitRequest) Reset() {
 	*x = CommitRequest{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[19]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -799,7 +905,7 @@ func (x *CommitRequest) String() string {
 func (*CommitRequest) ProtoMessage() {}
 
 func (x *CommitRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[19]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -812,7 +918,7 @@ func (x *CommitRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitRequest.ProtoReflect.Descriptor instead.
 func (*CommitRequest) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{19}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{20}
 }
 
 type CommitResponse struct {
@@ -823,7 +929,7 @@ type CommitResponse struct {
 
 func (x *CommitResponse) Reset() {
 	*x = CommitResponse{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[20]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -835,7 +941,7 @@ func (x *CommitResponse) String() string {
 func (*CommitResponse) ProtoMessage() {}
 
 func (x *CommitResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[20]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -848,7 +954,7 @@ func (x *CommitResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitResponse.ProtoReflect.Descriptor instead.
 func (*CommitResponse) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{20}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{21}
 }
 
 type ReportEndRequest struct {
@@ -859,7 +965,7 @@ type ReportEndRequest struct {
 
 func (x *ReportEndRequest) Reset() {
 	*x = ReportEndRequest{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[21]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -871,7 +977,7 @@ func (x *ReportEndRequest) String() string {
 func (*ReportEndRequest) ProtoMessage() {}
 
 func (x *ReportEndRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[21]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -884,7 +990,7 @@ func (x *ReportEndRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportEndRequest.ProtoReflect.Descriptor instead.
 func (*ReportEndRequest) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{21}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{22}
 }
 
 type ReportEndResponse struct {
@@ -895,7 +1001,7 @@ type ReportEndResponse struct {
 
 func (x *ReportEndResponse) Reset() {
 	*x = ReportEndResponse{}
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[22]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -907,7 +1013,7 @@ func (x *ReportEndResponse) String() string {
 func (*ReportEndResponse) ProtoMessage() {}
 
 func (x *ReportEndResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[22]
+	mi := &file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -920,14 +1026,14 @@ func (x *ReportEndResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportEndResponse.ProtoReflect.Descriptor instead.
 func (*ReportEndResponse) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{22}
+	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP(), []int{23}
 }
 
 var File_tobenamed_agent_v1alpha1_agent_proto protoreflect.FileDescriptor
 
 const file_tobenamed_agent_v1alpha1_agent_proto_rawDesc = "" +
 	"\n" +
-	"$tobenamed/agent/v1alpha1/agent.proto\x12\x18tobenamed.agent.v1alpha1\x1a#tobenamed/agent/v1alpha1/work.proto\"\x19\n" +
+	"$tobenamed/agent/v1alpha1/agent.proto\x12\x18tobenamed.agent.v1alpha1\x1a&tobenamed/agent/v1alpha1/attempt.proto\x1a#tobenamed/agent/v1alpha1/work.proto\"\x19\n" +
 	"\x17RotateReplicaKeyRequest\"\x1a\n" +
 	"\x18RotateReplicaKeyResponse\"\x16\n" +
 	"\x14RetireReplicaRequest\"\x17\n" +
@@ -939,8 +1045,19 @@ const file_tobenamed_agent_v1alpha1_agent_proto_rawDesc = "" +
 	"\x05offer\x18\x01 \x01(\v2\x1f.tobenamed.agent.v1alpha1.OfferH\x00R\x05offer\x124\n" +
 	"\x04stop\x18\x02 \x01(\v2\x1e.tobenamed.agent.v1alpha1.StopH\x00R\x04stop\x127\n" +
 	"\x05drain\x18\x03 \x01(\v2\x1f.tobenamed.agent.v1alpha1.DrainH\x00R\x05drainB\x06\n" +
-	"\x04item\"\x12\n" +
-	"\x10HeartbeatRequest\"\x13\n" +
+	"\x04item\"\xa9\x02\n" +
+	"\x10HeartbeatRequest\x12A\n" +
+	"\brenewals\x18\x01 \x03(\v2%.tobenamed.agent.v1alpha1.LeaseHolderR\brenewals\x12E\n" +
+	"\vpool_report\x18\x02 \x01(\v2$.tobenamed.agent.v1alpha1.PoolReportR\n" +
+	"poolReport\x12-\n" +
+	"\x12drain_acknowledged\x18\x03 \x01(\bR\x11drainAcknowledged\x12\\\n" +
+	"\x16adoptions_acknowledged\x18\x04 \x03(\v2%.tobenamed.agent.v1alpha1.LeaseHolderR\x15adoptionsAcknowledged\"\xa2\x01\n" +
+	"\n" +
+	"PoolReport\x12&\n" +
+	"\x0ffree_cpu_millis\x18\x01 \x01(\x03R\rfreeCpuMillis\x12*\n" +
+	"\x11free_memory_bytes\x18\x02 \x01(\x03R\x0ffreeMemoryBytes\x12\x1b\n" +
+	"\tfree_gpus\x18\x03 \x01(\x03R\bfreeGpus\x12#\n" +
+	"\rbacklog_units\x18\x04 \x01(\x03R\fbacklogUnits\"\x13\n" +
 	"\x11HeartbeatResponse\"\x0e\n" +
 	"\fClaimRequest\"\x0f\n" +
 	"\rClaimResponse\"\x1d\n" +
@@ -983,7 +1100,7 @@ func file_tobenamed_agent_v1alpha1_agent_proto_rawDescGZIP() []byte {
 	return file_tobenamed_agent_v1alpha1_agent_proto_rawDescData
 }
 
-var file_tobenamed_agent_v1alpha1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_tobenamed_agent_v1alpha1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_tobenamed_agent_v1alpha1_agent_proto_goTypes = []any{
 	(*RotateReplicaKeyRequest)(nil),      // 0: tobenamed.agent.v1alpha1.RotateReplicaKeyRequest
 	(*RotateReplicaKeyResponse)(nil),     // 1: tobenamed.agent.v1alpha1.RotateReplicaKeyResponse
@@ -993,57 +1110,62 @@ var file_tobenamed_agent_v1alpha1_agent_proto_goTypes = []any{
 	(*PollResponse)(nil),                 // 5: tobenamed.agent.v1alpha1.PollResponse
 	(*PollItem)(nil),                     // 6: tobenamed.agent.v1alpha1.PollItem
 	(*HeartbeatRequest)(nil),             // 7: tobenamed.agent.v1alpha1.HeartbeatRequest
-	(*HeartbeatResponse)(nil),            // 8: tobenamed.agent.v1alpha1.HeartbeatResponse
-	(*ClaimRequest)(nil),                 // 9: tobenamed.agent.v1alpha1.ClaimRequest
-	(*ClaimResponse)(nil),                // 10: tobenamed.agent.v1alpha1.ClaimResponse
-	(*GetUnitSpecificationRequest)(nil),  // 11: tobenamed.agent.v1alpha1.GetUnitSpecificationRequest
-	(*GetUnitSpecificationResponse)(nil), // 12: tobenamed.agent.v1alpha1.GetUnitSpecificationResponse
-	(*GetCompiledPlanRequest)(nil),       // 13: tobenamed.agent.v1alpha1.GetCompiledPlanRequest
-	(*GetCompiledPlanResponse)(nil),      // 14: tobenamed.agent.v1alpha1.GetCompiledPlanResponse
-	(*ReportRunningRequest)(nil),         // 15: tobenamed.agent.v1alpha1.ReportRunningRequest
-	(*ReportRunningResponse)(nil),        // 16: tobenamed.agent.v1alpha1.ReportRunningResponse
-	(*CommitCheckpointRequest)(nil),      // 17: tobenamed.agent.v1alpha1.CommitCheckpointRequest
-	(*CommitCheckpointResponse)(nil),     // 18: tobenamed.agent.v1alpha1.CommitCheckpointResponse
-	(*CommitRequest)(nil),                // 19: tobenamed.agent.v1alpha1.CommitRequest
-	(*CommitResponse)(nil),               // 20: tobenamed.agent.v1alpha1.CommitResponse
-	(*ReportEndRequest)(nil),             // 21: tobenamed.agent.v1alpha1.ReportEndRequest
-	(*ReportEndResponse)(nil),            // 22: tobenamed.agent.v1alpha1.ReportEndResponse
-	(*Offer)(nil),                        // 23: tobenamed.agent.v1alpha1.Offer
-	(*Stop)(nil),                         // 24: tobenamed.agent.v1alpha1.Stop
-	(*Drain)(nil),                        // 25: tobenamed.agent.v1alpha1.Drain
+	(*PoolReport)(nil),                   // 8: tobenamed.agent.v1alpha1.PoolReport
+	(*HeartbeatResponse)(nil),            // 9: tobenamed.agent.v1alpha1.HeartbeatResponse
+	(*ClaimRequest)(nil),                 // 10: tobenamed.agent.v1alpha1.ClaimRequest
+	(*ClaimResponse)(nil),                // 11: tobenamed.agent.v1alpha1.ClaimResponse
+	(*GetUnitSpecificationRequest)(nil),  // 12: tobenamed.agent.v1alpha1.GetUnitSpecificationRequest
+	(*GetUnitSpecificationResponse)(nil), // 13: tobenamed.agent.v1alpha1.GetUnitSpecificationResponse
+	(*GetCompiledPlanRequest)(nil),       // 14: tobenamed.agent.v1alpha1.GetCompiledPlanRequest
+	(*GetCompiledPlanResponse)(nil),      // 15: tobenamed.agent.v1alpha1.GetCompiledPlanResponse
+	(*ReportRunningRequest)(nil),         // 16: tobenamed.agent.v1alpha1.ReportRunningRequest
+	(*ReportRunningResponse)(nil),        // 17: tobenamed.agent.v1alpha1.ReportRunningResponse
+	(*CommitCheckpointRequest)(nil),      // 18: tobenamed.agent.v1alpha1.CommitCheckpointRequest
+	(*CommitCheckpointResponse)(nil),     // 19: tobenamed.agent.v1alpha1.CommitCheckpointResponse
+	(*CommitRequest)(nil),                // 20: tobenamed.agent.v1alpha1.CommitRequest
+	(*CommitResponse)(nil),               // 21: tobenamed.agent.v1alpha1.CommitResponse
+	(*ReportEndRequest)(nil),             // 22: tobenamed.agent.v1alpha1.ReportEndRequest
+	(*ReportEndResponse)(nil),            // 23: tobenamed.agent.v1alpha1.ReportEndResponse
+	(*Offer)(nil),                        // 24: tobenamed.agent.v1alpha1.Offer
+	(*Stop)(nil),                         // 25: tobenamed.agent.v1alpha1.Stop
+	(*Drain)(nil),                        // 26: tobenamed.agent.v1alpha1.Drain
+	(*LeaseHolder)(nil),                  // 27: tobenamed.agent.v1alpha1.LeaseHolder
 }
 var file_tobenamed_agent_v1alpha1_agent_proto_depIdxs = []int32{
 	6,  // 0: tobenamed.agent.v1alpha1.PollResponse.items:type_name -> tobenamed.agent.v1alpha1.PollItem
-	23, // 1: tobenamed.agent.v1alpha1.PollItem.offer:type_name -> tobenamed.agent.v1alpha1.Offer
-	24, // 2: tobenamed.agent.v1alpha1.PollItem.stop:type_name -> tobenamed.agent.v1alpha1.Stop
-	25, // 3: tobenamed.agent.v1alpha1.PollItem.drain:type_name -> tobenamed.agent.v1alpha1.Drain
-	0,  // 4: tobenamed.agent.v1alpha1.AgentService.RotateReplicaKey:input_type -> tobenamed.agent.v1alpha1.RotateReplicaKeyRequest
-	2,  // 5: tobenamed.agent.v1alpha1.AgentService.RetireReplica:input_type -> tobenamed.agent.v1alpha1.RetireReplicaRequest
-	4,  // 6: tobenamed.agent.v1alpha1.AgentService.Poll:input_type -> tobenamed.agent.v1alpha1.PollRequest
-	7,  // 7: tobenamed.agent.v1alpha1.AgentService.Heartbeat:input_type -> tobenamed.agent.v1alpha1.HeartbeatRequest
-	9,  // 8: tobenamed.agent.v1alpha1.AgentService.Claim:input_type -> tobenamed.agent.v1alpha1.ClaimRequest
-	11, // 9: tobenamed.agent.v1alpha1.AgentService.GetUnitSpecification:input_type -> tobenamed.agent.v1alpha1.GetUnitSpecificationRequest
-	13, // 10: tobenamed.agent.v1alpha1.AgentService.GetCompiledPlan:input_type -> tobenamed.agent.v1alpha1.GetCompiledPlanRequest
-	15, // 11: tobenamed.agent.v1alpha1.AgentService.ReportRunning:input_type -> tobenamed.agent.v1alpha1.ReportRunningRequest
-	17, // 12: tobenamed.agent.v1alpha1.AgentService.CommitCheckpoint:input_type -> tobenamed.agent.v1alpha1.CommitCheckpointRequest
-	19, // 13: tobenamed.agent.v1alpha1.AgentService.Commit:input_type -> tobenamed.agent.v1alpha1.CommitRequest
-	21, // 14: tobenamed.agent.v1alpha1.AgentService.ReportEnd:input_type -> tobenamed.agent.v1alpha1.ReportEndRequest
-	1,  // 15: tobenamed.agent.v1alpha1.AgentService.RotateReplicaKey:output_type -> tobenamed.agent.v1alpha1.RotateReplicaKeyResponse
-	3,  // 16: tobenamed.agent.v1alpha1.AgentService.RetireReplica:output_type -> tobenamed.agent.v1alpha1.RetireReplicaResponse
-	5,  // 17: tobenamed.agent.v1alpha1.AgentService.Poll:output_type -> tobenamed.agent.v1alpha1.PollResponse
-	8,  // 18: tobenamed.agent.v1alpha1.AgentService.Heartbeat:output_type -> tobenamed.agent.v1alpha1.HeartbeatResponse
-	10, // 19: tobenamed.agent.v1alpha1.AgentService.Claim:output_type -> tobenamed.agent.v1alpha1.ClaimResponse
-	12, // 20: tobenamed.agent.v1alpha1.AgentService.GetUnitSpecification:output_type -> tobenamed.agent.v1alpha1.GetUnitSpecificationResponse
-	14, // 21: tobenamed.agent.v1alpha1.AgentService.GetCompiledPlan:output_type -> tobenamed.agent.v1alpha1.GetCompiledPlanResponse
-	16, // 22: tobenamed.agent.v1alpha1.AgentService.ReportRunning:output_type -> tobenamed.agent.v1alpha1.ReportRunningResponse
-	18, // 23: tobenamed.agent.v1alpha1.AgentService.CommitCheckpoint:output_type -> tobenamed.agent.v1alpha1.CommitCheckpointResponse
-	20, // 24: tobenamed.agent.v1alpha1.AgentService.Commit:output_type -> tobenamed.agent.v1alpha1.CommitResponse
-	22, // 25: tobenamed.agent.v1alpha1.AgentService.ReportEnd:output_type -> tobenamed.agent.v1alpha1.ReportEndResponse
-	15, // [15:26] is the sub-list for method output_type
-	4,  // [4:15] is the sub-list for method input_type
-	4,  // [4:4] is the sub-list for extension type_name
-	4,  // [4:4] is the sub-list for extension extendee
-	0,  // [0:4] is the sub-list for field type_name
+	24, // 1: tobenamed.agent.v1alpha1.PollItem.offer:type_name -> tobenamed.agent.v1alpha1.Offer
+	25, // 2: tobenamed.agent.v1alpha1.PollItem.stop:type_name -> tobenamed.agent.v1alpha1.Stop
+	26, // 3: tobenamed.agent.v1alpha1.PollItem.drain:type_name -> tobenamed.agent.v1alpha1.Drain
+	27, // 4: tobenamed.agent.v1alpha1.HeartbeatRequest.renewals:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
+	8,  // 5: tobenamed.agent.v1alpha1.HeartbeatRequest.pool_report:type_name -> tobenamed.agent.v1alpha1.PoolReport
+	27, // 6: tobenamed.agent.v1alpha1.HeartbeatRequest.adoptions_acknowledged:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
+	0,  // 7: tobenamed.agent.v1alpha1.AgentService.RotateReplicaKey:input_type -> tobenamed.agent.v1alpha1.RotateReplicaKeyRequest
+	2,  // 8: tobenamed.agent.v1alpha1.AgentService.RetireReplica:input_type -> tobenamed.agent.v1alpha1.RetireReplicaRequest
+	4,  // 9: tobenamed.agent.v1alpha1.AgentService.Poll:input_type -> tobenamed.agent.v1alpha1.PollRequest
+	7,  // 10: tobenamed.agent.v1alpha1.AgentService.Heartbeat:input_type -> tobenamed.agent.v1alpha1.HeartbeatRequest
+	10, // 11: tobenamed.agent.v1alpha1.AgentService.Claim:input_type -> tobenamed.agent.v1alpha1.ClaimRequest
+	12, // 12: tobenamed.agent.v1alpha1.AgentService.GetUnitSpecification:input_type -> tobenamed.agent.v1alpha1.GetUnitSpecificationRequest
+	14, // 13: tobenamed.agent.v1alpha1.AgentService.GetCompiledPlan:input_type -> tobenamed.agent.v1alpha1.GetCompiledPlanRequest
+	16, // 14: tobenamed.agent.v1alpha1.AgentService.ReportRunning:input_type -> tobenamed.agent.v1alpha1.ReportRunningRequest
+	18, // 15: tobenamed.agent.v1alpha1.AgentService.CommitCheckpoint:input_type -> tobenamed.agent.v1alpha1.CommitCheckpointRequest
+	20, // 16: tobenamed.agent.v1alpha1.AgentService.Commit:input_type -> tobenamed.agent.v1alpha1.CommitRequest
+	22, // 17: tobenamed.agent.v1alpha1.AgentService.ReportEnd:input_type -> tobenamed.agent.v1alpha1.ReportEndRequest
+	1,  // 18: tobenamed.agent.v1alpha1.AgentService.RotateReplicaKey:output_type -> tobenamed.agent.v1alpha1.RotateReplicaKeyResponse
+	3,  // 19: tobenamed.agent.v1alpha1.AgentService.RetireReplica:output_type -> tobenamed.agent.v1alpha1.RetireReplicaResponse
+	5,  // 20: tobenamed.agent.v1alpha1.AgentService.Poll:output_type -> tobenamed.agent.v1alpha1.PollResponse
+	9,  // 21: tobenamed.agent.v1alpha1.AgentService.Heartbeat:output_type -> tobenamed.agent.v1alpha1.HeartbeatResponse
+	11, // 22: tobenamed.agent.v1alpha1.AgentService.Claim:output_type -> tobenamed.agent.v1alpha1.ClaimResponse
+	13, // 23: tobenamed.agent.v1alpha1.AgentService.GetUnitSpecification:output_type -> tobenamed.agent.v1alpha1.GetUnitSpecificationResponse
+	15, // 24: tobenamed.agent.v1alpha1.AgentService.GetCompiledPlan:output_type -> tobenamed.agent.v1alpha1.GetCompiledPlanResponse
+	17, // 25: tobenamed.agent.v1alpha1.AgentService.ReportRunning:output_type -> tobenamed.agent.v1alpha1.ReportRunningResponse
+	19, // 26: tobenamed.agent.v1alpha1.AgentService.CommitCheckpoint:output_type -> tobenamed.agent.v1alpha1.CommitCheckpointResponse
+	21, // 27: tobenamed.agent.v1alpha1.AgentService.Commit:output_type -> tobenamed.agent.v1alpha1.CommitResponse
+	23, // 28: tobenamed.agent.v1alpha1.AgentService.ReportEnd:output_type -> tobenamed.agent.v1alpha1.ReportEndResponse
+	18, // [18:29] is the sub-list for method output_type
+	7,  // [7:18] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_tobenamed_agent_v1alpha1_agent_proto_init() }
@@ -1051,6 +1173,7 @@ func file_tobenamed_agent_v1alpha1_agent_proto_init() {
 	if File_tobenamed_agent_v1alpha1_agent_proto != nil {
 		return
 	}
+	file_tobenamed_agent_v1alpha1_attempt_proto_init()
 	file_tobenamed_agent_v1alpha1_work_proto_init()
 	file_tobenamed_agent_v1alpha1_agent_proto_msgTypes[6].OneofWrappers = []any{
 		(*PollItem_Offer)(nil),
@@ -1063,7 +1186,7 @@ func file_tobenamed_agent_v1alpha1_agent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_agent_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_agent_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   23,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

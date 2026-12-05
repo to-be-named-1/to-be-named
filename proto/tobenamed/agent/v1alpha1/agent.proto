@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package tobenamed.agent.v1alpha1;
 
+import "tobenamed/agent/v1alpha1/attempt.proto";
 import "tobenamed/agent/v1alpha1/work.proto";
 
 // Everything a registered replica does, signed with its replica key. State-bearing calls carry messages of one
@@ -76,7 +77,25 @@ message PollItem {
   }
 }
 
-message HeartbeatRequest {}
+message HeartbeatRequest {
+  // Every attempt and session whose lease the replica renews.
+  repeated LeaseHolder renewals = 1;
+  // The pool's free capacity and backlog, sent only by the replica the control plane designates as the pool's
+  // reporter.
+  PoolReport pool_report = 2;
+  // Set once the replica has received a drain and stopped claiming new work.
+  bool drain_acknowledged = 3;
+  // The attempts and sessions assigned to the replica by adoption that it has taken over.
+  repeated LeaseHolder adoptions_acknowledged = 4;
+}
+
+// The free capacity of the backend a pool drives, and the backlog of units submitted to it and not yet started.
+message PoolReport {
+  int64 free_cpu_millis = 1;
+  int64 free_memory_bytes = 2;
+  int64 free_gpus = 3;
+  int64 backlog_units = 4;
+}
 
 message HeartbeatResponse {}
 
