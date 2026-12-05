@@ -3,6 +3,7 @@ syntax = "proto3";
 package tobenamed.agent.v1alpha1;
 
 import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
 import "tobenamed/agent/v1alpha1/attempt.proto";
 import "tobenamed/agent/v1alpha1/delivery.proto";
 import "tobenamed/agent/v1alpha1/launch.proto";
@@ -44,6 +45,10 @@ service AgentService {
 
   // Commits attempts' checkpoints. For each attempt the latest checkpoint wins and only it is kept.
   rpc CommitCheckpoint(CommitCheckpointRequest) returns (CommitCheckpointResponse);
+
+  // Checks, before a side-effecting step of a unit, that its attempt is current and not ended, and records the
+  // intent to perform the step. Steps of one attempt are checked in order.
+  rpc CheckSideEffect(CheckSideEffectRequest) returns (CheckSideEffectResponse);
 
   // Submits commit requests, each covering one commit unit and committed in its own transaction, with its own
   // verdict: committed, fenced, quarantined, awaiting approval or refused.
@@ -193,3 +198,40 @@ message CommitResponse {}
 message ReportEndRequest {}
 
 message ReportEndResponse {}
+
+message CheckSideEffectRequest {
+  repeated SideEffectCheck checks = 1;
+}
+
+// A check before one side-effecting step.
+message SideEffectCheck {
+  AttemptRef attempt = 1;
+  uint64 sequence = 2;
+  // The step, as node code names it; unique within the task run.
+  string step = 3;
+}
+
+// The answers, in the order of the checks.
+message CheckSideEffectResponse {
+  repeated SideEffectAnswer answers = 1;
+}
+
+message SideEffectAnswer {
+  Delivery delivery = 1;
+  // Whether the attempt is current and not ended. When it is not, the step is not performed and the agent stops
+  // the attempt.
+  bool current = 2;
+  // The step's idempotency key, derived from the task run and the step, so that every attempt of the task run
+  // receives the same key.
+  string idempotency_key = 3;
+  // The intent an earlier attempt recorded for the step, if any, so that node code can inspect the target before
+  // acting again.
+  SideEffectIntent earlier_intent = 4;
+}
+
+// An intent recorded for a side-effecting step.
+message SideEffectIntent {
+  // The attempt that recorded it, a UUID in its text form.
+  string attempt_id = 1;
+  google.protobuf.Timestamp recorded_at = 2;
+}

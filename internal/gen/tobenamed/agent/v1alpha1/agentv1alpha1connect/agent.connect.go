@@ -46,6 +46,9 @@ const (
 	// AgentServiceCommitCheckpointProcedure is the procedure name of the AgentService's
 	// CommitCheckpoint RPC.
 	AgentServiceCommitCheckpointProcedure = "/tobenamed.agent.v1alpha1.AgentService/CommitCheckpoint"
+	// AgentServiceCheckSideEffectProcedure is the procedure name of the AgentService's CheckSideEffect
+	// RPC.
+	AgentServiceCheckSideEffectProcedure = "/tobenamed.agent.v1alpha1.AgentService/CheckSideEffect"
 	// AgentServiceCommitProcedure is the procedure name of the AgentService's Commit RPC.
 	AgentServiceCommitProcedure = "/tobenamed.agent.v1alpha1.AgentService/Commit"
 	// AgentServiceReportEndProcedure is the procedure name of the AgentService's ReportEnd RPC.
@@ -116,6 +119,13 @@ var (
 			Procedure:  AgentServiceCommitCheckpointProcedure,
 		}
 	})
+	agentServiceCheckSideEffectSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1alpha1.File_tobenamed_agent_v1alpha1_agent_proto.Services().ByName("AgentService").Methods().ByName("CheckSideEffect"),
+			Procedure:  AgentServiceCheckSideEffectProcedure,
+		}
+	})
 	agentServiceCommitSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -158,6 +168,9 @@ type AgentServiceClient interface {
 	ReportRunning(context.Context, *v1alpha1.ReportRunningRequest) (*v1alpha1.ReportRunningResponse, error)
 	// Commits attempts' checkpoints. For each attempt the latest checkpoint wins and only it is kept.
 	CommitCheckpoint(context.Context, *v1alpha1.CommitCheckpointRequest) (*v1alpha1.CommitCheckpointResponse, error)
+	// Checks, before a side-effecting step of a unit, that its attempt is current and not ended, and records the
+	// intent to perform the step. Steps of one attempt are checked in order.
+	CheckSideEffect(context.Context, *v1alpha1.CheckSideEffectRequest) (*v1alpha1.CheckSideEffectResponse, error)
 	// Submits commit requests, each covering one commit unit and committed in its own transaction, with its own
 	// verdict: committed, fenced, quarantined, awaiting approval or refused.
 	Commit(context.Context, *v1alpha1.CommitRequest) (*v1alpha1.CommitResponse, error)
@@ -198,6 +211,9 @@ type AgentServiceHandler interface {
 	ReportRunning(context.Context, *v1alpha1.ReportRunningRequest) (*v1alpha1.ReportRunningResponse, error)
 	// Commits attempts' checkpoints. For each attempt the latest checkpoint wins and only it is kept.
 	CommitCheckpoint(context.Context, *v1alpha1.CommitCheckpointRequest) (*v1alpha1.CommitCheckpointResponse, error)
+	// Checks, before a side-effecting step of a unit, that its attempt is current and not ended, and records the
+	// intent to perform the step. Steps of one attempt are checked in order.
+	CheckSideEffect(context.Context, *v1alpha1.CheckSideEffectRequest) (*v1alpha1.CheckSideEffectResponse, error)
 	// Submits commit requests, each covering one commit unit and committed in its own transaction, with its own
 	// verdict: committed, fenced, quarantined, awaiting approval or refused.
 	Commit(context.Context, *v1alpha1.CommitRequest) (*v1alpha1.CommitResponse, error)
@@ -220,6 +236,7 @@ func RegisterAgentServiceHandler(server *connect.Server, svc AgentServiceHandler
 		connect.Method{Spec: agentServiceGetCompiledPlanSpec(), Handler: adapter.getCompiledPlan},
 		connect.Method{Spec: agentServiceReportRunningSpec(), Handler: adapter.reportRunning},
 		connect.Method{Spec: agentServiceCommitCheckpointSpec(), Handler: adapter.commitCheckpoint},
+		connect.Method{Spec: agentServiceCheckSideEffectSpec(), Handler: adapter.checkSideEffect},
 		connect.Method{Spec: agentServiceCommitSpec(), Handler: adapter.commit},
 		connect.Method{Spec: agentServiceReportEndSpec(), Handler: adapter.reportEnd},
 	)
@@ -262,6 +279,10 @@ func (UnimplementedAgentServiceHandler) ReportRunning(context.Context, *v1alpha1
 
 func (UnimplementedAgentServiceHandler) CommitCheckpoint(context.Context, *v1alpha1.CommitCheckpointRequest) (*v1alpha1.CommitCheckpointResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tobenamed.agent.v1alpha1.AgentService.CommitCheckpoint is not implemented")
+}
+
+func (UnimplementedAgentServiceHandler) CheckSideEffect(context.Context, *v1alpha1.CheckSideEffectRequest) (*v1alpha1.CheckSideEffectResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tobenamed.agent.v1alpha1.AgentService.CheckSideEffect is not implemented")
 }
 
 func (UnimplementedAgentServiceHandler) Commit(context.Context, *v1alpha1.CommitRequest) (*v1alpha1.CommitResponse, error) {
@@ -343,6 +364,14 @@ func (c *agentServiceClient) ReportRunning(ctx context.Context, req *v1alpha1.Re
 func (c *agentServiceClient) CommitCheckpoint(ctx context.Context, req *v1alpha1.CommitCheckpointRequest) (*v1alpha1.CommitCheckpointResponse, error) {
 	var res v1alpha1.CommitCheckpointResponse
 	if err := c.client.CallUnary(ctx, agentServiceCommitCheckpointSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *agentServiceClient) CheckSideEffect(ctx context.Context, req *v1alpha1.CheckSideEffectRequest) (*v1alpha1.CheckSideEffectResponse, error) {
+	var res v1alpha1.CheckSideEffectResponse
+	if err := c.client.CallUnary(ctx, agentServiceCheckSideEffectSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -468,6 +497,18 @@ func (h agentServiceHandler) commitCheckpoint(ctx context.Context, _ connect.Spe
 		return err
 	}
 	res, err := h.svc.CommitCheckpoint(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h agentServiceHandler) checkSideEffect(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1alpha1.CheckSideEffectRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CheckSideEffect(ctx, &req)
 	if err != nil {
 		return err
 	}
