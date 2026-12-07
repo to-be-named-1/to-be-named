@@ -2,13 +2,12 @@ from collections.abc import Mapping, Sequence
 from datetime import date, datetime, timedelta
 from typing import Annotated, Literal
 
-import polars as pl
-from sdk import Minimum, node
+from sdk.nodes import ArrowStream, Minimum, node
 
 
-@node(version=1)
+@node(version=1, memory_class="blocking_non_spilling")
 def describe(
-    data: pl.DataFrame,
+    data: ArrowStream,
     *,
     label: str = "all",
     limit: int = 10,
@@ -23,7 +22,7 @@ def describe(
     sizes: Sequence[Annotated[int, Minimum(0)]] = [1, 2],
     weights: Mapping[str, float] = {},
     labels: Sequence[Mapping[str, str]] = [],
-) -> pl.DataFrame:
+) -> ArrowStream:
     """Describe the rows in a window.
 
     Args:

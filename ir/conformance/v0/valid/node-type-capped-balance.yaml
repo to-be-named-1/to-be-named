@@ -21,3 +21,4 @@ params:
   group_by: { type: array, format: column_selector, of: movements, default: [] }
 grouping: { parameter: group_by }
 order: { parameter: time }
+memory_class: blocking_spilling

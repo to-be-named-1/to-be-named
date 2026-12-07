@@ -1,5 +1,6 @@
 # Valid: node-type-outliers.yaml with its keys out of the schema's order at every level, which readers MUST read as the same document.
-memory_floor: 1Gi
+memory_class: blocking_non_spilling
+memory_overhead: 1Gi
 gpu: supported
 seed: seed
 grouping: { parameter: group_by }

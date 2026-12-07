@@ -2,6 +2,6 @@
 - code: marker.duplicate
   path: node.py
   line: 13
-  column: 68
+  column: 67
   node: twice
   field: limit

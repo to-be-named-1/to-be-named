@@ -39,3 +39,4 @@ grouping:
   parameter: group_by
 order:
   parameter: time
+memory_class: blocking_spilling

@@ -2,6 +2,6 @@
 - code: alias.assignment
   path: node.py
   line: 16
-  column: 43
+  column: 42
   node: assigned
   field: mode

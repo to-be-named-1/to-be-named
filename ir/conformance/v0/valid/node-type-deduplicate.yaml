@@ -22,3 +22,4 @@ params:
 values:
   removed_rows: { type: integer }
 order: { parameter: order_by }
+memory_class: blocking_spilling

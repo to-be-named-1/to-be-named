@@ -6,8 +6,8 @@ from typing import Annotated, Literal
 import ibis
 import pandas as pd
 import polars as pl
-from sdk import Binding, Column, Minimum, Seed, Value, node
+from sdk.nodes import ArrowStream, Binding, Column, Minimum, Seed, Value, node
 
 
 @node()
-def unknown(data: pd.DataFrame, *, limit: Count = 1) -> None: ...
+def unknown(data: ArrowStream, *, limit: Count = 1) -> None: ...

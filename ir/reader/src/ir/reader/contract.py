@@ -12,23 +12,17 @@ type Json = Any
 DOCUMENT_FIELDS = ("ir_version", "kind", "image", "entry_point")
 """The fields of a node-type document that belong to the document rather than to the node it describes."""
 
-type Table = Literal["ibis", "polars_lazy", "arrow", "polars_frame", "pandas"]
-"""The table class node code works with: an Ibis table, a Polars lazy or data frame, an Arrow table or a pandas
-data frame."""
-
 
 @dataclass(frozen=True)
 class Input:
-    """An input port.
+    """An input port. What the code receives follows from the node's plan and the port type's hub.
 
     Attributes:
-        table: The table class the code receives, into which the runtime converts the port's data.
         type: The port's format type.
         optional: Whether the node runs without an edge to the port.
         many: Whether the port accepts several edges.
     """
 
-    table: Table
     type: str = "tabular"
     optional: bool = False
     many: bool = False
@@ -36,14 +30,12 @@ class Input:
 
 @dataclass(frozen=True)
 class Output:
-    """An output port.
+    """An output port. What the code returns follows from the node's plan and the port type's hub.
 
     Attributes:
-        table: The table class the code returns, which the runtime converts from.
         type: The port's format type.
     """
 
-    table: Table
     type: str = "tabular"
 
 
@@ -63,8 +55,7 @@ class CodeNodeContract:
     description: str | None = None
     tags: tuple[str, ...] = ()
     gpu: str | None = None
-    memory_class: str | None = None
-    memory_floor: str | None = None
+    memory_overhead: str | None = None
     dialects: tuple[str, ...] = ()
     modes: tuple[str, ...] = ("batch",)
     inputs: dict[str, Input] = field(default_factory=dict[str, Input])
@@ -104,16 +95,22 @@ class CodeNodeContract:
             "seed": self.seed,
             "side_effects": {"target": self.side_effect_target} if self.side_effect_target else None,
             "gpu": self.gpu,
-            "memory_floor": self.memory_floor,
-            "memory_class": self.memory_class,
+            "memory_overhead": self.memory_overhead,
         }
 
 
 @dataclass(frozen=True, kw_only=True)
 class NodeTypeContract(CodeNodeContract):
-    """The contract of a published node type: everything a node states, and what only a node type states."""
+    """The contract of a published node type: everything a node states, and what only a node type states.
+
+    Attributes:
+        version: The node type's version.
+        memory_class: The node type's memory class, which its author states. A code node's memory class is
+            "blocking_non_spilling".
+    """
 
     version: int
+    memory_class: str
 
     @classmethod
     def own_fields(cls) -> tuple[Field[Any], ...]:
@@ -162,7 +159,7 @@ _DOCUMENT_ORDER = (
     "seed",
     "side_effects",
     "gpu",
-    "memory_floor",
+    "memory_overhead",
     "memory_class",
 )
 _PARAMETER_ORDER = (

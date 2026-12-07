@@ -2,6 +2,6 @@
 - code: default.violates_constraint
   path: node.py
   line: 13
-  column: 79
+  column: 78
   node: negative
   field: threshold

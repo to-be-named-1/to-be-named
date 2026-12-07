@@ -6,7 +6,7 @@ version: 1
 title: BAM
 implements: bam@1
 image: platform-base
-entry_point: families.genomics.bam:Bam
+entry_point: implementations.bam.bam:Bam
 capabilities: [validate, metadata, preview, splits]
 categories: [files]
 patterns:

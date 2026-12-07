@@ -7,3 +7,4 @@ language: r
 image: platform-base
 entry_point: example:run
 modes: [batch]
+memory_class: blocking_non_spilling

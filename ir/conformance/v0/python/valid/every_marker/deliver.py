@@ -1,8 +1,8 @@
 from collections.abc import Sequence
 from typing import Annotated
 
-import pyarrow as pa
-from sdk import (
+from sdk.nodes import (
+    ArrowStream,
     Binding,
     Column,
     ColumnSelector,
@@ -19,9 +19,9 @@ from sdk import (
 )
 
 
-@node(version=2, gpu="none", memory_class="streaming", memory_floor="512Mi")
+@node(version=2, gpu="none", memory_class="streaming", memory_overhead="512Mi")
 def deliver(
-    data: pa.Table,
+    data: ArrowStream,
     *,
     key: Annotated[str, Column(of="data"), Order()],
     groups: Annotated[Sequence[str], ColumnSelector(of="data"), Grouping()] = [],

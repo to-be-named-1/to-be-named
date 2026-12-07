@@ -6,11 +6,11 @@ from typing import Annotated, Literal
 import ibis
 import pandas as pd
 import polars as pl
-from sdk import Binding, Column, Minimum, Seed, Value, node
+from sdk.nodes import ArrowStream, Binding, Column, Minimum, Seed, Value, node
 
 
 TITLE = "Computed"
 
 
 @node(title=TITLE)
-def computed(data: pd.DataFrame) -> None: ...
+def computed(data: ArrowStream) -> None: ...

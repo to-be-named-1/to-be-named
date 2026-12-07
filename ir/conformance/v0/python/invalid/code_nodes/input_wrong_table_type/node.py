@@ -6,9 +6,13 @@ from typing import Annotated, Literal
 import ibis
 import pandas as pd
 import polars as pl
-from sdk import Binding, Column, Minimum, Seed, Value, node
+from sdk.nodes import ArrowStream, Binding, Column, Minimum, Seed, Value, node
 
 
 @node(plan="ibis")
-def mismatched(data: pd.DataFrame) -> ibis.Table:
+def mismatched(data: ArrowStream) -> ibis.Table:
     return data
+
+
+@node()
+def converted(data: pd.DataFrame) -> None: ...

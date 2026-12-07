@@ -2,6 +2,6 @@
 - code: import.cycle
   path: node.py
   line: 14
-  column: 41
+  column: 40
   node: cyclic
   field: mode

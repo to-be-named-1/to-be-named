@@ -6,8 +6,8 @@ from typing import Annotated, Literal
 import ibis
 import pandas as pd
 import polars as pl
-from sdk import Binding, Column, Minimum, Seed, Value, node
+from sdk.nodes import ArrowStream, Binding, Column, Minimum, Seed, Value, node
 
 
 @node()
-def missing(data: pd.DataFrame, *, key: Annotated[str, Column(of="rows")]) -> None: ...
+def missing(data: ArrowStream, *, key: Annotated[str, Column(of="rows")]) -> None: ...

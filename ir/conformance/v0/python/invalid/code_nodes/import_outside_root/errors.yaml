@@ -2,6 +2,6 @@
 - code: import.outside_root
   path: node.py
   line: 16
-  column: 42
+  column: 41
   node: outside
   field: mode

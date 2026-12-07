@@ -2,6 +2,6 @@
 - code: output.unsupported
   path: node.py
   line: 13
-  column: 35
+  column: 34
   node: counts
   field: null

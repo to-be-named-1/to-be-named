@@ -2,6 +2,6 @@
 - code: default.not_allowed
   path: node.py
   line: 13
-  column: 52
+  column: 51
   node: dated
   field: since

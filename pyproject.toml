@@ -1,7 +1,7 @@
 # uv workspace for the Python containers: the unit runtime, the SDK, the platform's plugins, the IR schema and the
 # reader of node code, with one lockfile.
 [tool.uv.workspace]
-members = ["units", "sdk", "nodes", "connectors", "families", "ir/schema", "ir/reader"]
+members = ["units", "sdk", "nodes", "connectors", "implementations", "ir/schema", "ir/reader"]
 
 [dependency-groups]
 # The sdk's extras let pyright check the code that refers to Ibis and Polars; PyYAML reads the conformance corpus.
@@ -21,7 +21,7 @@ sdk = { workspace = true }
 target-version = "py314"
 line-length = 120
 include = [
-    "units/**/*.py", "sdk/**/*.py", "nodes/**/*.py", "connectors/**/*.py", "families/**/*.py", "ir/**/*.py",
+    "units/**/*.py", "sdk/**/*.py", "nodes/**/*.py", "connectors/**/*.py", "implementations/**/*.py", "ir/**/*.py",
     "tools/python/**/*.py",
 ]
 # The conformance corpus holds node code that is wrong on purpose.
@@ -39,11 +39,11 @@ include = [
     "sdk/src", "sdk/tests",
     "nodes/src", "nodes/tests",
     "connectors/src", "connectors/tests",
-    "families/src", "families/tests",
+    "implementations/src", "implementations/tests",
     "ir/schema/src", "ir/schema/tests",
     "ir/reader/src", "ir/reader/tests",
     "tools/python",
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["units/tests", "sdk/tests", "nodes/tests", "connectors/tests", "families/tests", "ir/schema/tests", "ir/reader/tests", "tools/python"]
+testpaths = ["units/tests", "sdk/tests", "nodes/tests", "connectors/tests", "implementations/tests", "ir/schema/tests", "ir/reader/tests", "tools/python"]

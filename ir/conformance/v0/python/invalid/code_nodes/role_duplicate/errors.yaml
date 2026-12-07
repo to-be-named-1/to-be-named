@@ -2,6 +2,6 @@
 - code: role.duplicate
   path: node.py
   line: 14
-  column: 86
+  column: 85
   node: seeds
   field: second

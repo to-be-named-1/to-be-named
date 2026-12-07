@@ -32,6 +32,7 @@ values:
 grouping: { parameter: group_by }
 seed: seed
 gpu: supported
+memory_class: blocking_non_spilling
 ```
 
 ## Identity and versions
@@ -54,7 +55,7 @@ A node is a **plan** if and only if its code never receives data:
 | `language: python` without `plan` | No: eager | The node's code |
 | `language: command` | No: eager | The command-line tool, as a unit of its own |
 
-A plan can be fused with its neighbors into one query or lazy plan, and its output contract derived before it runs. An Ibis or SQL plan can also be pushed down to a warehouse, and its memory class derived. An eager node runs as written. Python code that computes data itself, with Ibis, Polars or any other library, is eager. Column lineage does not depend on whether a node is a plan ([D59](../architecture/decisions/0059-column-lineage.md)).
+A plan can be fused with its neighbors into one query or lazy plan, and its output contract derived before it runs. An Ibis or SQL plan can also be pushed down to a warehouse. An eager node runs as written. Python code that computes data itself, with Ibis, Polars or any other library, is eager. Column lineage does not depend on whether a node is a plan ([D59](../architecture/decisions/0059-column-lineage.md)).
 
 `plan` MAY appear only with `language: python`. A reader MUST hold a node to its `plan`, whoever wrote the node-type document, by building the plan before any run:
 
@@ -136,12 +137,12 @@ A plan node's value outputs are expressions over its plan, which derivation comp
 | `seed: <name>` | The parameter that seeds the node's randomness |
 | `side_effects: { target: <name> }` | The `binding` parameter naming the external target of the node's side effect |
 | `gpu` | `none`, the default, `supported` or `required` |
-| `memory_floor` | Memory the implementation needs regardless of its data, such as `1Gi` |
-| `memory_class` | A hint of the node's memory class: `streaming`, `blocking_spilling` or `blocking_non_spilling` |
+| `memory_overhead` | Memory the implementation holds outside any engine regardless of its data, such as `1Gi`, which a unit's request adds to its engines' limits |
+| `memory_class` | The node type's memory class, `streaming`, `blocking_spilling` or `blocking_non_spilling`, as its author tested it; REQUIRED |
 
 A node with `side_effects` is never served from cache or fused, checks its lease and uses idempotency keys, and in a development run executes only if the run's environment binds its target itself.
 
-The memory class of an Ibis or SQL plan is derived from its compiled query. Every other node's memory class is `blocking_non_spilling` unless `memory_class` states otherwise. A node type declares no other resource quantity; units are sized from estimates.
+Every node type states its memory class, from which the planner's estimates start and which measurements refine; a code node's memory class is `blocking_non_spilling`. A node type declares no other resource quantity; units are sized from stated limits and estimates.
 
 `title`, `description` and `tags` are for display and search only and never affect a node's meaning. `tags` lists distinct identifiers ([Documents](01-documents.md)), under which the palette groups and finds node types; their vocabulary is open.
 
@@ -160,19 +161,18 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Annotated, Literal
 
-import pandas as pd
-from sdk import ColumnSelector, Grouping, Minimum, Seed, Value, node
+from sdk.nodes import ArrowStream, ColumnSelector, Grouping, Minimum, Seed, Value, node
 
 
 @dataclass(frozen=True)
 class Flagged:
-    flagged: pd.DataFrame
+    flagged: ArrowStream
     outlier_count: Value[int]
 
 
-@node(version=1, title="Flag outliers", tags=["anomaly"], gpu="supported")
+@node(version=1, title="Flag outliers", tags=["anomaly"], gpu="supported", memory_class="blocking_non_spilling")
 def outliers(
-    data: pd.DataFrame,
+    data: ArrowStream,
     *,
     columns: Annotated[Sequence[str], ColumnSelector(of="data")],
     method: Literal["iqr", "zscore", "isolation_forest"] = "iqr",
@@ -198,8 +198,9 @@ A node is a module-level function decorated with the SDK's `node`. Every argumen
 |---|---|---|
 | `plan` | `plan`: `"ibis"` or `"polars"`; absent for eager code | every node |
 | `version` | `version`; REQUIRED | node types only |
+| `memory_class` | `memory_class`; REQUIRED | node types only |
 | `title`, `tags` | `title`, `tags` | every node |
-| `gpu`, `memory_class`, `memory_floor`, `dialects` | the fields of the same names | every node |
+| `gpu`, `memory_overhead`, `dialects` | the fields of the same names | every node |
 
 A reader reads a file either as node types, as the SDK's generator does for a plugin, or as code nodes, as the compiler does for a project's `code/` folder. Read as node types, the arguments stated by node types only are held to their rules, and a REQUIRED one MUST be present. Read as code nodes, those arguments are ignored, so that the file of a node type reads unchanged as a code node.
 
@@ -213,9 +214,9 @@ The parameters before `*` are the node's inputs, each named after its parameter,
 |---|---|
 | `plan="ibis"` | `ibis.Table` |
 | `plan="polars"` | `polars.LazyFrame` |
-| Eager | `pyarrow.Table`, `polars.DataFrame` or `pandas.DataFrame`, chosen for each input |
+| Eager | `ArrowStream`, any object that exports an Arrow C stream |
 
-An input annotated `T | None` with the default `None` is `optional`. An input annotated `Sequence[T]` accepts `many` edges, and is also `optional` when its default is `[]`.
+Eager code reads each input's stream at most once: a second read fails. An input annotated `T | None` with the default `None` is `optional`. An input annotated `Sequence[T]` accepts `many` edges, and is also `optional` when its default is `[]`.
 
 ### Parameters
 
@@ -269,11 +270,11 @@ A function returns one table, an output class or `None`:
 - An output class is a dataclass declared with `frozen=True`. Each field annotated with a table type is an output named after the field, and each field annotated `Value[T]` is a value output, with `T` mapped as a parameter's annotation is, without the formats `column`, `column_selector`, `binding` and `secret`. A reader MUST reject a field of any other type, a field annotated `T | None`, a field with a default and a field of a sequence of tables.
 - A function returning `None` has no outputs.
 
-A plan returns its plan's table type, and its outputs are `derived`; eager code returns any of the eager table types, which the runtime converts to Arrow, and its outputs are `dynamic`.
+A plan returns its plan's table type. Eager code returns, for each table output, any object that exports an Arrow C stream, which the runtime reads once, in no stated order and possibly at the same time as the others.
 
 ### Names
 
-A reader resolves the names in decorators and annotations through the module-level imports of the file, under any alias, including imports made only for type checking. It recognizes `node`, the markers and `Value` from `sdk`; `Annotated`, `Literal`, `Sequence` and `Mapping` from `typing`, and `Sequence` and `Mapping` from `collections.abc`; `datetime`, `timedelta` and `date` from `datetime`; `dataclass` from `dataclasses`; and the table types above from `ibis`, `polars`, `pyarrow` and `pandas`.
+A reader resolves the names in decorators and annotations through the module-level imports of the file, under any alias, including imports made only for type checking. It recognizes `node`, the markers, `Value` and `ArrowStream` from `sdk.nodes`; `Annotated`, `Literal`, `Sequence` and `Mapping` from `typing`, and `Sequence` and `Mapping` from `collections.abc`; `datetime`, `timedelta` and `date` from `datetime`; `dataclass` from `dataclasses`; the table types of plans from `ibis` and `polars`; and `pyarrow.Table`, `polars.DataFrame` and `pandas.DataFrame`, which it MUST reject on a port.
 
 A type alias, written as a `type` statement, and an output class MAY be defined in the same file or in a module within the same root. The root is the directory on Python's import path: the `src` folder of a plugin package, or the `code/` folder of a project, with which a code node runs on its import path. A module `a.b` is, in the order in which Python looks for it, the package `<root>/a/b/__init__.py`, the file `<root>/a/b.py`, or the directory `<root>/a/b`, a namespace package that binds no names of its own and through which its submodules are reached; and a relative import, where Python allows one, resolves against the package of the file that makes it. An `__init__.py` directly in the root belongs to no module, since Python never imports it, and a reader MUST reject a node defined in it. A reader follows such names from module to module and MUST reject a cycle. A reader MUST reject a name it cannot resolve in this way, a wildcard import, an annotation written as a string, a recognized name bound again in the module, and an alias written as an assignment.
 

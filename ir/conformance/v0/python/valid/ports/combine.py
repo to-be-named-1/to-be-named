@@ -1,17 +1,14 @@
 from collections.abc import Sequence
 
-import pandas as pd
-import polars as pl
-import pyarrow as pa
-from sdk import node
+from sdk.nodes import ArrowStream, node
 
 
-@node(version=1)
+@node(version=1, memory_class="streaming")
 def combine(
-    main: pd.DataFrame,
-    parts: Sequence[pa.Table],
-    extra: pl.DataFrame | None = None,
-    more: Sequence[pa.Table] = [],
-) -> pa.Table:
+    main: ArrowStream,
+    parts: Sequence[ArrowStream],
+    extra: ArrowStream | None = None,
+    more: Sequence[ArrowStream] = [],
+) -> ArrowStream:
     """Combine several inputs into one table."""
-    return pa.concat_tables(parts)
+    return main

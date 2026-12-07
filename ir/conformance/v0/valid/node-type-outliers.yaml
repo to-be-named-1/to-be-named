@@ -1,4 +1,4 @@
-# Valid: an eager python node type that can use a GPU, with grouping, a seed and a memory floor.
+# Valid: an eager python node type that can use a GPU, with grouping, a seed and a memory overhead.
 ir_version: 0
 kind: node_type
 name: outliers
@@ -24,4 +24,5 @@ values:
 grouping: { parameter: group_by }
 seed: seed
 gpu: supported
-memory_floor: 1Gi
+memory_overhead: 1Gi
+memory_class: blocking_non_spilling

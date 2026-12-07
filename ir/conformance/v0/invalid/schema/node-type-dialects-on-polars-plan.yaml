@@ -9,3 +9,4 @@ image: platform-base
 entry_point: example:build
 modes: [batch]
 dialects: [postgres]
+memory_class: blocking_non_spilling

@@ -5,3 +5,9 @@
   column: 37
   node: converts
   field: null
+- code: output.wrong_table_type
+  path: node.py
+  line: 18
+  column: 34
+  node: frames
+  field: null

@@ -40,3 +40,4 @@ params:
     type: number
     default: 0
     description: The value the column is compared to.
+memory_class: streaming

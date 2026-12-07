@@ -2,6 +2,6 @@
 - code: input.not_table
   path: node.py
   line: 13
-  column: 39
+  column: 38
   node: scalar
   field: limit
