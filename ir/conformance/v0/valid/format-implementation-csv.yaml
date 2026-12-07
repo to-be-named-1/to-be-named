@@ -6,7 +6,7 @@ version: 1
 title: CSV
 implements: tabular@1
 image: platform-base
-entry_point: families.tabular.csv:Csv
+entry_point: implementations.tabular.csv:Csv
 capabilities: [validate, metadata, open, encode]
 categories: [files]
 patterns:

@@ -83,18 +83,26 @@ def test_checked_returns_contracts_when_valid() -> None:
     assert [(contract.name, contract.version) for contract in contracts] == [("filter", 1)]
 
 
-def test_keeps_the_table_class_of_every_port() -> None:
-    (combine,) = read(CORPUS / "valid" / "ports", kind="code_node").checked()
-    (deduplicate,) = read(CORPUS / "valid" / "output_class", kind="code_node").checked()
+def test_names_arrow_stream_when_eager_code_takes_a_library_table(tmp_path: Path) -> None:
+    (tmp_path / "node.py").write_text(
+        "import pandas as pd\nfrom sdk.nodes import ArrowStream, node\n\n\n"
+        "@node()\ndef pick(data: pd.DataFrame) -> ArrowStream: ...\n"
+    )
 
-    assert {name: port.table for name, port in combine.inputs.items()} == {
-        "main": "pandas",
-        "parts": "arrow",
-        "extra": "polars_frame",
-        "more": "arrow",
-    }
-    assert {name: port.table for name, port in combine.outputs.items()} == {"data": "arrow"}
-    assert {name: port.table for name, port in deduplicate.outputs.items()} == {"data": "ibis", "removed": "ibis"}
+    (diagnostic,) = read(tmp_path, kind="code_node").diagnostics
+
+    assert diagnostic.code == Code.INPUT_WRONG_TABLE_TYPE
+    assert "sdk.nodes.ArrowStream" in diagnostic.message
+
+
+def test_reads_no_memory_class_for_a_code_node(tmp_path: Path) -> None:
+    (tmp_path / "node.py").write_text(
+        'from sdk.nodes import node\n\n\n@node(memory_class="streaming")\ndef pick() -> None: ...\n'
+    )
+
+    (contract,) = read(tmp_path, kind="code_node").checked()
+
+    assert "memory_class" not in contract.mapping()
 
 
 def test_only_node_types_hold_what_only_node_types_state() -> None:
@@ -105,7 +113,7 @@ def test_only_node_types_hold_what_only_node_types_state() -> None:
 
 
 def test_reads_only_the_paths_given(tmp_path: Path) -> None:
-    (tmp_path / "first.py").write_text("from sdk import node\n\n\n@node()\ndef first() -> None: ...\n")
+    (tmp_path / "first.py").write_text("from sdk.nodes import node\n\n\n@node()\ndef first() -> None: ...\n")
     (tmp_path / "second.py").write_text("def broken(:\n")
 
     reading = read(tmp_path, [tmp_path / "first.py"], kind="code_node")
@@ -116,16 +124,16 @@ def test_reads_only_the_paths_given(tmp_path: Path) -> None:
 
 def test_rejects_a_path_outside_the_root(tmp_path: Path) -> None:
     (tmp_path / "root").mkdir()
-    (tmp_path / "elsewhere.py").write_text("from sdk import node\n\n\n@node()\ndef away() -> None: ...\n")
+    (tmp_path / "elsewhere.py").write_text("from sdk.nodes import node\n\n\n@node()\ndef away() -> None: ...\n")
 
     with pytest.raises(ValueError, match="is not under the root"):
         read(tmp_path / "root", [tmp_path / "elsewhere.py"], kind="code_node")
 
 
 def test_gives_no_contracts_from_a_file_with_errors_of_its_own(tmp_path: Path) -> None:
-    (tmp_path / "clean.py").write_text("from sdk import node\n\n\n@node()\ndef clean() -> None: ...\n")
+    (tmp_path / "clean.py").write_text("from sdk.nodes import node\n\n\n@node()\ndef clean() -> None: ...\n")
     (tmp_path / "starred.py").write_text(
-        "from sdk import node\nfrom string import *\n\n\n@node()\ndef starred() -> None: ...\n"
+        "from sdk.nodes import node\nfrom string import *\n\n\n@node()\ndef starred() -> None: ...\n"
     )
 
     reading = read(tmp_path, kind="code_node")
@@ -137,7 +145,7 @@ def test_gives_no_contracts_from_a_file_with_errors_of_its_own(tmp_path: Path) -
 def test_reports_a_node_nested_too_deeply_and_reads_the_others(tmp_path: Path) -> None:
     union = " | ".join(["int"] * 3000)
     (tmp_path / "deep.py").write_text(
-        "from sdk import node\n\n\n"
+        "from sdk.nodes import node\n\n\n"
         f"@node()\ndef deep(*, value: {union}) -> None: ...\n\n\n"
         "@node()\ndef shallow() -> None: ...\n"
     )
@@ -175,7 +183,8 @@ def test_finds_a_module_in_the_order_python_looks_for_it(tmp_path: Path) -> None
     (tmp_path / "pkg.py").write_text('from typing import Literal\n\ntype Mode = Literal["module"]\n')
     (tmp_path / "pkg" / "__init__.py").write_text('from typing import Literal\n\ntype Mode = Literal["package"]\n')
     (tmp_path / "node.py").write_text(
-        'from pkg import Mode\nfrom sdk import node\n\n\n@node()\ndef pick(*, mode: Mode = "package") -> None: ...\n'
+        "from pkg import Mode\nfrom sdk.nodes import node\n\n\n"
+        '@node()\ndef pick(*, mode: Mode = "package") -> None: ...\n'
     )
 
     (contract,) = read(tmp_path, [tmp_path / "node.py"], kind="code_node").checked()

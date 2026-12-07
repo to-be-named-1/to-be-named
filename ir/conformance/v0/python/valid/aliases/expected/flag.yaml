@@ -24,3 +24,4 @@ params:
     type: string
     format: duration
     default: PT1H30M
+memory_class: streaming

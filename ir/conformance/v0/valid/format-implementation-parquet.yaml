@@ -6,7 +6,7 @@ version: 1
 title: Parquet
 implements: tabular@1
 image: platform-base
-entry_point: families.tabular.parquet:Parquet
+entry_point: implementations.tabular.parquet:Parquet
 capabilities: [validate, metadata, preview, splits]
 categories: [files]
 patterns:

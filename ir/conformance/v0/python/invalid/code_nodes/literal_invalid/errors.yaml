@@ -2,6 +2,6 @@
 - code: literal.invalid
   path: node.py
   line: 13
-  column: 40
+  column: 39
   node: mixed
   field: mode

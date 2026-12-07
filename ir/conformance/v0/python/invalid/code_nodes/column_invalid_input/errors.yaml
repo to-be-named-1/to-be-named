@@ -2,6 +2,6 @@
 - code: column.invalid_input
   path: node.py
   line: 13
-  column: 71
+  column: 70
   node: optional
   field: key

@@ -1,7 +1,7 @@
 from pkg.common import Mode
-from sdk import node
+from sdk.nodes import node
 
 
-@node(version=1)
+@node(version=1, memory_class="streaming")
 def from_module(*, mode: Mode = "a") -> None:
     """Pick a mode."""

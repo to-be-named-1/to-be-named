@@ -1,8 +1,7 @@
 import helpers
-import pandas as pd
-from sdk import node
+from sdk.nodes import ArrowStream, node
 
 
 @helpers.cache
 @node()
-def cached(data: pd.DataFrame) -> None: ...
+def cached(data: ArrowStream) -> None: ...

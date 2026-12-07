@@ -21,3 +21,4 @@ params:
     - day
     - week
     default: day
+memory_class: blocking_non_spilling

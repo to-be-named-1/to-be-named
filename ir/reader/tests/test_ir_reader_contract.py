@@ -102,8 +102,8 @@ def test_orders_keys_by_the_schema_whatever_order_the_contract_holds_them_in() -
         dialects=("duckdb",),
         tags=("mixing",),
         title="Mix",
-        inputs={"data": Input("ibis", many=True, optional=True)},
-        outputs={"data": Output("ibis")},
+        inputs={"data": Input(many=True, optional=True)},
+        outputs={"data": Output()},
         params={
             "weights": {"default": {}, "additionalProperties": {"minimum": 0, "type": "integer"}, "type": "object"},
             "labels": {"description": "Labels.", "items": {"pattern": "^[a-z]+$", "type": "string"}, "type": "array"},

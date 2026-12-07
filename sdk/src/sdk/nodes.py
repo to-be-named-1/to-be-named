@@ -1,4 +1,4 @@
-"""The names node code is written with: the node decorator, the markers and Value.
+"""The names node code is written with: the node decorator, the markers, Value and ArrowStream.
 
 They do nothing when the code runs. Readers find their meaning in the source text, without executing it.
 """
@@ -7,9 +7,29 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
+from sdk.formats import ArrowStream
+
 if TYPE_CHECKING:
     import ibis
     import polars
+
+__all__ = [
+    "ArrowStream",
+    "Binding",
+    "Column",
+    "ColumnSelector",
+    "Grouping",
+    "Maximum",
+    "Minimum",
+    "Order",
+    "Pattern",
+    "Secret",
+    "Seed",
+    "SideEffectTarget",
+    "Title",
+    "Value",
+    "node",
+]
 
 type Plan = Literal["ibis", "polars"]
 type Gpu = Literal["none", "supported", "required"]
@@ -29,7 +49,7 @@ def node[F: Callable[..., object]](
     tags: Sequence[str] | None = None,
     gpu: Gpu | None = None,
     memory_class: MemoryClass | None = None,
-    memory_floor: str | None = None,
+    memory_overhead: str | None = None,
     dialects: Sequence[str] | None = None,
 ) -> Callable[[F], F]:
     """Mark a module-level function as a node.
@@ -42,8 +62,10 @@ def node[F: Callable[..., object]](
         title: The node type's title.
         tags: Identifiers under which the palette groups and finds the node type.
         gpu: Whether the node can or must use a GPU.
-        memory_class: A hint of the node's memory class.
-        memory_floor: Memory the node needs regardless of its data, such as "1Gi".
+        memory_class: The node's memory class, as its author tested it, required for a published node type. A code
+            node's memory class is "blocking_non_spilling".
+        memory_overhead: Memory the node holds outside any engine regardless of its data, such as "1Gi", which the
+            unit's request adds to the engines' limits.
         dialects: The warehouse dialects an Ibis plan supports.
     """
 

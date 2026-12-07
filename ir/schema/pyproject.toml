@@ -16,7 +16,7 @@ extend = "../../pyproject.toml"
 "sdk".msg = "ir.schema never imports sdk: it is a contract the others depend on."
 "nodes".msg = "ir.schema never imports nodes: it is a contract the others depend on."
 "connectors".msg = "ir.schema never imports connectors: it is a contract the others depend on."
-"families".msg = "ir.schema never imports families: it is a contract the others depend on."
+"implementations".msg = "ir.schema never imports implementations: it is a contract the others depend on."
 "ir.reader".msg = "ir.schema never imports ir.reader: the schema is data that the reader's documents follow."
 
 [build-system]

@@ -16,7 +16,7 @@ extend = "../pyproject.toml"
 "ir.reader".msg = "connectors never imports ir.reader: it reaches the reader only through the sdk."
 "units".msg = "connectors never imports units: plugins reach the runtime only through the sdk."
 "nodes".msg = "connectors never imports nodes: each kind of plugin depends only on the sdk."
-"families".msg = "connectors never imports families: each kind of plugin depends only on the sdk."
+"implementations".msg = "connectors never imports implementations: each kind of plugin depends only on the sdk."
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14"]

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 import ibis
-from sdk import Value
+from sdk.nodes import Value
 
 type Operator = Literal["lt", "gt"]
 type Strict = Operator

@@ -2,6 +2,6 @@
 - code: annotation.missing
   path: node.py
   line: 13
-  column: 36
+  column: 35
   node: untyped
   field: limit

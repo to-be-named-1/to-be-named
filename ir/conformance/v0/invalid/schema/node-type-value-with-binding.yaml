@@ -9,3 +9,4 @@ entry_point: example:run
 modes: [batch]
 values:
   target: { type: string, format: binding }
+memory_class: blocking_non_spilling

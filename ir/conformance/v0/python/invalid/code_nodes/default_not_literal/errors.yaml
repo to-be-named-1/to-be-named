@@ -2,6 +2,6 @@
 - code: default.not_literal
   path: node.py
   line: 17
-  column: 50
+  column: 49
   node: computed
   field: limit

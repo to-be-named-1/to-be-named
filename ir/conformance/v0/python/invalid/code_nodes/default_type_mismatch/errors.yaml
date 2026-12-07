@@ -2,6 +2,6 @@
 - code: default.type_mismatch
   path: node.py
   line: 13
-  column: 47
+  column: 46
   node: typed
   field: limit

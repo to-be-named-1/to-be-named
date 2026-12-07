@@ -16,3 +16,4 @@ params:
     - a
     - b
     default: a
+memory_class: streaming

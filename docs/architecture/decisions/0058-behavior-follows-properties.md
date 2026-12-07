@@ -13,6 +13,7 @@ Amends [32. Execution unit structure](0032-execution-unit-structure.md)
 Amends [41. IR text form, round-trip and structure](0041-ir-text-form-round-trip-and-structure.md)
 Amends [49. Source probes](0049-source-probes.md)
 Amended by [78. Contract origin of node outputs](0078-contract-origin-of-node-outputs.md)
+Amended by [82. Stated memory classes](0082-stated-memory-classes.md)
 
 ## Context
 
@@ -31,7 +32,7 @@ The behavior of anything in the platform follows from its properties, never from
 - **Each capability keyed on what it needs.** No single category gates every capability:
   - pushdown, fusion into one query and eligibility for an engine need a plan ([D57](0057-node-type-contract.md));
   - an output contract before the run needs a plan, which derives it, or a contract stated for it ([D41](0041-ir-text-form-round-trip-and-structure.md), [D78](0078-contract-origin-of-node-outputs.md));
-  - the memory class is derived where it can be, and otherwise defaulted, hinted or measured ([D34](0034-capacity-and-size.md));
+  - the memory class is stated by node types, set for code nodes and refined by measurement ([D34](0034-capacity-and-size.md), [D82](0082-stated-memory-classes.md));
   - column lineage needs a representation the platform can analyze, and otherwise is declared or task-level ([D59](0059-column-lineage.md));
   - Reproducible needs a passing verification, within the ceiling that static properties prove ([D7](0007-reproducibility-guarantee.md));
   - isolation follows the policy of the pool and tenant, the same for all code in one unit;

@@ -12,7 +12,7 @@ from dataclasses import MISSING, dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Literal, cast, overload
 
-from ir.reader.contract import CodeNodeContract, Input, Json, NodeTypeContract, Output, Table
+from ir.reader.contract import CodeNodeContract, Input, Json, NodeTypeContract, Output
 from ir.reader.errors import Code, ContractError, Diagnostic
 
 _IDENTIFIER = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
@@ -20,7 +20,7 @@ _NOT_IDENTIFIERS = frozenset(
     "false in null true as break const continue else for function if import let loop package namespace return var "
     "void while y n yes no on off".split()
 )
-_MEMORY_FLOOR = re.compile(r"^[1-9][0-9]*(Ki|Mi|Gi|Ti)$")
+_MEMORY_QUANTITY = re.compile(r"^[1-9][0-9]*(Ki|Mi|Gi|Ti)$")
 
 # Every name a reader recognizes, by the dotted path it is imported from.
 _KNOWN = {
@@ -44,10 +44,11 @@ _KNOWN = {
     "polars.DataFrame": "polars_frame",
     "pyarrow.Table": "arrow",
     "pandas.DataFrame": "pandas",
-    "sdk.node": "node",
-    "sdk.Value": "Value",
+    "sdk.nodes.ArrowStream": "arrow_stream",
+    "sdk.nodes.node": "node",
+    "sdk.nodes.Value": "Value",
     **{
-        f"sdk.{marker}": marker
+        f"sdk.nodes.{marker}": marker
         for marker in (
             "Minimum Maximum Pattern Title Column ColumnSelector Binding Secret Grouping Order Seed SideEffectTarget"
         ).split()
@@ -63,11 +64,15 @@ _PRIMITIVES = {
     "timedelta": {"type": "string", "format": "duration"},
     "date": {"type": "string", "format": "date"},
 }
-_TABLES_OF_PLAN = {"ibis": ("ibis",), "polars": ("polars_lazy",), None: ("arrow", "polars_frame", "pandas")}
+# The table classes a reader recognizes. Eager code takes and returns only ArrowStream; the classes of Arrow,
+# Polars and pandas are recognized so that a reader can reject them on an eager port, naming ArrowStream.
+type _TableClass = Literal["ibis", "polars_lazy", "arrow_stream", "arrow", "polars_frame", "pandas"]
+_TABLES_OF_PLAN = {"ibis": ("ibis",), "polars": ("polars_lazy",), None: ("arrow_stream",)}
 _PLAN_NAMES = {"ibis": "an Ibis plan", "polars": "a Polars plan"}
 _TABLE_NAMES = {
     "ibis": "ibis.Table",
     "polars_lazy": "polars.LazyFrame",
+    "arrow_stream": "sdk.nodes.ArrowStream",
     "arrow": "pyarrow.Table",
     "polars_frame": "polars.DataFrame",
     "pandas": "pandas.DataFrame",
@@ -75,7 +80,7 @@ _TABLE_NAMES = {
 _CONSTRAINTS = ("Minimum", "Maximum", "Pattern", "Title")
 _FORMATS = ("Column", "ColumnSelector", "Binding", "Secret")
 _ROLES = ("Grouping", "Order", "Seed", "SideEffectTarget")
-_DECORATOR_ARGUMENTS = ("plan", "version", "title", "tags", "gpu", "memory_class", "memory_floor", "dialects")
+_DECORATOR_ARGUMENTS = ("plan", "version", "title", "tags", "gpu", "memory_class", "memory_overhead", "dialects")
 # Decorator arguments that only node types state, named like the fields only a node type's contract holds.
 _NODE_TYPE_ONLY = frozenset(f.name for f in NodeTypeContract.own_fields())
 
@@ -226,7 +231,7 @@ class _Mapping:
 
 @dataclass(frozen=True)
 class _Table:
-    kind: Table
+    kind: _TableClass
 
 
 @dataclass(frozen=True)
@@ -512,8 +517,8 @@ class _Reader:
     ) -> _Type | None:
         """Turn an annotation into the type tree that the rest of the reader matches on.
 
-        Example: `Sequence[pa.Table]` -> _Sequence(_Table("arrow")); `pl.DataFrame | None` ->
-        _Optional(_Table("polars_frame")).
+        Example: `Sequence[ArrowStream]` -> _Sequence(_Table("arrow_stream")); `pl.LazyFrame | None` ->
+        _Optional(_Table("polars_lazy")).
         """
         match annotation:
             case ast.Constant(value=None):
@@ -542,7 +547,7 @@ class _Reader:
     def _named(self, scope: _Scope, at: ast.expr, symbol: _Symbol | None, stack: tuple[str, ...]) -> _Type | None:
         """Turn a resolved name into a type: a primitive, a table class, a type alias's value or a local class.
 
-        Example: _Known("builtins.str") -> _Primitive("str"); _Known("pandas.DataFrame") -> _Table("pandas").
+        Example: _Known("builtins.str") -> _Primitive("str"); _Known("ibis.Table") -> _Table("ibis").
         """
         if symbol is None:
             return None
@@ -550,7 +555,7 @@ class _Reader:
         if kind in _PRIMITIVES:
             return _Primitive(kind)
         if kind in _TABLE_NAMES:
-            return _Table(cast(Table, kind))
+            return _Table(cast(_TableClass, kind))
         match symbol:
             case _Local(module=module, node=ast.TypeAlias(type_params=[], value=value) as alias):
                 key = f"{module.name}:type:{alias.name.id}"
@@ -758,9 +763,9 @@ class _Reader:
     ) -> CodeNodeContract | None:
         """Read one node function into its contract, or None when any error is found in it.
 
-        Example: `@node(version=1) def combine(main: pd.DataFrame) -> pa.Table` ->
-        NodeTypeContract(function="combine", version=1, inputs={"main": Input("pandas")},
-        outputs={"data": Output("arrow")}).
+        Example: `@node(version=1, memory_class="streaming") def combine(main: ArrowStream) -> ArrowStream` ->
+        NodeTypeContract(function="combine", version=1, memory_class="streaming", inputs={"main": Input()},
+        outputs={"data": Output()}).
         """
         start = len(self.diagnostics)
         if not _is_identifier(function.name):
@@ -815,8 +820,7 @@ class _Reader:
             description=description,
             tags=tuple(options.get("tags", ())),
             gpu=options.get("gpu"),
-            memory_class=options.get("memory_class"),
-            memory_floor=options.get("memory_floor"),
+            memory_overhead=options.get("memory_overhead"),
             dialects=tuple(options.get("dialects", ())),
             inputs=inputs,
             outputs=outputs,
@@ -866,7 +870,7 @@ class _Reader:
     ) -> Input | None:
         """Read a parameter before `*` into an input port.
 
-        Example: `more: Sequence[pa.Table] = []` -> Input(table="arrow", optional=True, many=True).
+        Example: `more: Sequence[ArrowStream] = []` -> Input(optional=True, many=True).
         """
         if not _is_identifier(argument.arg):
             self.report(scope, argument, Code.NAME_INVALID, f"{argument.arg} is not an identifier of the IR")
@@ -901,7 +905,7 @@ class _Reader:
         if table.kind not in _TABLES_OF_PLAN[plan]:
             self.report(scope, argument.annotation, Code.INPUT_WRONG_TABLE_TYPE, _table_message(plan))
             return None
-        return Input(table=table.kind, optional=optional, many=many)
+        return Input(optional=optional, many=many)
 
     def _parameter(
         self,
@@ -1084,7 +1088,7 @@ class _Reader:
     ) -> tuple[dict[str, Output], dict[str, dict[str, Json]]]:
         """Read a node's return annotation into its output ports and value outputs.
 
-        Example: `-> pa.Table` -> ({"data": Output("arrow")}, {}); `-> None` -> ({}, {}).
+        Example: `-> ArrowStream` -> ({"data": Output()}, {}); `-> None` -> ({}, {}).
         """
         if function.returns is None:
             self.report(scope, function, Code.ANNOTATION_MISSING, "a node's return type is annotated")
@@ -1098,7 +1102,7 @@ class _Reader:
             case _Table(kind=table):
                 if table not in _TABLES_OF_PLAN[plan]:
                     self.report(scope, function.returns, Code.OUTPUT_WRONG_TABLE_TYPE, _table_message(plan))
-                return {"data": Output(table=table)}, {}
+                return {"data": Output()}, {}
             case _Class(module=class_module, node=node):
                 return self._output_class(scope, class_module, node, plan)
             case _:
@@ -1111,7 +1115,7 @@ class _Reader:
     ) -> tuple[dict[str, Output], dict[str, dict[str, Json]]]:
         """Read the frozen dataclass a node returns into its output ports and value outputs.
 
-        Example: fields `data: ibis.Table` and `removed: Value[int]` -> ({"data": Output("ibis")},
+        Example: fields `data: ibis.Table` and `removed: Value[int]` -> ({"data": Output()},
         {"removed": {"type": "integer"}}).
         """
         class_scope = _Scope(module, scope.node)
@@ -1139,7 +1143,7 @@ class _Reader:
                     if table not in _TABLES_OF_PLAN[plan]:
                         message = _table_message(plan)
                         self.report(field_scope, statement.annotation, Code.OUTPUT_WRONG_TABLE_TYPE, message)
-                    outputs[name] = Output(table=table)
+                    outputs[name] = Output()
                 case _Value(inner=inner):
                     markers: tuple[_Marker, ...] = ()
                     if isinstance(inner, _Annotated):
@@ -1268,9 +1272,9 @@ def _decorator_problem(argument: str, value: Any) -> str | None:
         case "memory_class":
             ok = value in ("streaming", "blocking_spilling", "blocking_non_spilling")
             return None if ok else 'memory_class is "streaming", "blocking_spilling" or "blocking_non_spilling"'
-        case "memory_floor":
-            ok = isinstance(value, str) and bool(_MEMORY_FLOOR.match(value))
-            return None if ok else 'memory_floor is a quantity such as "1Gi"'
+        case "memory_overhead":
+            ok = isinstance(value, str) and bool(_MEMORY_QUANTITY.match(value))
+            return None if ok else 'memory_overhead is a quantity such as "1Gi"'
         case _:
             ok = isinstance(value, list | tuple) and all(isinstance(d, str) and _is_identifier(d) for d in value)
             return None if ok else "dialects is a list of identifiers"

@@ -8,7 +8,7 @@ Questions the design anticipates but has not yet resolved. Each becomes a decisi
 
 **Status:** Open
 
-Retaining inputs so that runs remain re-executable is expensive. The mitigation is to reference rather than copy: an Iceberg snapshot identifier or an S3 object version costs nothing to record, whereas a materialized copy incurs storage cost indefinitely. Tier decay ([D7]({workspace}/decisions/Platform#7)) is therefore a statement about the point at which retention ceased to be funded.
+Retaining inputs so that runs remain re-executable is expensive. The mitigation is to reference rather than copy: an Iceberg snapshot identifier or the sizes and revisions of files on a store that keeps versions cost nothing to record, whereas a materialized copy incurs storage cost indefinitely. Tier decay ([D7]({workspace}/decisions/Platform#7)) is therefore a statement about the point at which retention ceased to be funded.
 
 - **To settle.** Default retention periods, guidance on when an author should copy a source rather than read it ephemerally ([D35]({workspace}/decisions/Platform#35)), and which budget carries the cost.
 
@@ -63,11 +63,11 @@ A single partition an order of magnitude larger than its peers determines the ru
 
 ### S8 · Out-of-memory escalation
 
-**Status:** Open
+**Status:** Resolved · [D84]({workspace}/decisions/Platform#84)
 
 When an execution unit is terminated for exceeding its memory allocation, retrying once at a higher memory tier and recording the escalation is preferable to failing the run outright.
 
-- **To settle.** The escalation ladder and its ceiling, whether escalation is enabled by default, and how the escalation is reflected in cost attribution and in the run record.
+- **Outcome.** On by default for limits the platform chose: a retry raises every platform-chosen limit of the exhausted resource once, at double, with a retry count of its own, up to the pool's ceilings, the factor and count being pool settings; stated limits are never raised. Each attempt records its allocation and why it was escalated, so usage stays attributed per attempt. See [D84]({workspace}/decisions/Platform#84).
 
 **Data lifecycle · to settle before the model hardens**
 

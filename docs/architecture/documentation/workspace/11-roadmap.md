@@ -28,6 +28,7 @@ The model tags as Later the elements the first slice does not build or use: the 
 - The first slice targets 10,000 task runs per run ([D43]({workspace}/decisions/Platform#43), [CORE 2.3](03-capabilities-core.md)).
 - The backend and region of every attempt, and the location of every artifact, are recorded from the first release ([D26]({workspace}/decisions/Platform#26), [CORE 2.21](03-capabilities-core.md)).
 - Six dataset families are supported in the first release; the first development slice supports the tabular family only ([D17]({workspace}/decisions/Platform#17), [D29]({workspace}/decisions/Platform#29), [CORE 6.15](03-capabilities-core.md)).
+- In the first development slice no engine reads or writes a storage kind in place: the files connector lists no engines, so engines read copies of input files on the unit's disk and write there, and the runtime uploads their files through the storage layer ([D81]({workspace}/decisions/Platform#81)).
 - Scope is enforced on every access path from the first slice ([D30]({workspace}/decisions/Platform#30), [CORE 7.1](03-capabilities-core.md)).
 - The first release targets Postgres and Snowflake for pushdown, after the first development slice ([D25]({workspace}/decisions/Platform#25), [D29]({workspace}/decisions/Platform#29), [DE 2.1](04-capabilities-de.md)).
 - Iceberg metadata is projected from the first slice ([D42]({workspace}/decisions/Platform#42), [DE 3.1](04-capabilities-de.md)).

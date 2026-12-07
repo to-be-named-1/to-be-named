@@ -1,5 +1,5 @@
 from . import helpers
-from sdk import node
+from sdk.nodes import node
 
 
 @node()

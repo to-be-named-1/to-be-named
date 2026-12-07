@@ -2,6 +2,6 @@
 - code: annotation.unsupported
   path: node.py
   line: 13
-  column: 42
+  column: 41
   node: listed
   field: names

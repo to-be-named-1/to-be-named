@@ -25,7 +25,7 @@ convention = "google"
 "ir.reader".msg = "nodes never imports ir.reader: it reaches the reader only through the sdk."
 "units".msg = "nodes never imports units: plugins reach the runtime only through the sdk."
 "connectors".msg = "nodes never imports connectors: each kind of plugin depends only on the sdk."
-"families".msg = "nodes never imports families: each kind of plugin depends only on the sdk."
+"implementations".msg = "nodes never imports implementations: each kind of plugin depends only on the sdk."
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14"]

@@ -1,6 +1,6 @@
-from sdk import *
+from sdk.nodes import *
 import pandas as pd
 
 
 @node()
-def starred(data: pd.DataFrame) -> None: ...
+def starred(data: ArrowStream) -> None: ...
