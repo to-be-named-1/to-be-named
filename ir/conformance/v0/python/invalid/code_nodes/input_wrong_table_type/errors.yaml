@@ -5,3 +5,9 @@
   column: 22
   node: mismatched
   field: data
+- code: input.wrong_table_type
+  path: node.py
+  line: 18
+  column: 21
+  node: converted
+  field: data

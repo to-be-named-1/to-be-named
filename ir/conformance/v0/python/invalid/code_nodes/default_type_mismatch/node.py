@@ -6,8 +6,8 @@ from typing import Annotated, Literal
 import ibis
 import pandas as pd
 import polars as pl
-from sdk import Binding, Column, Minimum, Seed, Value, node
+from sdk.nodes import ArrowStream, Binding, Column, Minimum, Seed, Value, node
 
 
 @node()
-def typed(data: pd.DataFrame, *, limit: int = "ten") -> None: ...
+def typed(data: ArrowStream, *, limit: int = "ten") -> None: ...

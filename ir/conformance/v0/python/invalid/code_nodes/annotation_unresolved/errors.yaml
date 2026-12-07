@@ -2,6 +2,6 @@
 - code: annotation.unresolved
   path: node.py
   line: 13
-  column: 43
+  column: 42
   node: unknown
   field: limit

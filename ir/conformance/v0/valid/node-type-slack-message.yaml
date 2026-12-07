@@ -12,3 +12,4 @@ params:
   channel: { type: string, format: binding }
   text:    { type: string }
 side_effects: { target: channel }
+memory_class: streaming

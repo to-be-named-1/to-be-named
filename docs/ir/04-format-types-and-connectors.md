@@ -60,10 +60,10 @@ previews: [table]
 | `item_forms` | The item forms the type offers, each named by the encoding it fixes, such as `bam` or `parquet`. REQUIRED with `roles`, and absent without them |
 | `contract` | The contract schema: a JSON Schema 2020-12 that every contract of the type satisfies, with the annotations below |
 | `size_measures` | The measures, besides bytes, that implementations report for each artifact and partition, keyed by name; every measure is a count of zero or more. Bytes are always reported and never listed |
-| `hub` | The in-memory representation through which the type's decoded forms convert and that nodes sharing a unit hand on: `arrow`. Absent for a type that offers only item forms |
+| `hub` | The in-memory representation in which eager node code receives and returns the type's data and that nodes sharing a unit hand on: `arrow`, in whose form eager code holds any object that exports an Arrow C stream. Absent for a type that offers only item forms |
 | `previews` | The kinds of structured data that `preview` returns for the type, from the platform's vocabulary: `table`, rows of named columns |
 
-An item form gives an item with the references to each role's files, in the encoding it fixes, such as Parquet for tables ([D74](../architecture/decisions/0074-reading-and-writing-tabular-data.md)). Its definition fixes everything its readers observe, such as the types of the files or the dialect of a text format, whichever engine or implementation wrote them; a text form serves only contracts it can represent, and an item form that node code returns is read under its port's contract. A port may accept several item forms in order of preference: files whose stored encoding and settings match one of them pass through unconverted, and others are converted into the first through the hub. A type with a `hub` may offer decoded forms, in which node code holds the data decoded from its encoding, each converting through the hub; a type without a hub offers item forms in its own encodings only ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)).
+An item form gives an item with the references to each role's files, in the encoding it fixes, such as Parquet for tables ([D74](../architecture/decisions/0074-reading-and-writing-tabular-data.md)). Its definition fixes everything its readers observe, such as the types of the files or the dialect of a text format, whichever engine or implementation wrote them; a text form serves only contracts it can represent, and an item form that node code returns is read under its port's contract. A port may accept several item forms in order of preference: files whose stored encoding and settings match one of them pass through unconverted, and others are converted into the first through the hub. Eager node code holds a type's data in its hub's form, plans hold their own inputs, and item forms serve code that needs files: command nodes over any type, and all code over a type without a hub, which offers item forms in its own encodings only ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md), [D80](../architecture/decisions/0080-forms-of-node-code.md)).
 
 ### Annotations of contract schemas
 
@@ -112,7 +112,7 @@ version: 1
 title: BAM
 implements: bam@1
 image: platform-base
-entry_point: families.genomics.bam:Bam
+entry_point: implementations.bam.bam:Bam
 capabilities: [validate, metadata, preview, splits]
 categories: [files]
 patterns:

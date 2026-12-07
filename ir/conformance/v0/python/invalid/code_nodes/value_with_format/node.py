@@ -6,15 +6,15 @@ from typing import Annotated, Literal
 import ibis
 import pandas as pd
 import polars as pl
-from sdk import Binding, Column, Minimum, Seed, Value, node
+from sdk.nodes import ArrowStream, Binding, Column, Minimum, Seed, Value, node
 
 
 @dataclass(frozen=True)
 class Result:
-    data: pd.DataFrame
+    data: ArrowStream
     key: Value[Annotated[str, Binding()]]
 
 
 @node()
-def formatted(data: pd.DataFrame) -> Result:
+def formatted(data: ArrowStream) -> Result:
     return Result(data, "")

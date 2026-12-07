@@ -9,6 +9,7 @@ Accepted
 
 Amended by [47. Control-plane structure](0047-control-plane-structure.md)
 Amended by [71. Storage layout and file checksums](0071-storage-layout-and-file-checksums.md)
+Amended by [81. File revisions and read checks](0081-file-revisions-and-read-checks.md)
 
 ## Context
 
@@ -25,6 +26,7 @@ Hybrid. Every node gets an **input-addressed** key, built from its own semantic 
 - **Node-level chaining.** Keys of intermediates inside a unit are computed at plan time and discarded, never stored or looked up, so fusion's savings are unaffected, and the key of a stored output does not change when automatic fusion regroups nodes ([D33](0033-automatic-fusion.md)).
 - **Follows.** Early cutoff where it is cheap: an upstream unit that reran but produced identical output no longer forces expensive downstream work to repeat.
 - **Follows.** A lookup is a lookup, not a check — caching trusts that a unit is a function of its key. Confirming that a rerun matches is the job of verification runs ([CORE 5.7]({workspace}/documentation#3)).
+- **Altered inputs.** A run that read a file whose size or revision differed from those recorded, and proceeded, neither looks up nor stores its outputs, or any output whose key chains through them, since their keys name the recorded content ([D81](0081-file-revisions-and-read-checks.md)).
 - **Byte digests.** A SHA-256 checksum is computed for every file written through the platform's storage layer, at negligible cost because it is streamed alongside the write, and the full-object checksum a store keeps of a file is recorded beside it; no file is read back to compute one unless its dataset's owner asks for it ([D71](0071-storage-layout-and-file-checksums.md)). No threshold applies.
 - **Threshold.** Canonical content hashing — which may require re-reading and sorting — applies by default to artifacts up to **1 GB**. This is an initial default to be tuned from measurements during development, and configurable per project.
 - **Overrides.** A node or dataset may opt in to canonical hashing above the threshold where downstream work is expensive enough to justify it, or opt out below it.

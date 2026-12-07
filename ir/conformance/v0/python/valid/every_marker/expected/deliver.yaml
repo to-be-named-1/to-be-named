@@ -49,5 +49,5 @@ seed: seed
 side_effects:
   target: target
 gpu: none
-memory_floor: 512Mi
+memory_overhead: 512Mi
 memory_class: streaming

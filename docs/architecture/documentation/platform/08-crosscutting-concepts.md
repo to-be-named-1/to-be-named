@@ -186,7 +186,7 @@ An element is plugin work where a plugin's document or code defines it, and the 
 | Platform vocabulary | Languages of node code | `python`, `sql` and `command`, each with its interfaces and a static reader ([D57]({workspace}/decisions/Platform#57), [D68]({workspace}/decisions/Platform#68)) |
 | Platform vocabulary | Parameter formats and error codes | The formats of the parameter profile, and the error vocabulary, each code mapped to a failure class ([D57]({workspace}/decisions/Platform#57), [D69]({workspace}/decisions/Platform#69)) |
 | Platform runtime | Engine handling | The translation of engine options, the casts at boundaries and the check when opening ([D69]({workspace}/decisions/Platform#69), [D74]({workspace}/decisions/Platform#74)) |
-| Platform runtime | Hub handlers | The conversion of decoded forms through each hub ([D69]({workspace}/decisions/Platform#69)) |
+| Platform runtime | Hub handlers | Each hub's form, in which eager code receives and returns data and engines hand it on ([D69]({workspace}/decisions/Platform#69), [D80]({workspace}/decisions/Platform#80)) |
 | Platform runtime | Credential adapters | One for each storage provider, through which the agent mints credentials ([D70]({workspace}/decisions/Platform#70)) |
 | Platform runtime | Suite runners | The SDK's testing module runs the suites of format types and connectors, and CI runs the storage conformance suite for each provider ([D69]({workspace}/decisions/Platform#69), [D70]({workspace}/decisions/Platform#70)) |
 

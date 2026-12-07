@@ -5,7 +5,7 @@ requires-python = ">=3.14"
 [manifest]
 members = [
     "connectors",
-    "families",
+    "implementations",
     "ir-reader",
     "ir-schema",
     "nodes",
@@ -53,17 +53,6 @@ dependencies = [
 requires-dist = [{ name = "sdk", editable = "sdk" }]
 
 [[package]]
-name = "families"
-version = "0.0.0"
-source = { editable = "families" }
-dependencies = [
-    { name = "sdk" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "sdk", editable = "sdk" }]
-
-[[package]]
 name = "ibis-framework"
 version = "12.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -80,6 +69,17 @@ sdist = { url = "https://files.pythonhosted.org/packages/f2/8e/2e7ad9bdeaf45350d
 wheels = [
     { url = "https://files.pythonhosted.org/packages/9d/b3/11d406849715b47c9d69bb22f50874f80caee96bd1cbe7b61abbebbf5a05/ibis_framework-12.0.0-py3-none-any.whl", hash = "sha256:0bbd790f268da9cb87926d5eaad2b827a573927113c4ed3be5095efa89b9e512", size = 2079219, upload-time = "2026-02-07T14:31:10.646Z" },
 ]
+
+[[package]]
+name = "implementations"
+version = "0.0.0"
+source = { editable = "implementations" }
+dependencies = [
+    { name = "sdk" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "sdk", editable = "sdk" }]
 
 [[package]]
 name = "iniconfig"

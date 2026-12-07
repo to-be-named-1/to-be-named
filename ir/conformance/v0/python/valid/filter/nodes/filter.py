@@ -3,12 +3,12 @@
 from typing import Annotated, Literal
 
 import ibis
-from sdk import Column, node
+from sdk.nodes import Column, node
 
 type Operator = Literal["eq", "ne", "lt", "le", "gt", "ge"]
 
 
-@node(plan="ibis", version=1, title="Filter rows", tags=["filter"])
+@node(plan="ibis", version=1, title="Filter rows", tags=["filter"], memory_class="streaming")
 def filter(
     data: ibis.Table,
     *,

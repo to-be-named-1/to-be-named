@@ -2,6 +2,6 @@
 - code: marker.not_allowed
   path: node.py
   line: 13
-  column: 55
+  column: 54
   node: wrong
   field: name

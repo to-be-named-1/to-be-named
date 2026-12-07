@@ -32,7 +32,7 @@ package names `units` and `sdk` are placeholders. Do not invent a product name.
 | `sdk/` | Python SDK: interfaces node code follows, derivation and execution of plans, generation of node-type documents and IR | Data |
 | `nodes/` | Node types the platform publishes, reaching the runtime only through `sdk` | Data |
 | `connectors/` | Connectors to storage kinds, for managed and external data, that the platform publishes, reaching the runtime only through `sdk` | Data |
-| `families/` | Format implementations the platform publishes, reaching the runtime only through `sdk` | Data |
+| `implementations/` | Format implementations the platform publishes, reaching the runtime only through `sdk` | Data |
 | `webapp/` | Web application | Frontend |
 | `tools/` | Scripts behind the documentation, IR and CI checks | Shared |
 | `docs/` | Architecture record and IR specification | Design |
@@ -69,11 +69,11 @@ push trigger either: a second run on the same commit reports checks of the same 
 - **Go.** One module at the root. Packages follow bounded contexts; never import another container's
   `internal/`. Tests use the standard library and go-cmp; the IR reader's tests are driven by the conformance
   corpus. Formatting and lint come from `.golangci.yml`.
-- **Python.** A uv workspace (`units`, `sdk`, `nodes`, `connectors`, `families`, `ir/schema`, `ir/reader`), Python 3.14,
+- **Python.** A uv workspace (`units`, `sdk`, `nodes`, `connectors`, `implementations`, `ir/schema`, `ir/reader`), Python 3.14,
   src layout. ruff
   for lint and format, pyright for types, pytest for tests. Give test files unique names across packages. Node
   code reaches the runtime only through the interfaces in `sdk`, built-in node types included; `units`, `nodes`,
-  `connectors` and `families` never import one another, `sdk` imports none of them, and only `sdk` imports
+  `connectors` and `implementations` never import one another, `sdk` imports none of them, and only `sdk` imports
   `ir.schema` and `ir.reader`, which import none of the others.
 - **TypeScript.** Node 26, pnpm, React, Vite, TypeScript, Vitest and Biome, in `webapp/`. Biome lints and
   formats (`pnpm --dir webapp format` applies its fixes), `tsc` checks types and Vitest runs the tests in jsdom.

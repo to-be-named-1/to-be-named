@@ -76,3 +76,4 @@ params:
       additionalProperties:
         type: string
     default: []
+memory_class: blocking_non_spilling

@@ -6,3 +6,4 @@ version: 1
 language: python
 image: platform-base
 modes: [batch]
+memory_class: blocking_non_spilling

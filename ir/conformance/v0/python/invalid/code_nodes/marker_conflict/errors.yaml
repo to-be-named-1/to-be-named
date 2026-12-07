@@ -2,6 +2,6 @@
 - code: marker.conflict
   path: node.py
   line: 13
-  column: 72
+  column: 71
   node: both
   field: key

@@ -31,3 +31,4 @@ params:
 values:
   matched:
     type: integer
+memory_class: streaming

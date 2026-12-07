@@ -6,7 +6,7 @@ version: 1
 title: Chat messages
 implements: tabular@1
 image: platform-base
-entry_point: families.tabular.chat_messages:ChatMessages
+entry_point: implementations.tabular.chat_messages:ChatMessages
 capabilities: [validate, metadata, open]
 categories: [service]
 storage_kinds: [chat]

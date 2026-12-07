@@ -21,7 +21,7 @@ layout and tooling are recorded there.
 | `sdk/` | Python SDK | Python |
 | `nodes/` | Node types the platform publishes | Python |
 | `connectors/` | Connectors to storage kinds, for managed and external data, that the platform publishes | Python |
-| `families/` | Format implementations the platform publishes | Python |
+| `implementations/` | Format implementations the platform publishes | Python |
 | `webapp/` | Web application | TypeScript |
 | `tools/` | Scripts behind the documentation and IR checks | Python, shell |
 | `docs/` | Architecture record and IR specification | Markdown, Structurizr DSL |

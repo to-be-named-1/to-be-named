@@ -1,7 +1,7 @@
 # The errors that this case's files produce, by code and location.
 - code: decorator.unsupported
   path: a_node.py
-  line: 6
+  line: 5
   column: 2
   node: cached
   field: null

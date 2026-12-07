@@ -2,6 +2,6 @@
 - code: column.unknown_input
   path: node.py
   line: 13
-  column: 56
+  column: 55
   node: missing
   field: key

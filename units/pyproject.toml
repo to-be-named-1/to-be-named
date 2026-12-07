@@ -16,7 +16,7 @@ extend = "../pyproject.toml"
 "ir.reader".msg = "units never imports ir.reader: it reaches the reader only through the sdk."
 "nodes".msg = "units never imports nodes: it loads node code through node-type entry points."
 "connectors".msg = "units never imports connectors: it reaches them only through the sdk's interfaces."
-"families".msg = "units never imports families: it reaches them only through the sdk's interfaces."
+"implementations".msg = "units never imports implementations: it reaches them only through the sdk's interfaces."
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14"]

@@ -132,6 +132,42 @@ platform.maintenanceUnit.logReading -> platform.bundledObjectStorage "Reads log 
     }
 }
 
+platform.maintenanceUnit.restore -> platform.agent "Fetches its specification and credential, and reports restored files through" "ConnectRPC, local endpoint" {
+    properties {
+        "decisions" "D64, D81"
+    }
+}
+
+platform.maintenanceUnit.restore -> objectStorage "Lists the versions of altered files and copies the matching ones onto their keys in" "S3 API" {
+    properties {
+        "decisions" "D81"
+    }
+}
+
+platform.maintenanceUnit.restore -> platform.bundledObjectStorage "Lists the versions of altered files and copies the matching ones onto their keys in" "S3 API" {
+    properties {
+        "decisions" "D81"
+    }
+}
+
+platform.maintenanceUnit.acceptance -> platform.agent "Fetches its specification and submits the new version's commit request through" "ConnectRPC, local endpoint" {
+    properties {
+        "decisions" "D64, D81"
+    }
+}
+
+platform.maintenanceUnit.acceptance -> objectStorage "Copies altered files into a new artifact in" "S3 API" {
+    properties {
+        "decisions" "D71, D81"
+    }
+}
+
+platform.maintenanceUnit.acceptance -> platform.bundledObjectStorage "Copies altered files into a new artifact in" "S3 API" {
+    properties {
+        "decisions" "D71, D81"
+    }
+}
+
 platform.maintenanceUnit.integrityCheck -> platform.agent "Fetches its specification and reports differences through" "ConnectRPC, local endpoint" {
     properties {
         "decisions" "D64"

@@ -11,3 +11,4 @@ inputs:
   data: { type: tabular }
 params:
   key: { type: string, format: column_selector, of: data }
+memory_class: blocking_non_spilling

@@ -6,11 +6,11 @@ from typing import Annotated, Literal
 import ibis
 import pandas as pd
 import polars as pl
-from sdk import Binding, Column, Minimum, Seed, Value, node
+from sdk.nodes import ArrowStream, Binding, Column, Minimum, Seed, Value, node
 
 
 Mode = Literal["a", "b"]
 
 
 @node()
-def assigned(data: pd.DataFrame, *, mode: Mode = "a") -> None: ...
+def assigned(data: ArrowStream, *, mode: Mode = "a") -> None: ...
