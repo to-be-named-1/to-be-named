@@ -74,3 +74,4 @@
 | [D82]({workspace}/decisions/Platform#82) | Memory classes stated by node types, required in their documents and set for code nodes |
 | [D83]({workspace}/decisions/Platform#83) | Boundaries that stream or are held in memory, and boundaries held so that a unit fits its ceiling |
 | [D84]({workspace}/decisions/Platform#84) | Units sized from the limits of the engines running together, stated limits never raised, each engine's budget in the execution part, and escalation of resource exhaustion with each attempt's allocation recorded |
+| [D85]({workspace}/decisions/Platform#85) | Implementations of types that name a hub checked for `open` across documents |

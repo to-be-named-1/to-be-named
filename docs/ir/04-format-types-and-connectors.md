@@ -125,7 +125,7 @@ patterns:
 | `implements` | The format type and version it implements, as `name@version` |
 | `image` | `platform-base` or an image digest |
 | `entry_point` | Its class, written `module:Class` |
-| `capabilities` | The functions it provides: `validate` and `metadata`, which are REQUIRED, and any of `open`, `encode`, `preview`, `profile`, `compare`, `canonicalize` and `splits` |
+| `capabilities` | The functions it provides: `validate` and `metadata`, which are REQUIRED; `open`, REQUIRED where the type it implements names a hub; and any of `encode`, `preview`, `profile`, `compare`, `canonicalize` and `splits` |
 | `categories` | The categories of storage in which it represents data, any of `files`, `tables` and `service` ([D70](../architecture/decisions/0070-connectors-and-storage-kinds.md)) |
 | `storage_kinds` | The storage kinds it is limited to, where its representation belongs to particular systems, such as a database's tables or a service's responses; absent where it serves every kind of its categories |
 | `patterns` | For each role of the type that its files fill, a pattern or a list of patterns |
@@ -137,9 +137,9 @@ patterns:
 
 A pattern is a path relative to a partition's location, in which `{item}` stands for the item key and appears exactly once; `*` matches any characters within one path segment. The key is the part that `{item}` matched, a file's stem or a directory's name, and the files whose patterns match with the same key form one item ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)). Patterns apply to implementations in the `files` category. A dataset's declaration MAY override an implementation's patterns.
 
-Without `open`, the runtime reads the item form from the roles of the items that the manifest or, for external data, discovery lists, and engines read the data in place where the storage kind lists them and `engine_read` names an engine format they read; with `open`, the implementation can also deliver it. Without `encode` or `engine_write`, outputs arrive as item forms in the implementation's own encoding, and an output in a decoded form can be bound only to a dataset whose implementation has one of them ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)).
+Engines read the data in place where the storage kind lists them and `engine_read` names an engine format they read, and `open` delivers it elsewhere ([D85](../architecture/decisions/0085-reading-and-writing-through-implementations.md)). Without `open`, which only an implementation of a type without a hub may lack, the runtime reads the item form from the roles of the items that the manifest or, for external data, discovery lists. Without `encode` or `engine_write`, outputs arrive as item forms in the implementation's own encoding, and an output in a decoded form can be bound only to a dataset whose implementation has one of them ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)).
 
-A reader MUST reject an implementation in the `files` category whose `patterns` name a role neither its type nor its `roles` declare, or omit a required role, and any implementation whose `settings` break the profile of parameter schemas.
+A reader MUST reject an implementation in the `files` category whose `patterns` name a role neither its type nor its `roles` declare, or omit a required role, any implementation whose `settings` break the profile of parameter schemas, and an implementation without `open` of a type that names a hub.
 
 ## Connector documents
 
@@ -193,7 +193,7 @@ Each storage kind declares:
 | `category` | What the connector's primitives reach on it: `files` at paths, `tables`, or the responses of a `service` to requests |
 | `address` | The JSON Schema of an address of that kind. A field of an address that holds a path, such as an S3 key or a filesystem path, is written with `/` |
 | `engine_read` | The engines that read data on it themselves: any of `duckdb` and `polars` |
-| `engine_write` | The engines that write to it themselves, from the same list. Where none does, an engine writes to the unit's disk and the runtime uploads the files |
+| `engine_write` | The engines that write to it themselves, from the same list. Where none does, the implementation's `encode` writes through the storage layer ([D85](../architecture/decisions/0085-reading-and-writing-through-implementations.md)) |
 
 How firmly a position pins what a store holds, how access to it is narrowed and whether it refuses to overwrite are facts of each storage target and of probes, which no connector document states ([D70](../architecture/decisions/0070-connectors-and-storage-kinds.md)). Storage kinds are named by identifiers, and connectors that serve the same storage kind MUST declare its category and address schema alike; a reader MUST reject a connector whose category or address schema for a storage kind differs from one already registered. An implementation and a connector pair where the storage kind's category is among the implementation's `categories` and, where the implementation names `storage_kinds`, the kind is one of them. A connector to a service reads the bodies of responses, which the implementation's `open` interprets, following cursors from one response to the next. A location is a storage kind and an address of that kind ([D70](../architecture/decisions/0070-connectors-and-storage-kinds.md)).
 
