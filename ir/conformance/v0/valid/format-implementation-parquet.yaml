@@ -1,4 +1,4 @@
-# Valid: an implementation that engines read in place and write, with settings.
+# Valid: an implementation that delivers and encodes, and that engines read in place and write, with settings.
 ir_version: 0
 kind: format_implementation
 name: parquet
@@ -7,7 +7,7 @@ title: Parquet
 implements: tabular@1
 image: platform-base
 entry_point: implementations.tabular.parquet:Parquet
-capabilities: [validate, metadata, preview, splits]
+capabilities: [validate, metadata, open, encode, preview, splits]
 categories: [files]
 patterns:
   data: "{item}.parquet"
