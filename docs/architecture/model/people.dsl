@@ -31,7 +31,7 @@ datasetOwner = person "Dataset owner" "Sets a dataset's contract, classification
 tenantAdmin = person "Tenant administrator" "Manages members, service accounts, projects, agent pools, connections, storage targets, catalogs, quotas and fair-share weights." {
     properties {
         "roles" "Admin"
-        "decisions" "D18, D34, D43, D45, D47, D50, D84"
+        "decisions" "D18, D34, D43, D45, D47, D50, D84, D86"
     }
 }
 
