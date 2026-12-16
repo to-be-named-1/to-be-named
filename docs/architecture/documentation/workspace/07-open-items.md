@@ -67,7 +67,7 @@ A single partition an order of magnitude larger than its peers determines the ru
 
 When an execution unit is terminated for exceeding its memory allocation, retrying once at a higher memory tier and recording the escalation is preferable to failing the run outright.
 
-- **Outcome.** On by default for limits the platform chose: a retry raises every platform-chosen limit of the exhausted resource once, at double, with a retry count of its own, up to the pool's ceilings, the factor and count being pool settings; stated limits are never raised. Each attempt records its allocation and why it was escalated, so usage stays attributed per attempt. See [D84]({workspace}/decisions/Platform#84).
+- **Outcome.** On by default for limits the platform chose: a retry raises every platform-chosen limit of the exhausted resource once, to the larger of double and any minimum a refusal stated, with a retry count of its own, up to the pool's ceilings, the factor and count being pool settings; stated limits are never raised. Each attempt records its allocation and why it was escalated, so usage stays attributed per attempt. See [D84]({workspace}/decisions/Platform#84) and [D86]({workspace}/decisions/Platform#86).
 
 **Data lifecycle · to settle before the model hardens**
 
