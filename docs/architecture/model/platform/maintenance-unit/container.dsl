@@ -10,7 +10,7 @@ maintenanceUnit = container "Maintenance unit" "Runs the platform's own jobs in 
     }
     projection = component "Projection" "Writes Iceberg metadata for every version of a managed tabular dataset that becomes current and registers it in a catalog, and writes a manifest of every managed dataset's current version beside its files." "Python, PyIceberg" {
         properties {
-            "decisions" "D42, D44, D74, D76"
+            "decisions" "D42, D44, D74, D76, D89"
         }
     }
     publication = component "Publication" "Commits versions made current by the platform to storage targets that have their own commit: Iceberg and Delta tables and Hive-style tables." "Python" {

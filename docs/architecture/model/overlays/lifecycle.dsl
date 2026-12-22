@@ -16,6 +16,17 @@
     tags "Later"
 }
 
+// Deferred from the first development slice (D89).
+!element platform.maintenanceUnit.projection {
+    tags "Later"
+}
+!element kubernetes {
+    tags "Later"
+}
+!element icebergCatalog {
+    tags "Later"
+}
+
 // External systems the first development slice does not use (D29).
 !element hpcScheduler {
     tags "Later"

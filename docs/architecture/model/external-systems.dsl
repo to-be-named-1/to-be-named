@@ -26,7 +26,7 @@ lakehouseCatalog = softwareSystem "Lakehouse catalog" "Iceberg and Delta catalog
 
 icebergCatalog = softwareSystem "Iceberg catalog" "REST or SQL catalog in which projected Iceberg tables are registered for external engines." "External" {
     properties {
-        "decisions" "D42, D44"
+        "decisions" "D42, D44, D89"
     }
 }
 
@@ -40,7 +40,7 @@ dockerEngine = softwareSystem "Docker engine" "Container runtime of a single-mac
 
 kubernetes = softwareSystem "Kubernetes cluster" "Cluster on which units run as pods." "External" {
     properties {
-        "decisions" "D22"
+        "decisions" "D22, D89"
     }
 }
 
