@@ -221,6 +221,7 @@ CLAUDE.md
 .cph
 .claude.worktrees/
 scratch*
+.jupyter-agent-bridge
 
 # Structurizr: files derived from docs/architecture (written by `local` and `export`)
 docs/architecture/workspace.json
