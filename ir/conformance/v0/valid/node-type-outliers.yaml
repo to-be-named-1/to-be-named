@@ -25,4 +25,4 @@ grouping: { parameter: group_by }
 seed: seed
 gpu: supported
 memory_overhead: 1Gi
-memory_class: blocking_non_spilling
+memory_class: non_spilling

@@ -1,6 +1,7 @@
 """The contract of a node, as read from its code, and of a node type, which a node-type document states."""
 
 from dataclasses import Field, dataclass, field, fields
+from enum import StrEnum
 from typing import Any, Literal
 
 IR_VERSION = 0
@@ -11,6 +12,36 @@ type Json = Any
 
 DOCUMENT_FIELDS = ("ir_version", "kind", "image", "entry_point")
 """The fields of a node-type document that belong to the document rather than to the node it describes."""
+
+
+class Plan(StrEnum):
+    """The kind of plan a node's function returns; a node without one runs eager code."""
+
+    IBIS = "ibis"
+    POLARS = "polars"
+
+
+class Gpu(StrEnum):
+    """Whether a node can or must use a GPU."""
+
+    NONE = "none"
+    SUPPORTED = "supported"
+    REQUIRED = "required"
+
+
+class MemoryClass(StrEnum):
+    """How a node's memory behaves as its data grows, as its author tested it.
+
+    Attributes:
+        FIXED: Memory fixed by the node whatever the data's size, and no disk.
+        SPILLING: Memory held near a limit, with a minimum that grows slowly with the data and threads; disk grows
+            with the data.
+        NON_SPILLING: Memory grows with the data.
+    """
+
+    FIXED = "fixed"
+    SPILLING = "spilling"
+    NON_SPILLING = "non_spilling"
 
 
 @dataclass(frozen=True)
@@ -50,11 +81,11 @@ class CodeNodeContract:
     module: str
     function: str
     language: Literal["python", "sql", "command"]
-    plan: Literal["ibis", "polars"] | None
+    plan: Plan | None
     title: str | None = None
     description: str | None = None
     tags: tuple[str, ...] = ()
-    gpu: str | None = None
+    gpu: Gpu | None = None
     memory_overhead: str | None = None
     dialects: tuple[str, ...] = ()
     modes: tuple[str, ...] = ("batch",)
@@ -106,11 +137,11 @@ class NodeTypeContract(CodeNodeContract):
     Attributes:
         version: The node type's version.
         memory_class: The node type's memory class, which its author states. A code node's memory class is
-            "blocking_non_spilling".
+            MemoryClass.NON_SPILLING.
     """
 
     version: int
-    memory_class: str
+    memory_class: MemoryClass
 
     @classmethod
     def own_fields(cls) -> tuple[Field[Any], ...]:
@@ -180,7 +211,9 @@ _PARAMETER_ORDER = (
 
 def _in_document_order(values: dict[str, Json]) -> dict[str, Json]:
     # Fields that hold nothing are left out; the types guarantee that a required field always holds a value.
-    return _ordered({key: value for key, value in values.items() if not _empty(value)}, _DOCUMENT_ORDER)
+    # Enum members become plain strings, which every writer of the IR's data model can write.
+    kept = {key: str(value) if isinstance(value, StrEnum) else value for key, value in values.items()}
+    return _ordered({key: value for key, value in kept.items() if not _empty(value)}, _DOCUMENT_ORDER)
 
 
 def _parameter(schema: dict[str, Json]) -> dict[str, Json]:

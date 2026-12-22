@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import Annotated
 
 import ibis
-from sdk.nodes import ColumnSelector, Maximum, Minimum, Value, node
+from sdk.nodes import ColumnSelector, Maximum, MemoryClass, Minimum, Plan, Value, node
 
 
 @dataclass(frozen=True)
@@ -18,7 +18,13 @@ class Deduplicated:
     rows_by_key: Value[Mapping[str, int]]
 
 
-@node(plan="ibis", version=1, tags=["distinct", "quality"], memory_class="blocking_spilling", dialects=["snowflake"])
+@node(
+    plan=Plan.IBIS,
+    version=1,
+    tags=["distinct", "quality"],
+    memory_class=MemoryClass.SPILLING,
+    dialects=["snowflake"],
+)
 def deduplicate(data: ibis.Table, *, keys: Annotated[Sequence[str], ColumnSelector(of="data")]) -> Deduplicated:
     """Keep one row for each combination of keys."""
     kept = data.distinct(on=list(keys))

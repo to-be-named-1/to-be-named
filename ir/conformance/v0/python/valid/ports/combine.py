@@ -1,9 +1,9 @@
 from collections.abc import Sequence
 
-from sdk.nodes import ArrowStream, node
+from sdk.nodes import ArrowStream, MemoryClass, node
 
 
-@node(version=1, memory_class="streaming")
+@node(version=1, memory_class=MemoryClass.FIXED)
 def combine(
     main: ArrowStream,
     parts: Sequence[ArrowStream],

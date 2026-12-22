@@ -25,4 +25,4 @@ inputs:
 outputs:
   data:
     type: tabular
-memory_class: streaming
+memory_class: fixed

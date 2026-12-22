@@ -5,3 +5,15 @@
   column: 54
   node: wrong
   field: name
+- code: marker.not_allowed
+  path: node.py
+  line: 17
+  column: 54
+  node: text
+  field: token
+- code: marker.not_allowed
+  path: node.py
+  line: 21
+  column: 76
+  node: matched
+  field: token

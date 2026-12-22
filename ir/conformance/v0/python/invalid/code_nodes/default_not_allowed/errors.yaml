@@ -5,3 +5,9 @@
   column: 51
   node: dated
   field: since
+- code: default.not_allowed
+  path: node.py
+  line: 17
+  column: 77
+  node: preset
+  field: token

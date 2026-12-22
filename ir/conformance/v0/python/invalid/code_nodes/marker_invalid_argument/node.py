@@ -6,8 +6,16 @@ from typing import Annotated, Literal
 import ibis
 import pandas as pd
 import polars as pl
-from sdk.nodes import ArrowStream, Binding, Column, Minimum, Seed, Value, node
+from sdk.nodes import ArrowStream, Binding, Column, Gpu, Minimum, Pattern, Plan, Secret, SecretHandle, Seed, Value, node
 
 
 @node()
 def bad(data: ArrowStream, *, limit: Annotated[int, Minimum("one")] = 1) -> None: ...
+
+
+@node()
+def worded(data: ArrowStream, *, token: Annotated[SecretHandle, Secret(name="key")]) -> None: ...
+
+
+@node()
+def positional(data: ArrowStream, *, token: Annotated[SecretHandle, Secret(False)]) -> None: ...

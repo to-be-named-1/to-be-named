@@ -1,11 +1,12 @@
 import json
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
 import pytest
 import yaml
 
-from ir.reader import IR_VERSION, Input, NodeTypeContract, Output, contract, read
+from ir.reader import IR_VERSION, Gpu, Input, MemoryClass, NodeTypeContract, Output, Plan, contract, read
 
 CORPUS = Path(__file__).parents[2] / "conformance/v0/python"
 VALID = sorted(path for path in (CORPUS / "valid").iterdir() if path.is_dir())
@@ -53,6 +54,26 @@ def load(path: Path) -> Any:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
+@pytest.mark.parametrize(("field", "vocabulary"), [("plan", Plan), ("gpu", Gpu), ("memory_class", MemoryClass)])
+def test_enums_hold_the_values_the_schema_allows(field: str, vocabulary: type[StrEnum]) -> None:
+    assert [member.value for member in vocabulary] == NODE_TYPE["properties"][field]["enum"]
+
+
+def test_documents_write_enum_members_as_plain_strings() -> None:
+    document = NodeTypeContract(
+        module="m",
+        function="f",
+        language="python",
+        plan=Plan.IBIS,
+        gpu=Gpu.NONE,
+        version=1,
+        memory_class=MemoryClass.SPILLING,
+    ).document(image="platform-base")
+
+    assert [type(document[key]) for key in ("plan", "gpu", "memory_class")] == [str, str, str]
+    assert yaml.safe_load(yaml.safe_dump(document))["memory_class"] == "spilling"
+
+
 def test_writes_keys_in_the_order_the_schema_lists_them() -> None:
     assert contract._DOCUMENT_ORDER == tuple(NODE_TYPE["properties"])
     assert contract._PARAMETER_ORDER == tuple(PARAMETER["properties"])
@@ -96,9 +117,9 @@ def test_orders_keys_by_the_schema_whatever_order_the_contract_holds_them_in() -
         module="nodes.mix",
         function="mix",
         language="python",
-        plan="ibis",
+        plan=Plan.IBIS,
         version=1,
-        memory_class="streaming",
+        memory_class=MemoryClass.FIXED,
         dialects=("duckdb",),
         tags=("mixing",),
         title="Mix",

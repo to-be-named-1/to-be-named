@@ -101,7 +101,15 @@
         "$ref": "common.schema.json#/$defs/identifier"
       },
       "additionalProperties": {
-        "$ref": "common.schema.json#/$defs/parameter"
+        "description": "A parameter; no item or value of a collection parameter is a secret.",
+        "allOf": [
+          {
+            "$ref": "common.schema.json#/$defs/parameter"
+          },
+          {
+            "$ref": "#/$defs/members_without_secret"
+          }
+        ]
       }
     },
     "values": {
@@ -147,14 +155,37 @@
     },
     "memory_class": {
       "enum": [
-        "streaming",
-        "blocking_spilling",
-        "blocking_non_spilling"
+        "fixed",
+        "spilling",
+        "non_spilling"
       ]
     }
   },
   "additionalProperties": false,
   "$defs": {
+    "members_without_secret": {
+      "properties": {
+        "items": {
+          "$ref": "#/$defs/without_secret"
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/without_secret"
+        }
+      }
+    },
+    "without_secret": {
+      "not": {
+        "required": [
+          "format"
+        ],
+        "properties": {
+          "format": {
+            "const": "secret"
+          }
+        }
+      },
+      "$ref": "#/$defs/members_without_secret"
+    },
     "input_port": {
       "type": "object",
       "required": [
