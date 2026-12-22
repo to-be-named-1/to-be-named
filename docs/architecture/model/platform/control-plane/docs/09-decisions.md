@@ -72,6 +72,9 @@
 | [D80]({workspace}/decisions/Platform#80) | Contracts read from node code that hold no class of a port's data, and eager ports that take only `ArrowStream` |
 | [D81]({workspace}/decisions/Platform#81) | Files identified by size and revision, each dataset's choice of what a failed read check does, runs held on flagged versions, outputs of runs that proceeded on altered content kept out of the cache, and restore and accept as offered jobs |
 | [D82]({workspace}/decisions/Platform#82) | Memory classes stated by node types, required in their documents and set for code nodes |
-| [D83]({workspace}/decisions/Platform#83) | Boundaries that stream or are held in memory, and boundaries held so that a unit fits its ceiling |
-| [D84]({workspace}/decisions/Platform#84) | Units sized from the limits of the engines running together, stated limits never raised, each engine's budget in the execution part, and escalation of resource exhaustion with each attempt's allocation recorded |
+| [D83]({workspace}/decisions/Platform#83) | Boundaries that stream or are held by the runtime |
+| [D84]({workspace}/decisions/Platform#84) | Units sized from the limits of their components, stated limits never raised, each engine's budget in the execution part, and escalation of resource exhaustion with each attempt's allocation recorded |
 | [D85]({workspace}/decisions/Platform#85) | Implementations of types that name a hub checked for `open` across documents |
+| [D86]({workspace}/decisions/Platform#86) | Each unit's memory limit computed from its components' budgets with an overhead and the sampler's margin, one CPU count per unit, escalation to a stated minimum, and the pool settings behind them |
+| [D87]({workspace}/decisions/Platform#87) | Development runs whose environment binds no secret they need failed at planning, and production secrets resolved for them only through explicit bindings |
+| [D89]({workspace}/decisions/Platform#89) | In the first slice: failed read checks that only fail, workflows with run rules and conditions but no map or loops, one value for each pool setting, and leader election across replicas |

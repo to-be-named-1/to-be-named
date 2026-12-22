@@ -12,6 +12,7 @@ Amends [69. Format types and their implementations](0069-format-types-and-their-
 Amends [70. Connectors and storage kinds](0070-connectors-and-storage-kinds.md)
 Amends [74. Reading and writing tabular data](0074-reading-and-writing-tabular-data.md)
 Amends [81. File revisions and read checks](0081-file-revisions-and-read-checks.md)
+Amended by [86. Memory and CPU of a unit](0086-memory-and-cpu-of-a-unit.md)
 
 ## Context
 
@@ -34,7 +35,7 @@ How engines and eager code read and write the data of storage kinds that no engi
 - The unit's disk holds spills and item forms; no input is copied for an engine and no output is staged for upload.
 - Credentials and read checks stay in the connector and the storage layer wherever no engine reads or writes in place.
 - Writing through `encode` and reading delivered data are slower than engines writing and reading files on the unit's disk, at the figures above.
-- Delivered data and `encode`'s buffers are held in memory where copies were held on disk.
+- Delivered data and `encode`'s buffers are held in memory where copies were held on disk, each within the budget it receives ([D86](0086-memory-and-cpu-of-a-unit.md)).
 - On a store without versions, a managed file changed out of band fails every read of it in ranges, even where its owner chose to report and proceed.
 - An implementation of a type with a hub cannot be registered without `open`.
 
@@ -47,4 +48,3 @@ How engines and eager code read and write the data of storage kinds that no engi
 ## Follow-ups
 
 - Engines reading and writing engine formats through the storage layer, as an alternative to reading in place: the choice between the two, with the first storage kind that lists engines.
-- How the memory that `open` and `encode` hold is bounded and counted in a unit's request ([D84](0084-resource-limits-and-exhaustion.md)).

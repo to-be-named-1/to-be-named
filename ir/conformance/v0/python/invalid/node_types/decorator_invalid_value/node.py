@@ -1,0 +1,6 @@
+from sdk.nodes import ArrowStream, node
+
+
+@node(version=1, memory_class="spilling")
+def rollup(data: ArrowStream) -> ArrowStream:
+    return data

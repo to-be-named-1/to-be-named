@@ -1,6 +1,6 @@
-from sdk.nodes import ArrowStream, node
+from sdk.nodes import ArrowStream, MemoryClass, node
 
 
-@node(title="Roll up", memory_class="blocking_non_spilling")
+@node(title="Roll up", memory_class=MemoryClass.NON_SPILLING)
 def rollup(data: ArrowStream) -> ArrowStream:
     return data

@@ -5,3 +5,39 @@
   column: 12
   node: spark
   field: null
+- code: decorator.invalid_value
+  path: node.py
+  line: 16
+  column: 12
+  node: quoted
+  field: null
+- code: decorator.invalid_value
+  path: node.py
+  line: 21
+  column: 12
+  node: listed
+  field: null
+- code: decorator.invalid_value
+  path: node.py
+  line: 26
+  column: 11
+  node: unknown
+  field: null
+- code: decorator.invalid_value
+  path: node.py
+  line: 30
+  column: 12
+  node: unimported
+  field: null
+- code: decorator.invalid_value
+  path: node.py
+  line: 39
+  column: 12
+  node: framed
+  field: null
+- code: decorator.invalid_value
+  path: own_enum.py
+  line: 10
+  column: 12
+  node: own
+  field: null

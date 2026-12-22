@@ -67,7 +67,7 @@ A single partition an order of magnitude larger than its peers determines the ru
 
 When an execution unit is terminated for exceeding its memory allocation, retrying once at a higher memory tier and recording the escalation is preferable to failing the run outright.
 
-- **Outcome.** On by default for limits the platform chose: a retry raises every platform-chosen limit of the exhausted resource once, at double, with a retry count of its own, up to the pool's ceilings, the factor and count being pool settings; stated limits are never raised. Each attempt records its allocation and why it was escalated, so usage stays attributed per attempt. See [D84]({workspace}/decisions/Platform#84).
+- **Outcome.** On by default for limits the platform chose: a retry raises every platform-chosen limit of the exhausted resource once, to the larger of double and any minimum a refusal stated, with a retry count of its own, up to the pool's ceilings, the factor and count being pool settings; stated limits are never raised. Each attempt records its allocation and why it was escalated, so usage stays attributed per attempt. See [D84]({workspace}/decisions/Platform#84) and [D86]({workspace}/decisions/Platform#86).
 
 **Data lifecycle · to settle before the model hardens**
 
@@ -222,6 +222,14 @@ Third-party plugins provide node types, format types and their implementations (
 Expressions inside a loop may reference `loop.index`, `loop.carried.<name>` and the current iteration's value outputs ([D41]({workspace}/decisions/Platform#41), [D46]({workspace}/decisions/Platform#46)). `loop` is a reserved word in CEL, and cel-go 0.32.0 rejects it as a variable name, so such expressions cannot compile as decided.
 
 - **To settle.** A root name for the loop scope that CEL accepts, such as `iteration`, settled with the expression environment of the IR specification, with [D41]({workspace}/decisions/Platform#41) and [D46]({workspace}/decisions/Platform#46) amended in place.
+
+### S28 · Dialect differences before pushdown
+
+**Status:** Open
+
+The spike of [D27]({workspace}/decisions/Platform#27) compiled the candidate built-in nodes for Postgres and Snowflake and ran them on small data; execution against warehouses follows pushdown ([D29]({workspace}/decisions/Platform#29)). [D25]({workspace}/decisions/Platform#25) asks the same node to give the same answer on every engine, and a node declares a dialect unsupported where Ibis does not support an operation on it ([D27]({workspace}/decisions/Platform#27)). The differences found wait here.
+
+- **To settle.** Approximate functions, such as quantiles and distinct counts, which Postgres computes exactly, against [D25]({workspace}/decisions/Platform#25)'s same answer. Who installs the warehouse extensions a node needs, such as string similarity on Postgres. Functions missing in a dialect, such as `sha256`, `try_strptime` and `first()` on Postgres and `lgamma` across dialects; Jaro-Winkler similarity beyond DuckDB; accent stripping that is safe for Arabic text, which only DuckDB's function gives. Ibis's `try_cast`, which compiles to a plain `CAST` for Postgres and Snowflake. Snowflake's VARIANT results and its means of integers with six decimals. The time grid of upsampling, which does not compile for Snowflake, and Ibis's `range` inside a flattening there. Ordered list collection and exploding with positions on Postgres. The dialect forms of wide pivots and of ordered collection. Samples whose seed draws other rows than DuckDB's. How each dialect orders tied rows in `NTILE`. How each dialect binds a secret that a plan reads, and whether its value reaches the warehouse's query history ([D57]({workspace}/decisions/Platform#57)).
 
 **Deployment**
 

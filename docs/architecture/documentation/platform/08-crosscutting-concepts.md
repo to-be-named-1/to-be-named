@@ -220,7 +220,7 @@ An addition is plugin work where only plugin documents, code and images change; 
 
 | Addition | Takes | What changes |
 |---|---|---|
-| A node type, in an existing language and over existing format types | Plugin work | Its document, code and image; its engines follow from its plan ([D57]({workspace}/decisions/Platform#57), [D63]({workspace}/decisions/Platform#63)) |
+| A node type, in an existing language and over existing format types | Plugin work | Its document, code and image, passing the SDK's testing module ([D88]({workspace}/decisions/Platform#88)); its engines follow from its plan ([D57]({workspace}/decisions/Platform#57), [D63]({workspace}/decisions/Platform#63)) |
 | An implementation of an existing format type | Plugin work | Its document and class, passing the type's conformance suite; administrators allow it ([D18]({workspace}/decisions/Platform#18), [D69]({workspace}/decisions/Platform#69)) |
 | A version of an implementation, such as one with a new setting | Plugin work | A new version; each artifact keeps the settings it was written with ([D18]({workspace}/decisions/Platform#18), [D69]({workspace}/decisions/Platform#69)) |
 | A connector for an existing storage kind | Plugin work | It declares the kind alike, lists engines the platform has and configures them, and passes the connectors' conformance suite; administrators allow it ([D70]({workspace}/decisions/Platform#70)) |
@@ -252,3 +252,50 @@ Engines and credential adapters belong to the platform alone: engines form a clo
 | A node type | Nothing else; it pins its image ([D57]({workspace}/decisions/Platform#57)) | — |
 
 A plugin needs installed what it refers to: a node type needs the format types its ports name, at their versions; an implementation needs its format type and a connector of one of its categories or storage kinds; a connector needs only the platform. Other publishers may publish implementations of a third party's format type, each passing its suite, and node types over it, which depend on its bundle ([D69]({workspace}/decisions/Platform#69)). How bundles and plugins are named, versioned and distributed remains open ([S26]({workspace}/documentation#7.25)).
+
+### Testing node types
+
+A node type states properties that the platform relies on but cannot derive from its code. How each property is established, what the SDK's testing module runs for every node type, and what a review of the platform's own node types adds are set out here; the rules and their reasons are in the decisions cited.
+
+#### 1 · The properties a node type states
+
+| Property | Established by |
+|---|---|
+| Tier ([D27]({workspace}/decisions/Platform#27)) | The first of the four Ibis-first tiers that expresses the node: a portable expression, an engine function, a PyArrow function, or Polars by justified exception |
+| Memory class ([D34]({workspace}/decisions/Platform#34), [D82]({workspace}/decisions/Platform#82)) | A run under a memory limit at the lowest thread count the runtime gives its engine ([D86]({workspace}/decisions/Platform#86)) |
+| Order and its sort key ([D27]({workspace}/decisions/Platform#27), [D57]({workspace}/decisions/Platform#57), [D83]({workspace}/decisions/Platform#83)) | The testing module's order check over generated data, in which the sort key's values tie ([D88]({workspace}/decisions/Platform#88)) |
+| Dialects ([D27]({workspace}/decisions/Platform#27), [CORE 1.12]({workspace}/documentation#3)) | Compiling the plan for each warehouse dialect; execution against warehouses follows pushdown ([S28]({workspace}/documentation#7.27)) |
+| Result types ([D74]({workspace}/decisions/Platform#74)) | The types the engine returns against the derived contract, which derivation reports as a note where a cast must narrow ([D57]({workspace}/decisions/Platform#57)) |
+| Inputs read twice ([D83]({workspace}/decisions/Platform#83)) | Derivation names them, and the runtime holds them |
+| Functions inside plans ([D57]({workspace}/decisions/Platform#57)) | The functions that travel with the derivation result |
+| Secrets ([D57]({workspace}/decisions/Platform#57)) | The secret parameters it names, which keep it out of the cache; credentials reach connectors ([D70]({workspace}/decisions/Platform#70)) |
+| Seed and side effects ([D57]({workspace}/decisions/Platform#57)) | The parameters the node type names |
+| Reproducibility ([D7]({workspace}/decisions/Platform#7)) | Verification alone establishes Reproducible |
+
+#### 2 · What the SDK's testing module runs
+
+The testing module provides the environment in which a node type is tested ([D79]({workspace}/decisions/Platform#79), [D88]({workspace}/decisions/Platform#88)). It generates datasets from the node type's input contracts, each column drawn from a small set of values for its type with nulls among them, and runs on them:
+
+- the order check, four runs over shuffles of one dataset compared as multisets, which reports the rows that differ;
+- a note on a node type that returns no rows on every generated dataset;
+- the conformance suites of the format types, implementations and connectors involved ([D69]({workspace}/decisions/Platform#69), [D70]({workspace}/decisions/Platform#70)).
+
+Authors add their own datasets, and hints for columns whose format or range the schema cannot give. The platform's node types pass the module's checks, or state why not, before they are published; for other authors the module is a test, never a condition of publication.
+
+#### 3 · Reviewing the platform's node types
+
+A review of the platform's own node types, such as the one the palette's design starts from ([D27]({workspace}/decisions/Platform#27)), adds to the module's checks:
+
+- the candidates and their sources, and a header naming versions, the machine and the inputs;
+- criteria and predictions written before running, misses reported as misses, and anything added after seeing data labeled as such;
+- the platform's path: compiled plans on the plain engine, and inputs delivered as Arrow streams;
+- correctness against an independently computed result;
+- memory runs in a Linux container with swap off, three interleaved rounds and one process per run, measuring the working set and spill over both input paths, a failure rerun before it is classified;
+- other formulations of a node compared with its own;
+- every dialect compiled, execution waiting for pushdown;
+- every conclusion paired with documentation or source at the pinned version, never with a test alone;
+- findings against the record raised for decision, open questions listed, and the scripts archived with an index.
+
+#### 4 · Where results go
+
+A node type's stated properties go into its document ([D57]({workspace}/decisions/Platform#57)). Rules for writing nodes, such as the forms that spill, go to the design of the palette ([D27]({workspace}/decisions/Platform#27)). A finding that contradicts the record is raised for decision before anything changes.

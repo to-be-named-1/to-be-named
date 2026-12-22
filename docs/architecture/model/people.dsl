@@ -17,7 +17,7 @@ operator = person "Operator" "Triggers, backfills, pauses and cancels runs and m
 projectMaintainer = person "Project maintainer" "Manages a project's settings, environment bindings and membership, approves changes to governed fields and deploys." {
     properties {
         "roles" "Maintainer"
-        "decisions" "D41, D45, D47, D50, D81"
+        "decisions" "D41, D45, D47, D50, D81, D87"
     }
 }
 
@@ -31,7 +31,7 @@ datasetOwner = person "Dataset owner" "Sets a dataset's contract, classification
 tenantAdmin = person "Tenant administrator" "Manages members, service accounts, projects, agent pools, connections, storage targets, catalogs, quotas and fair-share weights." {
     properties {
         "roles" "Admin"
-        "decisions" "D18, D34, D43, D45, D47, D50, D84"
+        "decisions" "D18, D34, D43, D45, D47, D50, D84, D86"
     }
 }
 

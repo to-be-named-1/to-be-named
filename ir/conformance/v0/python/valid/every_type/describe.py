@@ -2,10 +2,10 @@ from collections.abc import Mapping, Sequence
 from datetime import date, datetime, timedelta
 from typing import Annotated, Literal
 
-from sdk.nodes import ArrowStream, Minimum, node
+from sdk.nodes import ArrowStream, MemoryClass, Minimum, node
 
 
-@node(version=1, memory_class="blocking_non_spilling")
+@node(version=1, plan=None, gpu=None, memory_class=MemoryClass.NON_SPILLING)
 def describe(
     data: ArrowStream,
     *,

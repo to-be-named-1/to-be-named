@@ -2,6 +2,6 @@
 - code: decorator.dialects_not_allowed
   path: node.py
   line: 12
-  column: 22
+  column: 25
   node: lazy
   field: null

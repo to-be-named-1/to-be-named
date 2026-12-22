@@ -23,7 +23,7 @@ An item blocks the start of development only if the first code would build it in
 - Bytes and the format type's size measures per partition on every manifest, and capacity ceilings per backend ([D34]({workspace}/decisions/Platform#34), [D69]({workspace}/decisions/Platform#69))
 - Commentable IR collections keyed by stable identifier, partition keys stored as columns in managed tabular data, and agent identity checked as possession of the enrollment and replica keys ([D44]({workspace}/decisions/Platform#44), [D64]({workspace}/decisions/Platform#64))
 - Row-level security enabled and forced on every table, the tenant in every unique constraint and foreign key, owner, application and system database roles, a permission annotation on every API method, clearance on memberships, and drafts held apart from committed definitions ([D45]({workspace}/decisions/Platform#45))
-- An execution-mode field and declared carried state on loop frames, and the loop scope in expressions ([D46]({workspace}/decisions/Platform#46))
+- Room for loop frames and their iterations in the persisted schema, and `loop` reserved in expressions; the loop frame's shape in the IR follows with loops ([D46]({workspace}/decisions/Platform#46), [D89]({workspace}/decisions/Platform#89))
 - The tenant on every agent message and agent internals keyed by tenant ([D43]({workspace}/decisions/Platform#43))
 - A leader epoch row, a unique key per workflow, trigger and logical interval for scheduled runs, and uncompressed sizes among manifest statistics ([D47]({workspace}/decisions/Platform#47))
 - Phase, sub-state and outcome columns with their check constraints, the held attempt outcome, timestamps per key transition, write leases held by task runs, and outbox rows per event and handler carrying an ordering key and aggregate version ([D48]({workspace}/decisions/Platform#48))
@@ -46,7 +46,6 @@ An item blocks the start of development only if the first code would build it in
 
 | Item | Settled before |
 |---|---|
-| Ibis spike ([D27]({workspace}/decisions/Platform#27)) | Any built-in relational node other than `filter`, a portable Ibis expression, or palette design |
 | Iceberg interoperability spike ([D44]({workspace}/decisions/Platform#44)) | Implementing the Iceberg projection |
 | Minimal long-running execution ([D12]({workspace}/decisions/Platform#12)) | Declaring the execution model settled; an early milestone |
 | Authentication and identity provider | Multi-user interface work |

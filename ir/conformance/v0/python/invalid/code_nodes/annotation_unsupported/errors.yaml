@@ -5,3 +5,15 @@
   column: 41
   node: listed
   field: names
+- code: annotation.unsupported
+  path: node.py
+  line: 17
+  column: 39
+  node: bare
+  field: token
+- code: annotation.unsupported
+  path: node.py
+  line: 23
+  column: 12
+  node: returned
+  field: token

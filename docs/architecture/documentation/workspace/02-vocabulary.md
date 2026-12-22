@@ -38,8 +38,10 @@ Terms used throughout that are not given their own entry in the key terms below.
 | Pushdown | Running a relational node inside the warehouse that holds its inputs, instead of extracting the data. |
 | Extraction cap | A configurable limit on data extracted from a warehouse; exceeding it stops the plan and asks the author. |
 | Single-node guideline | A threshold beyond which work is flagged as exceeding in-process capacity. Made concrete as the planner's capacity check ([D34]({workspace}/decisions/Platform#34)). |
-| Memory class | A node's memory behavior: streaming, blocking and spilling, or blocking and non-spilling; stated by its node type, blocking and non-spilling for a code node, and refined by measurement ([D34]({workspace}/decisions/Platform#34), [D82]({workspace}/decisions/Platform#82)). |
-| Memory overhead | Memory a node's code holds outside any engine regardless of its data, which a unit's request adds to the limits of its engines ([D84]({workspace}/decisions/Platform#84)). |
+| Memory class | A node's memory behavior, named by what grows with its data: `fixed`, nothing; `spilling`, its disk, while its memory stays near a limit; `non_spilling`, its memory. Stated by its node type, `non_spilling` for a code node, and refined by measurement ([D34]({workspace}/decisions/Platform#34), [D82]({workspace}/decisions/Platform#82)). |
+| Memory overhead | Memory a node's code holds outside any engine regardless of its data, which a unit's request adds to the budgets of its components ([D84]({workspace}/decisions/Platform#84)). |
+| Headroom | The part of a unit's memory request for memory that no component counts, a share of the components' budgets with a minimum, both pool settings ([D86]({workspace}/decisions/Platform#86)). |
+| Unit makeup | What a unit's calibration history is kept for: its workflow, the nodes it runs, the node-type version of each, its image and its CPU count; parameter values and input sizes are recorded with each measurement ([D47]({workspace}/decisions/Platform#47)). |
 | Revision | A file's change token on its storage kind, such as an S3 entity tag or a filesystem's modification time; with its size it identifies a file's content ([D81]({workspace}/decisions/Platform#81)). |
 | Repartition step | A unit that rewrites data hash-bucketed by a key, so that a node can fan out by a key other than the input's partitioning. |
 | Conformance matrix | Built-in relational nodes × engines (DuckDB, Postgres, Snowflake); each cell is a fixture suite checking that the node gives the same answer on that engine. |

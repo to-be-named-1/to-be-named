@@ -5,3 +5,9 @@
   column: 2
   node: rollup
   field: null
+- code: decorator.missing_argument
+  path: node.py
+  line: 9
+  column: 2
+  node: unstated
+  field: null
