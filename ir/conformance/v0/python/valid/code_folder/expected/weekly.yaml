@@ -1,0 +1,25 @@
+# The document that weekly:weekly produces.
+ir_version: 0
+kind: node_type
+name: weekly
+version: 1
+language: python
+image: platform-base
+entry_point: weekly:weekly
+modes:
+- batch
+inputs:
+  data:
+    type: tabular
+outputs:
+  data:
+    type: tabular
+params:
+  unit:
+    type: string
+    enum:
+    - day
+    - week
+    default: week
+gpu: supported
+memory_class: non_spilling

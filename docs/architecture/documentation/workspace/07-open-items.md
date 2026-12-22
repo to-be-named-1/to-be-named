@@ -223,6 +223,14 @@ Expressions inside a loop may reference `loop.index`, `loop.carried.<name>` and 
 
 - **To settle.** A root name for the loop scope that CEL accepts, such as `iteration`, settled with the expression environment of the IR specification, with [D41]({workspace}/decisions/Platform#41) and [D46]({workspace}/decisions/Platform#46) amended in place.
 
+### S28 · Dialect differences before pushdown
+
+**Status:** Open
+
+The spike of [D27]({workspace}/decisions/Platform#27) compiled the candidate built-in nodes for Postgres and Snowflake and ran them on small data; execution against warehouses follows pushdown ([D29]({workspace}/decisions/Platform#29)). [D25]({workspace}/decisions/Platform#25) asks the same node to give the same answer on every engine, and a node declares a dialect unsupported where Ibis does not support an operation on it ([D27]({workspace}/decisions/Platform#27)). The differences found wait here.
+
+- **To settle.** Approximate functions, such as quantiles and distinct counts, which Postgres computes exactly, against [D25]({workspace}/decisions/Platform#25)'s same answer. Who installs the warehouse extensions a node needs, such as string similarity on Postgres. Functions missing in a dialect, such as `sha256`, `try_strptime` and `first()` on Postgres and `lgamma` across dialects; Jaro-Winkler similarity beyond DuckDB; accent stripping that is safe for Arabic text, which only DuckDB's function gives. Ibis's `try_cast`, which compiles to a plain `CAST` for Postgres and Snowflake. Snowflake's VARIANT results and its means of integers with six decimals. The time grid of upsampling, which does not compile for Snowflake, and Ibis's `range` inside a flattening there. Ordered list collection and exploding with positions on Postgres. The dialect forms of wide pivots and of ordered collection. Samples whose seed draws other rows than DuckDB's. How each dialect orders tied rows in `NTILE`. How each dialect binds a secret that a plan reads, and whether its value reaches the warehouse's query history ([D57]({workspace}/decisions/Platform#57)).
+
 **Deployment**
 
 ### S25 · Single-machine object storage

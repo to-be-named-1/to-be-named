@@ -29,6 +29,10 @@ params:
   token:
     type: string
     format: secret
+  salt:
+    type: string
+    format: secret
+    title: Hash salt
   batch:
     type: integer
     minimum: 1
@@ -50,4 +54,4 @@ side_effects:
   target: target
 gpu: none
 memory_overhead: 512Mi
-memory_class: streaming
+memory_class: fixed

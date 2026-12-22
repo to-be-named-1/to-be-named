@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import Annotated
 
 import polars as pl
-from sdk.nodes import Column, ColumnSelector, Grouping, Order, node
+from sdk.nodes import Column, ColumnSelector, Grouping, MemoryClass, Order, Plan, node
 
 
 @dataclass(frozen=True)
@@ -12,11 +12,11 @@ class Balances:
 
 
 @node(
-    plan="polars",
+    plan=Plan.POLARS,
     version=1,
     title="Running balance with a cap",
     tags=["running_total", "finance"],
-    memory_class="blocking_spilling",
+    memory_class=MemoryClass.SPILLING,
 )
 def capped_balance(
     movements: pl.LazyFrame,

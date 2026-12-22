@@ -43,4 +43,4 @@ values:
     type: object
     additionalProperties:
       type: integer
-memory_class: blocking_spilling
+memory_class: spilling

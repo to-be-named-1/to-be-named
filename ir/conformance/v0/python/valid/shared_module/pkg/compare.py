@@ -1,9 +1,9 @@
 import ibis
 import pkg.common
 from pkg.common import Operator
-from sdk.nodes import node
+from sdk.nodes import MemoryClass, Plan, node
 
 
-@node(plan="ibis", version=1, memory_class="streaming")
+@node(plan=Plan.IBIS, version=1, memory_class=MemoryClass.FIXED)
 def compare(data: ibis.Table, *, operator: Operator = "lt", strict: pkg.common.Strict = "gt") -> pkg.common.Compared:
     return pkg.common.Compared(data, data.count())

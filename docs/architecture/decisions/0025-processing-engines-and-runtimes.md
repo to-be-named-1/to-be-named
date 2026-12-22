@@ -55,4 +55,4 @@ The runtime is a property of the node type. Built-in relational nodes are define
 
 ## Follow-ups
 
-- Spark, Flink and Ray against customer-operated clusters. Identification of the Polars exceptions through the [D27](0027-ibis-for-relational-node-definitions.md) spike, before the palette is designed.
+- Spark, Flink and Ray against customer-operated clusters.

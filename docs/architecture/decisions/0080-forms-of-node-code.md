@@ -33,7 +33,7 @@ What node code receives and returns, for each kind of code, and how the SDK and 
 
 ## Consequences
 
-- Eager code can stream, so its memory class can be streaming, and the runtime never holds an input whole for it.
+- Eager code can stream, so its memory class can be `fixed`, and the runtime never holds an input whole for it.
 - A type checker checks eager code's annotations, and node code depends on no library's classes to receive data; it converts with any library that reads an Arrow C stream.
 - A second read fails at once instead of returning no rows.
 - Eager code returns any library's frame or result, since each exports the stream.

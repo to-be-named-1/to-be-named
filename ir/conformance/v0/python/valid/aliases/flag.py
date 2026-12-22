@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     import polars as pl
 
 
-@s.node(plan="polars", version=1, memory_class="streaming")
+@s.node(plan=s.Plan.POLARS, version=1, memory_class=s.MemoryClass.FIXED)
 def flag(
     rows: pl.LazyFrame,
     *,

@@ -9,10 +9,11 @@ import datetime
 import re
 from collections.abc import Iterable
 from dataclasses import MISSING, dataclass, field
+from enum import StrEnum
 from pathlib import Path, PurePosixPath
 from typing import Any, Literal, cast, overload
 
-from ir.reader.contract import CodeNodeContract, Input, Json, NodeTypeContract, Output
+from ir.reader.contract import CodeNodeContract, Gpu, Input, Json, MemoryClass, NodeTypeContract, Output, Plan
 from ir.reader.errors import Code, ContractError, Diagnostic
 
 _IDENTIFIER = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
@@ -47,6 +48,7 @@ _KNOWN = {
     "sdk.nodes.ArrowStream": "arrow_stream",
     "sdk.nodes.node": "node",
     "sdk.nodes.Value": "Value",
+    "sdk.nodes.SecretHandle": "SecretHandle",
     **{
         f"sdk.nodes.{marker}": marker
         for marker in (
@@ -67,8 +69,8 @@ _PRIMITIVES = {
 # The table classes a reader recognizes. Eager code takes and returns only ArrowStream; the classes of Arrow,
 # Polars and pandas are recognized so that a reader can reject them on an eager port, naming ArrowStream.
 type _TableClass = Literal["ibis", "polars_lazy", "arrow_stream", "arrow", "polars_frame", "pandas"]
-_TABLES_OF_PLAN = {"ibis": ("ibis",), "polars": ("polars_lazy",), None: ("arrow_stream",)}
-_PLAN_NAMES = {"ibis": "an Ibis plan", "polars": "a Polars plan"}
+_TABLES_OF_PLAN = {Plan.IBIS: ("ibis",), Plan.POLARS: ("polars_lazy",), None: ("arrow_stream",)}
+_PLAN_NAMES = {Plan.IBIS: "an Ibis plan", Plan.POLARS: "a Polars plan"}
 _TABLE_NAMES = {
     "ibis": "ibis.Table",
     "polars_lazy": "polars.LazyFrame",
@@ -81,6 +83,8 @@ _CONSTRAINTS = ("Minimum", "Maximum", "Pattern", "Title")
 _FORMATS = ("Column", "ColumnSelector", "Binding", "Secret")
 _ROLES = ("Grouping", "Order", "Seed", "SideEffectTarget")
 _DECORATOR_ARGUMENTS = ("plan", "version", "title", "tags", "gpu", "memory_class", "memory_overhead", "dialects")
+# Decorator arguments written as members of the SDK's enums, such as MemoryClass.SPILLING, never as strings.
+_VOCABULARIES: dict[str, type[StrEnum]] = {"plan": Plan, "gpu": Gpu, "memory_class": MemoryClass}
 # Decorator arguments that only node types state, named like the fields only a node type's contract holds.
 _NODE_TYPE_ONLY = frozenset(f.name for f in NodeTypeContract.own_fields())
 
@@ -269,9 +273,34 @@ class _NoneType:
     pass
 
 
+@dataclass(frozen=True)
+class _SecretHandle:
+    pass
+
+
 type _Type = (
-    _Primitive | _Literal | _Sequence | _Mapping | _Table | _Optional | _Value | _Annotated | _Class | _NoneType
+    _Primitive
+    | _Literal
+    | _Sequence
+    | _Mapping
+    | _Table
+    | _Optional
+    | _Value
+    | _Annotated
+    | _Class
+    | _NoneType
+    | _SecretHandle
 )
+
+
+# A plan argument that is written but cannot be read. Checks that depend on the plan are skipped, rather than
+# made as if the node ran eager code, which would ask for tables of another kind.
+@dataclass(frozen=True)
+class _UnreadPlan:
+    pass
+
+
+type _PlanRead = Plan | None | _UnreadPlan
 
 
 @dataclass
@@ -554,6 +583,8 @@ class _Reader:
         kind = self.known(symbol)
         if kind in _PRIMITIVES:
             return _Primitive(kind)
+        if kind == "SecretHandle":
+            return _SecretHandle()
         if kind in _TABLE_NAMES:
             return _Table(cast(_TableClass, kind))
         match symbol:
@@ -763,15 +794,16 @@ class _Reader:
     ) -> CodeNodeContract | None:
         """Read one node function into its contract, or None when any error is found in it.
 
-        Example: `@node(version=1, memory_class="streaming") def combine(main: ArrowStream) -> ArrowStream` ->
-        NodeTypeContract(function="combine", version=1, memory_class="streaming", inputs={"main": Input()},
-        outputs={"data": Output()}).
+        Example: `@node(version=1, memory_class=MemoryClass.FIXED) def combine(main: ArrowStream) -> ArrowStream`
+        -> NodeTypeContract(function="combine", version=1, memory_class=MemoryClass.FIXED,
+        inputs={"main": Input()}, outputs={"data": Output()}).
         """
         start = len(self.diagnostics)
         if not _is_identifier(function.name):
             self.report(scope, function, Code.NAME_INVALID, f"{function.name} is not an identifier of the IR")
-        options = self._decorator_options(scope, decorator)
-        plan = options.get("plan")
+        options = self._decorator_options(scope, module, decorator)
+        written = {keyword.arg for keyword in decorator.keywords if not _is_none(keyword.value)}
+        plan: _PlanRead = options.get("plan", _UnreadPlan() if "plan" in written else None)
         description, arg_descriptions = _docstring(ast.get_docstring(function))
 
         arguments = function.args
@@ -801,9 +833,12 @@ class _Reader:
         outputs, values = self._outputs(scope, module, function, plan)
         own: dict[str, Any] = {}
         if self.kind == "node_type":
+            # An argument that is written but invalid has been reported already, so it is not reported as missing.
             for own_field in NodeTypeContract.own_fields():
                 if own_field.name in options:
                     own[own_field.name] = options[own_field.name]
+                elif own_field.name in written:
+                    continue
                 elif own_field.default is MISSING and own_field.default_factory is MISSING:
                     message = f"a node type states {own_field.name}="
                     self.report(scope, decorator, Code.DECORATOR_MISSING_ARGUMENT, message)
@@ -815,7 +850,7 @@ class _Reader:
             language="python",
             module=module.name,
             function=function.name,
-            plan=plan,
+            plan=options.get("plan"),
             title=options.get("title"),
             description=description,
             tags=tuple(options.get("tags", ())),
@@ -832,10 +867,10 @@ class _Reader:
             side_effect_target=roles.get("SideEffectTarget"),
         )
 
-    def _decorator_options(self, scope: _Scope, decorator: ast.Call) -> dict[str, Any]:
-        """Read the node decorator's keyword arguments into checked literal values.
+    def _decorator_options(self, scope: _Scope, module: _Module, decorator: ast.Call) -> dict[str, Any]:
+        """Read the node decorator's keyword arguments into checked literal values and enum members.
 
-        Example: `node(plan="ibis", tags=("joins",))` -> {"plan": "ibis", "tags": ["joins"]}.
+        Example: `node(plan=Plan.IBIS, tags=("joins",))` -> {"plan": Plan.IBIS, "tags": ["joins"]}.
         """
         options: dict[str, Any] = {}
         for argument in decorator.args:
@@ -847,7 +882,15 @@ class _Reader:
             if keyword.arg not in _DECORATOR_ARGUMENTS:
                 self.report(scope, keyword, Code.DECORATOR_UNKNOWN_ARGUMENT, f"node has no argument {keyword.arg}")
                 continue
+            if _is_none(keyword.value):
+                # None is each argument's default in the decorator, so it reads as the argument left out.
+                continue
             if self.kind == "code_node" and keyword.arg in _NODE_TYPE_ONLY:
+                continue
+            if keyword.arg in _VOCABULARIES:
+                member = self._member(scope, module, keyword.arg, keyword.value)
+                if member is not None:
+                    options[keyword.arg] = member
                 continue
             try:
                 value = ast.literal_eval(keyword.value)
@@ -860,13 +903,38 @@ class _Reader:
                 self.report(scope, keyword.value, Code.DECORATOR_INVALID_VALUE, problem)
                 continue
             options[keyword.arg] = list(value) if isinstance(value, tuple) else value
-        if options.get("dialects") and options.get("plan") != "ibis":
+        plan_unread = "plan" not in options and any(
+            keyword.arg == "plan" and not _is_none(keyword.value) for keyword in decorator.keywords
+        )
+        if options.get("dialects") and options.get("plan") != Plan.IBIS and not plan_unread:
             at = next(k for k in decorator.keywords if k.arg == "dialects")
             self.report(scope, at, Code.DECORATOR_DIALECTS_NOT_ALLOWED, "only an Ibis plan lists dialects")
         return options
 
+    def _member(self, scope: _Scope, module: _Module, argument: str, expression: ast.expr) -> StrEnum | None:
+        """Read a decorator argument written as a member of the SDK's enum for it, statically.
+
+        Example: `MemoryClass.SPILLING` after `from sdk.nodes import MemoryClass` -> MemoryClass.SPILLING;
+        `"spilling"` -> None, with decorator.invalid_value.
+        """
+        vocabulary = _VOCABULARIES[argument]
+        prefix = f"sdk.nodes.{vocabulary.__name__}."
+        if isinstance(expression, ast.Name | ast.Attribute):
+            # A name that does not resolve is reported as a wrong value of the argument, not as an annotation.
+            mark = len(self.diagnostics)
+            symbol = self.resolve(scope, module, expression, ())
+            del self.diagnostics[mark:]
+            if isinstance(symbol, _Known) and symbol.path.startswith(prefix):
+                name = symbol.path.removeprefix(prefix)
+                if name in vocabulary.__members__:
+                    return vocabulary[name]
+        members = [f"{vocabulary.__name__}.{name}" for name in vocabulary.__members__]
+        message = f"{argument} is {', '.join(members[:-1])} or {members[-1]}"
+        self.report(scope, expression, Code.DECORATOR_INVALID_VALUE, message)
+        return None
+
     def _input(
-        self, scope: _Scope, module: _Module, argument: ast.arg, default: ast.expr | None, plan: str | None
+        self, scope: _Scope, module: _Module, argument: ast.arg, default: ast.expr | None, plan: _PlanRead
     ) -> Input | None:
         """Read a parameter before `*` into an input port.
 
@@ -902,7 +970,7 @@ class _Reader:
                 message = "a parameter before * is an input, annotated with a table type"
                 self.report(scope, argument.annotation, Code.INPUT_NOT_TABLE, message)
                 return None
-        if table.kind not in _TABLES_OF_PLAN[plan]:
+        if not isinstance(plan, _UnreadPlan) and table.kind not in _TABLES_OF_PLAN[plan]:
             self.report(scope, argument.annotation, Code.INPUT_WRONG_TABLE_TYPE, _table_message(plan))
             return None
         return Input(optional=optional, many=many)
@@ -935,7 +1003,14 @@ class _Reader:
         if _holds_table(kind):
             self.report(scope, at, Code.PARAMETER_TABLE_TYPE, "a table type marks an input, which comes before *")
             return None
-        schema = self._schema(scope, at, kind, nested=False)
+        if isinstance(kind, _SecretHandle):
+            if not any(marker.kind == "Secret" for marker in markers):
+                message = "a SecretHandle parameter is annotated Annotated[SecretHandle, Secret()]"
+                self.report(scope, at, Code.ANNOTATION_UNSUPPORTED, message)
+                return None
+            schema: dict[str, Json] | None = {"type": "string"}
+        else:
+            schema = self._schema(scope, at, kind, nested=False)
         if schema is None:
             return None
         if not self._apply_markers(scope, kind, markers, schema, inputs):
@@ -1057,6 +1132,9 @@ class _Reader:
         if kind == _Primitive("datetime"):
             self.report(scope, default, Code.DEFAULT_NOT_ALLOWED, "a date-time parameter has no default")
             return _MISSING
+        if kind == _SecretHandle():
+            self.report(scope, default, Code.DEFAULT_NOT_ALLOWED, "a secret parameter has no default")
+            return _MISSING
         if kind in (_Primitive("date"), _Primitive("timedelta")):
             expected = "date" if kind == _Primitive("date") else "timedelta"
             if isinstance(default, ast.Call) and self.known(self.resolve(scope, module, default.func, ())) == expected:
@@ -1084,7 +1162,7 @@ class _Reader:
         return _json(value)
 
     def _outputs(
-        self, scope: _Scope, module: _Module, function: ast.FunctionDef, plan: str | None
+        self, scope: _Scope, module: _Module, function: ast.FunctionDef, plan: _PlanRead
     ) -> tuple[dict[str, Output], dict[str, dict[str, Json]]]:
         """Read a node's return annotation into its output ports and value outputs.
 
@@ -1100,7 +1178,7 @@ class _Reader:
             case _NoneType():
                 return {}, {}
             case _Table(kind=table):
-                if table not in _TABLES_OF_PLAN[plan]:
+                if not isinstance(plan, _UnreadPlan) and table not in _TABLES_OF_PLAN[plan]:
                     self.report(scope, function.returns, Code.OUTPUT_WRONG_TABLE_TYPE, _table_message(plan))
                 return {"data": Output()}, {}
             case _Class(module=class_module, node=node):
@@ -1111,7 +1189,7 @@ class _Reader:
                 return {}, {}
 
     def _output_class(
-        self, scope: _Scope, module: _Module, node: ast.ClassDef, plan: str | None
+        self, scope: _Scope, module: _Module, node: ast.ClassDef, plan: _PlanRead
     ) -> tuple[dict[str, Output], dict[str, dict[str, Json]]]:
         """Read the frozen dataclass a node returns into its output ports and value outputs.
 
@@ -1140,7 +1218,7 @@ class _Reader:
                 case None:
                     continue
                 case _Table(kind=table):
-                    if table not in _TABLES_OF_PLAN[plan]:
+                    if not isinstance(plan, _UnreadPlan) and table not in _TABLES_OF_PLAN[plan]:
                         message = _table_message(plan)
                         self.report(field_scope, statement.annotation, Code.OUTPUT_WRONG_TABLE_TYPE, message)
                     outputs[name] = Output()
@@ -1190,7 +1268,7 @@ _MARKER_TARGETS = {
     "Column": "a str parameter",
     "ColumnSelector": "a Sequence[str] parameter",
     "Binding": "a str parameter",
-    "Secret": "a str parameter",
+    "Secret": "a SecretHandle parameter",
 }
 _ROLE_TARGETS = {
     "Grouping": "a Column or ColumnSelector parameter",
@@ -1204,8 +1282,10 @@ def _marker_fits(marker: str, kind: _Type) -> bool:
     match marker:
         case "Minimum" | "Maximum":
             return kind in (_Primitive("int"), _Primitive("float"))
-        case "Pattern" | "Column" | "Binding" | "Secret":
+        case "Pattern" | "Column" | "Binding":
             return kind == _Primitive("str")
+        case "Secret":
+            return kind == _SecretHandle()
         case "ColumnSelector":
             return kind == _Sequence(_Primitive("str"))
         case _:
@@ -1232,7 +1312,7 @@ def _holds_table(kind: _Type) -> bool:
             return False
 
 
-def _table_message(plan: str | None) -> str:
+def _table_message(plan: Plan | None) -> str:
     allowed = " or ".join(_TABLE_NAMES[k] for k in _TABLES_OF_PLAN[plan])
     return f"{_PLAN_NAMES[plan] if plan else 'eager code'} takes and returns {allowed}"
 
@@ -1247,6 +1327,10 @@ def _is_identifier(name: str) -> bool:
     return bool(_IDENTIFIER.match(name)) and name not in _NOT_IDENTIFIERS
 
 
+def _is_none(expression: ast.expr) -> bool:
+    return isinstance(expression, ast.Constant) and expression.value is None
+
+
 def _literal_or_none(expression: ast.expr) -> Any:
     try:
         return ast.literal_eval(expression)
@@ -1256,8 +1340,6 @@ def _literal_or_none(expression: ast.expr) -> Any:
 
 def _decorator_problem(argument: str, value: Any) -> str | None:
     match argument:
-        case "plan":
-            return None if value in ("ibis", "polars") else 'plan is "ibis" or "polars"'
         case "version":
             ok = isinstance(value, int) and not isinstance(value, bool) and value >= 1
             return None if ok else "version is an integer of at least 1"
@@ -1267,11 +1349,6 @@ def _decorator_problem(argument: str, value: Any) -> str | None:
             if not isinstance(value, list | tuple) or not all(isinstance(t, str) and _is_identifier(t) for t in value):
                 return "tags is a list of identifiers"
             return None if len(set(value)) == len(value) else "tags are distinct"
-        case "gpu":
-            return None if value in ("none", "supported", "required") else 'gpu is "none", "supported" or "required"'
-        case "memory_class":
-            ok = value in ("streaming", "blocking_spilling", "blocking_non_spilling")
-            return None if ok else 'memory_class is "streaming", "blocking_spilling" or "blocking_non_spilling"'
         case "memory_overhead":
             ok = isinstance(value, str) and bool(_MEMORY_QUANTITY.match(value))
             return None if ok else 'memory_overhead is a quantity such as "1Gi"'

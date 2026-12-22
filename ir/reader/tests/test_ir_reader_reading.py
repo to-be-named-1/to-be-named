@@ -5,7 +5,17 @@ from typing import Any
 import pytest
 import yaml
 
-from ir.reader import DOCUMENT_FIELDS, Code, CodeNodeContract, ContractError, Diagnostic, Kind, NodeTypeContract, read
+from ir.reader import (
+    DOCUMENT_FIELDS,
+    Code,
+    CodeNodeContract,
+    ContractError,
+    Diagnostic,
+    Kind,
+    MemoryClass,
+    NodeTypeContract,
+    read,
+)
 
 CORPUS = Path(__file__).parents[2] / "conformance/v0/python"
 VALID = sorted(path for path in (CORPUS / "valid").iterdir() if path.is_dir())
@@ -97,12 +107,32 @@ def test_names_arrow_stream_when_eager_code_takes_a_library_table(tmp_path: Path
 
 def test_reads_no_memory_class_for_a_code_node(tmp_path: Path) -> None:
     (tmp_path / "node.py").write_text(
-        'from sdk.nodes import node\n\n\n@node(memory_class="streaming")\ndef pick() -> None: ...\n'
+        "from sdk.nodes import MemoryClass, node\n\n\n@node(memory_class=MemoryClass.FIXED)\ndef pick() -> None: ...\n"
     )
 
     (contract,) = read(tmp_path, kind="code_node").checked()
 
     assert "memory_class" not in contract.mapping()
+
+
+def test_reads_a_memory_class_as_its_enum_member(tmp_path: Path) -> None:
+    (tmp_path / "node.py").write_text(
+        "from sdk.nodes import MemoryClass, node\n\n\n@node(version=1, memory_class=MemoryClass.SPILLING)\n"
+        "def pick() -> None: ...\n"
+    )
+
+    (contract,) = read(tmp_path, kind="node_type").checked()
+
+    assert contract.memory_class is MemoryClass.SPILLING
+
+
+def test_names_the_enum_members_when_a_string_is_written(tmp_path: Path) -> None:
+    (tmp_path / "node.py").write_text('from sdk.nodes import node\n\n\n@node(plan="ibis")\ndef pick() -> None: ...\n')
+
+    (diagnostic,) = read(tmp_path, kind="code_node").diagnostics
+
+    assert diagnostic.code == Code.DECORATOR_INVALID_VALUE
+    assert diagnostic.message == "plan is Plan.IBIS or Plan.POLARS"
 
 
 def test_only_node_types_hold_what_only_node_types_state() -> None:

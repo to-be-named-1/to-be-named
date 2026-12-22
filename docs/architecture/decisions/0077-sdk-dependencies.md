@@ -18,9 +18,9 @@ Amended by [80. Forms of node code](0080-forms-of-node-code.md)
 
 Which libraries the SDK requires, and which are optional.
 
-- **Dependencies.** The SDK depends on Arrow, DuckDB and Polars, which execution and its testing module need, and on cloudpickle, which writes and reads serialized Polars plans. Ibis remains an optional extra: only Ibis plans and SQL node types need it, to build and compile their plans ([D57](0057-node-type-contract.md)), and execution needs none of Ibis's backends. Node code that uses pandas brings pandas itself, since eager code receives its tables as Arrow C streams ([D80](0080-forms-of-node-code.md)).
+- **Dependencies.** The SDK depends on Arrow, DuckDB and Polars, which execution and its testing module need, on cloudpickle, which writes and reads serialized Polars plans and the Python functions of Ibis plans, and on numpy, which DuckDB needs to register any Python function, in execution and in tests alike ([D57](0057-node-type-contract.md)). Ibis remains an optional extra: only Ibis plans and SQL node types need it, to build and compile their plans ([D57](0057-node-type-contract.md)), and execution needs none of Ibis's backends. Node code that uses pandas brings pandas itself, since eager code receives its tables as Arrow C streams ([D80](0080-forms-of-node-code.md)).
 - **Versions.** The SDK accepts every release of DuckDB and Polars whose interfaces its code uses, and images pin exact versions ([D63](0063-python-node-sdk.md)).
-- **Amends.** [D63](0063-python-node-sdk.md): DuckDB, Polars and cloudpickle are dependencies of the SDK, and Ibis alone is an optional extra.
+- **Amends.** [D63](0063-python-node-sdk.md): DuckDB, Polars, cloudpickle and numpy are dependencies of the SDK, and Ibis alone is an optional extra.
 
 ## Consequences
 

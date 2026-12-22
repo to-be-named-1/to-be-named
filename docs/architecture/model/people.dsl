@@ -17,7 +17,7 @@ operator = person "Operator" "Triggers, backfills, pauses and cancels runs and m
 projectMaintainer = person "Project maintainer" "Manages a project's settings, environment bindings and membership, approves changes to governed fields and deploys." {
     properties {
         "roles" "Maintainer"
-        "decisions" "D41, D45, D47, D50, D81"
+        "decisions" "D41, D45, D47, D50, D81, D87"
     }
 }
 

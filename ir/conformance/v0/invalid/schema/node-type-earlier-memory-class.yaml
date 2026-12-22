@@ -1,0 +1,10 @@
+# Invalid: streaming is not a memory class of this IR version; it is fixed, spilling or non_spilling.
+ir_version: 0
+kind: node_type
+name: example
+version: 1
+language: python
+image: platform-base
+entry_point: example:example
+modes: [batch]
+memory_class: streaming

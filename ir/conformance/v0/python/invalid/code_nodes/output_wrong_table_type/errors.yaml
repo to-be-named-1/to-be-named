@@ -11,3 +11,9 @@
   column: 34
   node: frames
   field: null
+- code: output.wrong_table_type
+  path: node.py
+  line: 24
+  column: 11
+  node: planned
+  field: data

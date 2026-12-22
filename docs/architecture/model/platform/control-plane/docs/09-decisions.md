@@ -76,3 +76,4 @@
 | [D84]({workspace}/decisions/Platform#84) | Units sized from the limits of their components, stated limits never raised, each engine's budget in the execution part, and escalation of resource exhaustion with each attempt's allocation recorded |
 | [D85]({workspace}/decisions/Platform#85) | Implementations of types that name a hub checked for `open` across documents |
 | [D86]({workspace}/decisions/Platform#86) | Each unit's memory limit computed from its components' budgets with an overhead and the sampler's margin, one CPU count per unit, escalation to a stated minimum, and the pool settings behind them |
+| [D87]({workspace}/decisions/Platform#87) | Development runs whose environment binds no secret they need failed at planning, and production secrets resolved for them only through explicit bindings |

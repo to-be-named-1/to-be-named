@@ -27,6 +27,7 @@ Hybrid. Every node gets an **input-addressed** key, built from its own semantic 
 - **Follows.** Early cutoff where it is cheap: an upstream unit that reran but produced identical output no longer forces expensive downstream work to repeat.
 - **Follows.** A lookup is a lookup, not a check — caching trusts that a unit is a function of its key. Confirming that a rerun matches is the job of verification runs ([CORE 5.7]({workspace}/documentation#3)).
 - **Altered inputs.** A run that read a file whose size or revision differed from those recorded, and proceeded, neither looks up nor stores its outputs, or any output whose key chains through them, since their keys name the recorded content ([D81](0081-file-revisions-and-read-checks.md)).
+- **Secrets.** A node reading a secret parameter takes a key unique to its run, so it is never served from cache; outputs downstream of it are reused only through the content-addressed key, where its output came out identical ([D57](0057-node-type-contract.md)).
 - **Byte digests.** A SHA-256 checksum is computed for every file written through the platform's storage layer, at negligible cost because it is streamed alongside the write, and the full-object checksum a store keeps of a file is recorded beside it; no file is read back to compute one unless its dataset's owner asks for it ([D71](0071-storage-layout-and-file-checksums.md)). No threshold applies.
 - **Threshold.** Canonical content hashing — which may require re-reading and sorting — applies by default to artifacts up to **1 GB**. This is an initial default to be tuned from measurements during development, and configurable per project.
 - **Overrides.** A node or dataset may opt in to canonical hashing above the threshold where downstream work is expensive enough to justify it, or opt out below it.
@@ -35,3 +36,4 @@ Hybrid. Every node gets an **input-addressed** key, built from its own semantic 
 ## Follow-ups
 
 - Tune the 1 GB canonical-hashing threshold from measurements.
+- Caching nodes that read secrets, keyed by a fingerprint of each value that the agent computes at planning with a key held only in the data plane, the value held for the attempt.

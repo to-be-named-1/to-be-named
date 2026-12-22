@@ -6,10 +6,10 @@ from typing import Annotated, Literal
 import ibis
 import pandas as pd
 import polars as pl
-from sdk.nodes import ArrowStream, Binding, Column, Minimum, Seed, Value, node
+from sdk.nodes import ArrowStream, Binding, Column, Gpu, Minimum, Pattern, Plan, Secret, SecretHandle, Seed, Value, node
 
 
-@node(plan="polars")
+@node(plan=Plan.POLARS)
 def converts(data: pl.LazyFrame) -> ibis.Table:
     return data
 
@@ -17,3 +17,13 @@ def converts(data: pl.LazyFrame) -> ibis.Table:
 @node()
 def frames(data: ArrowStream) -> pd.DataFrame:
     return data
+
+
+@dataclass(frozen=True)
+class Planned:
+    data: ibis.Table
+
+
+@node()
+def planned(data: ArrowStream) -> Planned:
+    return Planned(data)

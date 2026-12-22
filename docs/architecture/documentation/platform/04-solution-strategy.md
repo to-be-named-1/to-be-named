@@ -46,8 +46,8 @@ The planes keep four invariants:
 | File checksums | SHA-256 streamed by the platform's storage layer, and the full-object CRC64NVME a store keeps ([D71]({workspace}/decisions/Platform#71)) | Chosen |
 | Managed tabular format | Parquet, with column statistics and partition keys stored as columns ([D44]({workspace}/decisions/Platform#44)) | Chosen |
 | Execution backends | Kubernetes; HPC/Slurm via outbound agents (images commonly run with Apptainer); cloud batch; single-machine container deployment. The first slice uses the single-machine deployment and Kubernetes, driven by a pull-based agent ([D29]({workspace}/decisions/Platform#29)) | Chosen |
-| In-process engines | DuckDB through Ibis for every built-in node (spills to disk); Polars for code nodes and justified exceptions; exchanging Arrow | Chosen |
-| Relational node definitions | Ibis, compiling through SQLGlot | Chosen subject to the [D27]({workspace}/decisions/Platform#27) spike |
+| In-process engines | DuckDB through Ibis for every built-in relational node (spills to disk); Polars for code nodes and justified exceptions; exchanging Arrow | Chosen |
+| Relational node definitions | Ibis, compiling through SQLGlot ([D27]({workspace}/decisions/Platform#27)) | Chosen |
 | Warehouses (v1) | Postgres and Snowflake | Chosen |
 | Table formats | Iceberg and Delta, used as the commit mechanism underneath where applicable; Iceberg metadata projected for managed datasets on object storage, from the first slice ([D42]({workspace}/decisions/Platform#42)), by PyIceberg in a maintenance unit into REST and SQL catalogs ([D44]({workspace}/decisions/Platform#44)); Parquet files in Iceberg's types with field IDs for columns and nested fields, whether projected or not ([D74]({workspace}/decisions/Platform#74)) | Chosen |
 | Manifest projection | A JSON manifest of each version of every managed dataset, written beside its files ([D76]({workspace}/decisions/Platform#76)) | Chosen |

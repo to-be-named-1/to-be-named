@@ -5,3 +5,15 @@
   column: 53
   node: bad
   field: limit
+- code: marker.invalid_argument
+  path: node.py
+  line: 17
+  column: 65
+  node: worded
+  field: token
+- code: marker.invalid_argument
+  path: node.py
+  line: 21
+  column: 69
+  node: positional
+  field: token

@@ -6,10 +6,10 @@ from typing import Annotated, Literal
 import ibis
 import pandas as pd
 import polars as pl
-from sdk.nodes import ArrowStream, Binding, Column, Minimum, Seed, Value, node
+from sdk.nodes import ArrowStream, Binding, Column, Gpu, Minimum, Pattern, Plan, Secret, SecretHandle, Seed, Value, node
 
 
-@node(plan="ibis")
+@node(plan=Plan.IBIS)
 def mismatched(data: ArrowStream) -> ibis.Table:
     return data
 
