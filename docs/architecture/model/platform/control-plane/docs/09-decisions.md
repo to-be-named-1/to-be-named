@@ -77,3 +77,4 @@
 | [D85]({workspace}/decisions/Platform#85) | Implementations of types that name a hub checked for `open` across documents |
 | [D86]({workspace}/decisions/Platform#86) | Each unit's memory limit computed from its components' budgets with an overhead and the sampler's margin, one CPU count per unit, escalation to a stated minimum, and the pool settings behind them |
 | [D87]({workspace}/decisions/Platform#87) | Development runs whose environment binds no secret they need failed at planning, and production secrets resolved for them only through explicit bindings |
+| [D89]({workspace}/decisions/Platform#89) | In the first slice: failed read checks that only fail, workflows with run rules and conditions but no map or loops, one value for each pool setting, and leader election across replicas |
