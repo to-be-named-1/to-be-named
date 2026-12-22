@@ -9,6 +9,7 @@ Accepted
 
 Amends [60. Code layout and tooling](0060-code-layout-and-tooling.md)
 Amends [69. Format types and their implementations](0069-format-types-and-their-implementations.md)
+Amended by [88. Testing node types](0088-testing-node-types.md)
 
 ## Context
 
@@ -24,10 +25,10 @@ The modules of the SDK, the module from which readers recognize the node interfa
   - `sdk.formats`: the base of format-type descriptors and the platform's vocabularies of their parts, with a submodule for each format type the platform owns, such as `sdk.formats.tabular` ([D69](0069-format-types-and-their-implementations.md));
   - `sdk.storage`: locations, files and items, which implementations and connectors share ([D81](0081-file-revisions-and-read-checks.md));
   - `sdk.implementations` and `sdk.connectors`: the capability protocols of format implementations and of connectors, and what each receives and returns;
-  - `sdk.engines`: the engines, the engine formats and their options, and each engine's integration with the runtime;
+  - `sdk.engines`: the engines, the engine formats and their options, and each engine's integration with the runtime, including how it binds the secrets a plan reads ([D57](0057-node-type-contract.md));
   - `sdk.errors`: the error vocabulary, each code mapped to a failure class;
   - `sdk.loading`: the loader's check of a plugin class against its document;
-  - `sdk.testing`: what the tests of node types and plugins use in place of the platform, and the conformance suites.
+  - `sdk.testing`: the testing environment of node types and plugins: what their tests use in place of the platform, the datasets and checks it provides ([D88](0088-testing-node-types.md)), and the conformance suites.
 
   Public modules declare what they export, and helpers are private modules.
 - **The node interface.** Readers recognize the node decorator, the markers and `Value` from `sdk.nodes` only.

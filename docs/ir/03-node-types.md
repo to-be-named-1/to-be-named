@@ -32,7 +32,7 @@ values:
 grouping: { parameter: group_by }
 seed: seed
 gpu: supported
-memory_class: blocking_non_spilling
+memory_class: non_spilling
 ```
 
 ## Identity and versions
@@ -68,7 +68,7 @@ A plan can be fused with its neighbors into one query or lazy plan, and its outp
 
 A reader reports these errors when the node is edited and when the SDK generates the node type, so that none first appears in a run.
 
-Plans are built only in the data plane, in units that receive contracts and parameter values but no data, credentials or network. The result is the plan's output contracts and its compiled plan, the query in the dialect of the engine chosen for it or the serialized lazy plan, with the expressions of its value outputs. A unit that runs the node runs the compiled plan and never calls the builder. Results are cached per tenant by node-type version and image, input contracts, parameter values and, for a compiled plan, its dialect. The control plane never runs a node's code.
+Plans are built only in the data plane, in units that receive contracts and parameter values but no data, credentials or network. The result is the plan's output contracts and its compiled plan, the query in the dialect of the engine chosen for it or the serialized lazy plan, with the expressions of its value outputs, the secrets the plan reads, by logical name and never by value, and the Python functions an Ibis plan calls, each with its name in the query, the callable serialized, its parameter and return types, its kind and its decorator's options. The engine's own functions do not travel. Derivation also binds an Ibis or SQL plan's compiled query on DuckDB over empty inputs and reports, as a note, every output column whose type DuckDB returns wider than its derived contract; it refuses nothing ([D57](../architecture/decisions/0057-node-type-contract.md), [D74](../architecture/decisions/0074-reading-and-writing-tabular-data.md)). A unit that runs the node runs the compiled plan and never calls the builder. Results are cached per tenant by node-type version and image, input contracts, parameter values and, for a compiled plan, its dialect. The control plane never runs a node's code.
 
 `image` is `platform-base`, the platform's base image, or an image digest. `entry_point` is a Python callable written `module:function` for `python`, the query for `sql`, and an executable for `command`.
 
@@ -108,11 +108,13 @@ The platform adds four formats:
 | `column` | `string` | One column of the input port named by `of` |
 | `column_selector` | `array` | Columns of the input port named by `of`, selected by name, pattern or type ([D46](../architecture/decisions/0046-control-flow-constructs.md)) |
 | `binding` | `string` | A logical name, bound to a resource per environment ([D41](../architecture/decisions/0041-ir-text-form-round-trip-and-structure.md)) |
-| `secret` | `string` | A secret reference; expressions never see it ([D40](../architecture/decisions/0040-protocol-between-the-control-and-data-planes.md)) |
+| `secret` | `string` | The logical name of a secret, bound per environment; expressions never see it ([D40](../architecture/decisions/0040-protocol-between-the-control-and-data-planes.md), [D41](../architecture/decisions/0041-ir-text-form-round-trip-and-structure.md)) |
 
 A column selector names which columns a node acts on; the columns of the input itself come from the upstream schema, never from the node type.
 
 Besides `type`, and `format`, `of`, `items` and `additionalProperties` where the tables above use them, a parameter schema MAY state `enum`, `minimum`, `maximum`, `pattern`, `default`, `title` and `description`, and nothing else. A parameter without a `default` is required. An integer is accepted where a number is expected; a number is never accepted where an integer is expected.
+
+A `secret` parameter holds a value that the node's computation uses, such as the key of a keyed hash; credentials for storage and services reach connectors, never node code. No item or value of a node type's collection parameter is a secret. A node reading a secret is never served from cache, and the outputs downstream of it are reused only through content-addressed keys ([D8](../architecture/decisions/0008-cache-keying.md), [D57](../architecture/decisions/0057-node-type-contract.md)).
 
 ### Values and expressions
 
@@ -138,11 +140,11 @@ A plan node's value outputs are expressions over its plan, which derivation comp
 | `side_effects: { target: <name> }` | The `binding` parameter naming the external target of the node's side effect |
 | `gpu` | `none`, the default, `supported` or `required` |
 | `memory_overhead` | Memory the implementation holds outside any engine regardless of its data, such as `1Gi`, which a unit's request adds to its engines' limits |
-| `memory_class` | The node type's memory class, `streaming`, `blocking_spilling` or `blocking_non_spilling`, as its author tested it; REQUIRED |
+| `memory_class` | The node type's memory class, as its author tested it under a memory limit at the lowest thread count the runtime gives its engine: `fixed`, `spilling` or `non_spilling`; REQUIRED |
 
 A node with `side_effects` is never served from cache or fused, checks its lease and uses idempotency keys, and in a development run executes only if the run's environment binds its target itself.
 
-Every node type states its memory class, from which the planner's estimates start and which measurements refine; a code node's memory class is `blocking_non_spilling`. A node type declares no other resource quantity; units are sized from stated limits and estimates.
+Every node type states its memory class, named by what grows with its data: `fixed`, nothing; `spilling`, its disk, while its memory stays near a limit; `non_spilling`, its memory ([D34](../architecture/decisions/0034-capacity-and-size.md), [D82](../architecture/decisions/0082-stated-memory-classes.md)). The planner's estimates start from it and measurements refine them; a code node's memory class is `non_spilling`. A node type declares no other resource quantity; units are sized from stated limits and estimates.
 
 `title`, `description` and `tags` are for display and search only and never affect a node's meaning. `tags` lists distinct identifiers ([Documents](01-documents.md)), under which the palette groups and finds node types; their vocabulary is open.
 
@@ -161,7 +163,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Annotated, Literal
 
-from sdk.nodes import ArrowStream, ColumnSelector, Grouping, Minimum, Seed, Value, node
+from sdk.nodes import ArrowStream, ColumnSelector, Gpu, Grouping, MemoryClass, Minimum, Seed, Value, node
 
 
 @dataclass(frozen=True)
@@ -170,7 +172,9 @@ class Flagged:
     outlier_count: Value[int]
 
 
-@node(version=1, title="Flag outliers", tags=["anomaly"], gpu="supported", memory_class="blocking_non_spilling")
+@node(
+    version=1, title="Flag outliers", tags=["anomaly"], gpu=Gpu.SUPPORTED, memory_class=MemoryClass.NON_SPILLING
+)
 def outliers(
     data: ArrowStream,
     *,
@@ -192,17 +196,17 @@ This is the code of the node type whose document opens this page, from which the
 
 ### Functions
 
-A node is a module-level function decorated with the SDK's `node`. Every argument of the decorator MUST be a literal:
+A node is a module-level function decorated with the SDK's `node`. Every argument of the decorator MUST be a literal, except `plan`, `gpu` and `memory_class`, each of which MUST be a member of the SDK's enum for it, `Plan`, `Gpu` or `MemoryClass`, such as `MemoryClass.SPILLING`. A reader MUST reject a string in their place and a name that does not resolve to a member of that enum in `sdk.nodes`. A member's value is the field's value in the document, such as `spilling`.
 
 | Argument | Field | Stated by |
 |---|---|---|
-| `plan` | `plan`: `"ibis"` or `"polars"`; absent for eager code | every node |
+| `plan` | `plan`: `Plan.IBIS` or `Plan.POLARS`; absent for eager code | every node |
 | `version` | `version`; REQUIRED | node types only |
 | `memory_class` | `memory_class`; REQUIRED | node types only |
 | `title`, `tags` | `title`, `tags` | every node |
 | `gpu`, `memory_overhead`, `dialects` | the fields of the same names | every node |
 
-A reader reads a file either as node types, as the SDK's generator does for a plugin, or as code nodes, as the compiler does for a project's `code/` folder. Read as node types, the arguments stated by node types only are held to their rules, and a REQUIRED one MUST be present. Read as code nodes, those arguments are ignored, so that the file of a node type reads unchanged as a code node.
+A reader reads a file either as node types, as the SDK's generator does for a plugin, or as code nodes, as the compiler does for a project's `code/` folder. Read as node types, the arguments stated by node types only are held to their rules, and a REQUIRED one MUST be present. Read as code nodes, those arguments are ignored, so that the file of a node type reads unchanged as a code node. An argument written as `None` reads as the argument left out. An argument that is present but invalid is reported once, and not also as missing. Where `plan` is present but invalid, a reader MUST NOT check the node's table types or `dialects` against any plan.
 
 The node's `name` is the function's name, and its `description` is the function's docstring without its `Args:` section. Code states no other field: `language` is `python` and `modes` is `[batch]`, and the SDK's generator fills in a node type's `ir_version`, `kind`, `entry_point`, which names the function's module and the function, and `image`. The decorator returns the function unchanged.
 
@@ -212,8 +216,8 @@ The parameters before `*` are the node's inputs, each named after its parameter,
 
 | Node | Table type of every input |
 |---|---|
-| `plan="ibis"` | `ibis.Table` |
-| `plan="polars"` | `polars.LazyFrame` |
+| `plan=Plan.IBIS` | `ibis.Table` |
+| `plan=Plan.POLARS` | `polars.LazyFrame` |
 | Eager | `ArrowStream`, any object that exports an Arrow C stream |
 
 Eager code reads each input's stream at most once: a second read fails. An input annotated `T | None` with the default `None` is `optional`. An input annotated `Sequence[T]` accepts `many` edges, and is also `optional` when its default is `[]`.
@@ -237,7 +241,7 @@ A keyword-only parameter's annotation maps onto the parameter profile:
 
 A reader MUST reject any other annotation, including unions, enumeration classes, `Literal` members of mixed types, floats or booleans, and classes with fixed fields.
 
-A default MUST be a literal, or a `timedelta` or `date` built from literal arguments, and MUST satisfy the parameter's schema. A `datetime` parameter has no default. A parameter without a default is required.
+A default MUST be a literal, or a `timedelta` or `date` built from literal arguments, and MUST satisfy the parameter's schema. A `datetime` parameter has no default, nor does a secret parameter. A parameter without a default is required.
 
 Markers in `Annotated` add constraints and formats, each at most once on a parameter:
 
@@ -248,8 +252,10 @@ Markers in `Annotated` add constraints and formats, each at most once on a param
 | `Column(of=...)` | `str` | `format: column` and `of` |
 | `ColumnSelector(of=...)` | `Sequence[str]` | `format: column_selector` and `of` |
 | `Binding()` | `str` | `format: binding` |
-| `Secret()` | `str` | `format: secret` |
+| `Secret()` | `SecretHandle` | `format: secret` |
 | `Title(t)` | any | `title` |
+
+A secret parameter is annotated `Annotated[SecretHandle, Secret()]`, and its code receives a `SecretHandle`, which holds the secret's logical name and never its text: `str()` and formatting raise, and its representation shows neither. In eager code `value()` returns the secret's current value where the node runs; a plan uses the handle itself, which the runtime binds when the plan runs. A reader MUST reject `SecretHandle` without `Secret()`, `Secret()` on any other type, markers other than `Title` beside `Secret()`, and `SecretHandle` in any other annotation, such as a sequence or a value output.
 
 `of` MUST name an input of the same function that is required and accepts a single edge. A column selector's value reaches the code as the list of column names it selects. Constraint markers MAY also annotate the items of a sequence or the values of a mapping; format markers MUST NOT. A parameter's `description` is its entry in the `Args:` section of the function's docstring, written in the Google style.
 
@@ -274,7 +280,7 @@ A plan returns its plan's table type. Eager code returns, for each table output,
 
 ### Names
 
-A reader resolves the names in decorators and annotations through the module-level imports of the file, under any alias, including imports made only for type checking. It recognizes `node`, the markers, `Value` and `ArrowStream` from `sdk.nodes`; `Annotated`, `Literal`, `Sequence` and `Mapping` from `typing`, and `Sequence` and `Mapping` from `collections.abc`; `datetime`, `timedelta` and `date` from `datetime`; `dataclass` from `dataclasses`; the table types of plans from `ibis` and `polars`; and `pyarrow.Table`, `polars.DataFrame` and `pandas.DataFrame`, which it MUST reject on a port.
+A reader resolves the names in decorators and annotations through the module-level imports of the file, under any alias, including imports made only for type checking. It recognizes `node`, its enums `Plan`, `Gpu` and `MemoryClass`, the markers, `Value`, `ArrowStream` and `SecretHandle` from `sdk.nodes`; `Annotated`, `Literal`, `Sequence` and `Mapping` from `typing`, and `Sequence` and `Mapping` from `collections.abc`; `datetime`, `timedelta` and `date` from `datetime`; `dataclass` from `dataclasses`; the table types of plans from `ibis` and `polars`; and `pyarrow.Table`, `polars.DataFrame` and `pandas.DataFrame`, which it MUST reject on a port.
 
 A type alias, written as a `type` statement, and an output class MAY be defined in the same file or in a module within the same root. The root is the directory on Python's import path: the `src` folder of a plugin package, or the `code/` folder of a project, with which a code node runs on its import path. A module `a.b` is, in the order in which Python looks for it, the package `<root>/a/b/__init__.py`, the file `<root>/a/b.py`, or the directory `<root>/a/b`, a namespace package that binds no names of its own and through which its submodules are reached; and a relative import, where Python allows one, resolves against the package of the file that makes it. An `__init__.py` directly in the root belongs to no module, since Python never imports it, and a reader MUST reject a node defined in it. A reader follows such names from module to module and MUST reject a cycle. A reader MUST reject a name it cannot resolve in this way, a wildcard import, an annotation written as a string, a recognized name bound again in the module, and an alias written as an assignment.
 

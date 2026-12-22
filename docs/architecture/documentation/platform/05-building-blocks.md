@@ -44,4 +44,4 @@ The platform's containers are grouped by plane. Logs and metrics go to the obser
 | Log archive, time-series store | Observability | Logs, metrics and events |
 | Git repositories | Interface | Workflow definitions as text |
 
-Self-hosted installations without object storage of their own use the bundled object storage, RustFS, as their default storage target; local development and the integration tests in CI use the same store ([D75]({workspace}/decisions/Platform#75), [S25]({workspace}/documentation#7.27)).
+Self-hosted installations without object storage of their own use the bundled object storage, RustFS, as their default storage target; local development and the integration tests in CI use the same store ([D75]({workspace}/decisions/Platform#75), [S25]({workspace}/documentation#7.28)).
