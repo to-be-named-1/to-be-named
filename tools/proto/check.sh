@@ -6,8 +6,10 @@ set -eu
 BUF="sh tools/proto/buf.sh"
 base=${BASE:-origin/dev}
 
-# The repository is mounted from the host and owned by another user.
+# The repository is mounted from the host and owned by another user. buf breaking clones /src/.git, which git
+# checks separately from /src.
 git config --global --add safe.directory /src
+git config --global --add safe.directory /src/.git
 
 $BUF lint
 
