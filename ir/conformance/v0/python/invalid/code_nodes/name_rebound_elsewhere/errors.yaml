@@ -1,0 +1,19 @@
+# The errors that this case's files produce, by code and location.
+- code: name.rebound
+  path: node.py
+  line: 4
+  column: 1
+  node: returned
+  field: null
+- code: name.rebound
+  path: node.py
+  line: 7
+  column: 1
+  node: defaulted
+  field: length
+- code: name.rebound
+  path: node.py
+  line: 11
+  column: 1
+  node: argument
+  field: null

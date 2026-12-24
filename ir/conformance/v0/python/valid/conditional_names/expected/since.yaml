@@ -1,0 +1,21 @@
+# The document that node:since produces.
+ir_version: 0
+kind: node_type
+name: since
+version: 1
+language: python
+image: platform-base
+entry_point: node:since
+modes:
+- batch
+inputs:
+  data:
+    type: tabular
+params:
+  day:
+    type: string
+    format: date
+  length:
+    type: string
+    format: duration
+memory_class: fixed

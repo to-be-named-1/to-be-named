@@ -2,14 +2,19 @@
 
 It builds nodes from the types, markers and arguments of the Python interface (docs/ir/03-node-types.md), most of
 them valid, with values around the IR's limits and lists that may repeat a member. A node read without errors must give
-a document that the schema accepts and whose numbers the YAML subset can hold. A type or marker added to the interface
+a document that the schema accepts, whose numbers the YAML subset can hold and whose durations are as long as the code
+says, which no schema checks. A type or marker added to the interface
 is added here, or this test does not cover it.
 
 It does not look for crashes of the reader: too few of its files are wrong in the ways that would cause one.
 """
 
+import ast
 import math
 import random
+import re
+from datetime import timedelta
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -59,6 +64,11 @@ def number(r: random.Random) -> str:
     return r.choice(FLOATS_BEYOND if one_in(r, 12) else FLOATS)
 
 
+def duration(r: random.Random) -> str:
+    days, microseconds = r.choice((0, 1, 106_750)), r.choice((0, 10, r.randrange(10**6)))
+    return f"timedelta(days={days}, seconds={r.choice((0, r.randrange(86_400)))}, microseconds={microseconds})"
+
+
 def members(r: random.Random, pool: list[str]) -> list[str]:
     """Return some of the pool, rarely with a repeated member."""
     chosen = r.sample(pool, r.randint(1, 3))
@@ -73,9 +83,7 @@ def value_type(r: random.Random, depth: int = 0) -> tuple[str, str]:
     """Return an annotation that a parameter and a value output may both have, and a default that fits it."""
     nested = ["sequence", "mapping"] if depth < 2 else []
     title = ["Title('A title')"] if one_in(r, 4) else []
-    # The default of a collection is a literal, so it holds no date or duration.
-    dates = ["date", "timedelta"] if depth == 0 else []
-    match r.choice(["int", "float", "str", "bool", "literal", "literal", *dates, *nested]):
+    match r.choice(["int", "float", "str", "bool", "literal", "literal", "date", "timedelta", *nested]):
         case "int":
             if one_in(r, 2):
                 return annotated("int", title), str(integer(r))
@@ -95,7 +103,7 @@ def value_type(r: random.Random, depth: int = 0) -> tuple[str, str]:
         case "date":
             return annotated("date", title), "date(2026, 1, 1)"
         case "timedelta":
-            return annotated("timedelta", title), "timedelta(days=1)"
+            return annotated("timedelta", title), duration(r)
         case "literal":
             if one_in(r, 2):
                 chosen = members(r, WORDS)
@@ -202,6 +210,38 @@ def unrepresentable(value: object) -> bool:
             return False
 
 
+def lengths_in_code(source: str) -> dict[str, list[timedelta]]:
+    """Return the length of each timedelta(...) in the default of each parameter that has any."""
+    (function,) = (item for item in ast.parse(source).body if isinstance(item, ast.FunctionDef))
+    lengths: dict[str, list[timedelta]] = {}
+    for argument, default in zip(function.args.kwonlyargs, function.args.kw_defaults, strict=True):
+        for call in ast.walk(default) if default else ():
+            if isinstance(call, ast.Call) and ast.unparse(call.func) == "timedelta":
+                length = timedelta(**{str(k.arg): ast.literal_eval(k.value) for k in call.keywords})
+                lengths.setdefault(argument.arg, []).append(length)
+    return lengths
+
+
+def lengths_of(value: Any, schema: dict[str, Any]) -> list[timedelta]:
+    """Return the length of each duration in a value of a parameter's schema."""
+    if "items" in schema:
+        return [length for item in value for length in lengths_of(item, schema["items"])]
+    if "additionalProperties" in schema:
+        return [length for item in value.values() for length in lengths_of(item, schema["additionalProperties"])]
+    if schema.get("format") != "duration":
+        return []
+    amounts = {unit: Decimal(amount) for amount, unit in re.findall("([0-9.]+)([DHMS])", value)}
+    seconds = 60 * (60 * amounts.get("H", 0) + amounts.get("M", 0)) + amounts.get("S", 0)
+    return [timedelta(int(amounts.get("D", 0)), microseconds=int(10**6 * seconds))]
+
+
+def lengths_in_document(document: dict[str, Any]) -> dict[str, list[timedelta]]:
+    """Return the length of each duration in the default of each parameter that has any."""
+    parameters = document["params"].items()
+    lengths = {name: lengths_of(schema["default"], schema) for name, schema in parameters if "default" in schema}
+    return {name: found for name, found in lengths.items() if found}
+
+
 @pytest.fixture(scope="module")
 def validator() -> Draft202012Validator:
     resources: list[tuple[str, Resource[Any]]] = [
@@ -233,3 +273,4 @@ def test_a_node_read_without_errors_gives_a_valid_document(
         document = contract.document(image="platform-base")
         assert validator.is_valid(document), nodes[contract.name]
         assert not unrepresentable(document), nodes[contract.name]
+        assert lengths_in_document(document) == lengths_in_code(nodes[contract.name]), nodes[contract.name]

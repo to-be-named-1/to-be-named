@@ -17,14 +17,16 @@ from typing import Any, Literal, cast, overload
 from ir.reader.contract import CodeNodeContract, Gpu, Input, Json, MemoryClass, NodeTypeContract, Output, Plan
 from ir.reader.errors import Code, ContractError, Diagnostic
 
-_IDENTIFIER = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
+_IDENTIFIER = re.compile(r"[a-z][a-z0-9_]{0,62}")
 _NOT_IDENTIFIERS = frozenset(
     "false in null true as break const continue else for function if import let loop package namespace return var "
     "void while y n yes no on off".split()
 )
-_MEMORY_QUANTITY = re.compile(r"^[1-9][0-9]*(Ki|Mi|Gi|Ti)$")
+_MEMORY_QUANTITY = re.compile(r"[1-9][0-9]*(Ki|Mi|Gi|Ti)")
 # The largest integer the YAML subset holds, on either side of zero (docs/ir/02-yaml-subset.md).
 _LARGEST_INTEGER = 2**53 - 1
+# The longest duration that a parameter holds (docs/ir/03-node-types.md, Parameters).
+_LONGEST_DURATION = datetime.timedelta(days=106_751)
 
 # Every name a reader recognizes, by the dotted path it is imported from.
 _KNOWN = {
@@ -152,7 +154,7 @@ def read(root: Path, paths: Iterable[Path] | None = None, *, kind: Kind) -> Read
     # Files sort by their path as a string, which every reader can reproduce, rather than part by part.
     diagnostics = sorted(
         {*reader.diagnostics, *reader.load_diagnostics},
-        key=lambda d: (d.path.as_posix(), d.line, d.column, d.code, d.field or ""),
+        key=lambda d: (d.path.as_posix(), d.line, d.column, d.code, d.node or "", d.field or ""),
     )
     return Reading(tuple(contracts), tuple(diagnostics))
 
@@ -190,6 +192,8 @@ class _Module:
     path: PurePosixPath
     tree: ast.Module
     bindings: dict[str, list[_Binding]] = field(default_factory=dict[str, list[_Binding]])
+    # Bindings in statements that may not run, or may run only in part, which are never followed.
+    conditional: dict[str, list[_Binding]] = field(default_factory=dict[str, list[_Binding]])
 
 
 # What a name or annotation resolves to.
@@ -257,6 +261,8 @@ class _Marker:
     args: tuple[Any, ...]
     keywords: dict[str, Any]
     node: ast.AST
+    # Where the marker is written, which for one in a type alias may be another module than the parameter's.
+    scope: _Scope
 
 
 @dataclass(frozen=True)
@@ -386,53 +392,116 @@ class _Reader:
             self.modules[directory] = module
         return module
 
-    def _bind(self, module: _Module, body: list[ast.stmt]) -> None:
+    def _bind(self, module: _Module, body: list[ast.stmt], *, conditional: bool = False) -> None:
         """Record how each top-level name of a module is bound, without resolving any of them.
 
-        Example: `import pyarrow as pa` -> bindings["pa"] == [_Import("pyarrow")].
+        Example: `import pyarrow as pa` -> bindings["pa"] == [_Import("pyarrow")]; the same in a `try` ->
+        conditional["pa"] == [_Import("pyarrow")].
         """
         scope = _Scope(module)
+        bindings = module.conditional if conditional else module.bindings
+
+        def add(name: str, binding: _Binding) -> None:
+            bindings.setdefault(name, []).append(binding)
+
         for statement in body:
             match statement:
                 case ast.Import(names=names):
                     for alias in names:
                         bound = alias.asname or alias.name.split(".")[0]
                         target = alias.name if alias.asname else alias.name.split(".")[0]
-                        self._add(module, bound, _Import(target, statement))
+                        add(bound, _Import(target, statement))
                 case ast.ImportFrom(names=names):
                     source = self._absolute(module, statement)
+                    if source is None and not conditional:
+                        message = "the relative import reaches outside its package or the root"
+                        self.report_load(scope, statement, Code.IMPORT_OUTSIDE_ROOT, message)
                     for alias in names:
                         if alias.name == "*":
                             self.report_load(
                                 scope, statement, Code.IMPORT_STAR, "a wildcard import hides the names it binds"
                             )
                         elif source is not None:
-                            self._add(module, alias.asname or alias.name, _ImportFrom(source, alias.name, statement))
+                            add(alias.asname or alias.name, _ImportFrom(source, alias.name, statement))
+                        elif conditional:
+                            # Like any import under a condition, one that cannot work matters only if its name is used.
+                            add(alias.asname or alias.name, _Other(statement))
                 case ast.TypeAlias(name=ast.Name(id=name)):
-                    self._add(module, name, _Definition(statement))
+                    add(name, _Definition(statement))
                 case ast.ClassDef(name=name):
-                    self._add(module, name, _Definition(statement))
+                    add(name, _Definition(statement))
                 case ast.FunctionDef(name=name) | ast.AsyncFunctionDef(name=name):
-                    self._add(module, name, _Other(statement))
+                    add(name, _Other(statement))
                 case ast.Assign(targets=targets):
                     for target in targets:
                         for name_node in ast.walk(target):
-                            if isinstance(name_node, ast.Name):
-                                self._add(module, name_node.id, _Other(statement))
+                            # `ibis.options.interactive = True` reads the name ibis and binds nothing.
+                            if isinstance(name_node, ast.Name) and isinstance(name_node.ctx, ast.Store):
+                                add(name_node.id, _Other(statement))
                 case ast.AnnAssign(target=ast.Name(id=name)):
-                    self._add(module, name, _Other(statement))
+                    add(name, _Other(statement))
                 case ast.If(test=test, body=inner) if _is_type_checking(test):
                     self._bind(module, inner)
+                case (
+                    ast.If()
+                    | ast.Try()
+                    | ast.TryStar()
+                    | ast.With()
+                    | ast.AsyncWith()
+                    | ast.For()
+                    | ast.AsyncFor()
+                    | ast.While()
+                    | ast.Match()
+                ):
+                    self._bind_under_condition(module, statement)
                 case _:
                     pass
 
-    def _add(self, module: _Module, name: str, binding: _Binding) -> None:
-        module.bindings.setdefault(name, []).append(binding)
+    def _bind_under_condition(self, module: _Module, statement: ast.stmt) -> None:
+        """Record every name that a statement such as `if`, `try`, `with` or a loop binds, at any depth.
+
+        Example: `for day in days: ...` -> conditional["day"] == [_Other(...)].
+        """
+        # A list of what is left rather than recursion, since each `elif` is nested in the one before it.
+        pending: list[ast.AST] = [statement]
+        while pending:
+            node = pending.pop()
+            match node:
+                case (
+                    ast.Import()
+                    | ast.ImportFrom()
+                    | ast.TypeAlias()
+                    | ast.ClassDef()
+                    | ast.FunctionDef()
+                    | ast.AsyncFunctionDef()
+                    | ast.Assign()
+                    | ast.AnnAssign()
+                ):
+                    self._bind(module, [node], conditional=True)
+                    continue
+                case ast.Lambda():
+                    continue
+                case ast.comprehension(iter=source, ifs=tests):
+                    # Its loop's names are its own, unlike a name that `:=` binds in it.
+                    pending += [source, *tests]
+                    continue
+                case (
+                    ast.Name(id=name, ctx=ast.Store())
+                    | ast.ExceptHandler(name=str(name))
+                    | ast.MatchAs(name=str(name))
+                    | ast.MatchStar(name=str(name))
+                    | ast.MatchMapping(rest=str(name))
+                ):
+                    module.conditional.setdefault(name, []).append(_Other(node))
+                case _:
+                    pass
+            pending.extend(ast.iter_child_nodes(node))
 
     def _absolute(self, module: _Module, statement: ast.ImportFrom) -> str | None:
         """Return the absolute name of the module an import names, resolving a relative import as Python does.
 
-        Example: `from ..common import Flag` in pkg/sub/mod.py -> "pkg.common".
+        Example: `from ..common import Flag` in pkg/sub/mod.py -> "pkg.common"; in mod.py directly in the root ->
+        None, since it reaches outside.
         """
         if statement.level == 0:
             return statement.module or ""
@@ -441,8 +510,6 @@ class _Reader:
         names = module.name.split(".") if module.name else []
         package = names if is_package else names[:-1]
         if statement.level > len(package):
-            message = "the relative import reaches outside its package or the root"
-            self.report_load(_Scope(module), statement, Code.IMPORT_OUTSIDE_ROOT, message)
             return None
         base = package[: len(package) - (statement.level - 1)]
         return ".".join([*base, *([statement.module] if statement.module else [])])
@@ -486,6 +553,10 @@ class _Reader:
             self.report(scope, at, Code.IMPORT_CYCLE, f"{name} refers back to itself through imports")
             return None
         stack = (*stack, key)
+        if name in module.conditional:
+            message = f"{name} is bound under a condition in {module.path}; bind it once, outside any condition"
+            self.report(scope, at, Code.NAME_CONDITIONAL, message)
+            return None
         bindings = module.bindings.get(name)
         if not bindings:
             if name in vars(builtins):
@@ -528,7 +599,7 @@ class _Reader:
         if module is None:
             self.report(scope, at, Code.IMPORT_OUTSIDE_ROOT, f"{source} is neither recognized nor within the root")
             return None
-        if name in module.bindings:
+        if name in module.bindings or name in module.conditional:
             return self._resolve_name(scope, module, name, at, stack)
         if self.module_named(f"{source}.{name}") is not None:
             return _RootModule(f"{source}.{name}")
@@ -541,6 +612,71 @@ class _Reader:
         Example: _Known("pyarrow.Table") -> "arrow"; _Known("typing.Optional") -> None.
         """
         return _KNOWN.get(symbol.path) if isinstance(symbol, _Known) else None
+
+    def _refused(self, mark: int) -> bool:
+        """Say whether the errors reported since a mark refuse a name for how the module binds it.
+
+        What such a name stands for is unknown, so nothing else can be wrong with it where it is used.
+        """
+        return any(d.code in (Code.NAME_CONDITIONAL, Code.NAME_REBOUND) for d in self.diagnostics[mark:])
+
+    def _may_be_node(self, module: _Module, expression: ast.expr) -> bool:
+        """Say whether any binding of a name that does not resolve makes it stand for `node`.
+
+        Example: `node` after `try: from sdk.nodes import node` -> True.
+        """
+        return any(self.known(meaning) == "node" for meaning in self._meanings(module, expression, ()))
+
+    def _meanings(
+        self, module: _Module, expression: ast.expr | None, stack: tuple[str, ...]
+    ) -> list[_Known | _RootModule]:
+        """List what a name or a dotted attribute stands for through each of its bindings, reporting nothing.
+
+        Where resolve() refuses a name bound more than once or under a condition, this follows every binding, to
+        tell what the author meant by it.
+        """
+        match expression:
+            case ast.Name(id=name):
+                return self._meanings_of(module, name, stack)
+            case ast.Attribute(value=value, attr=attribute):
+                found: list[_Known | _RootModule] = []
+                for owner in self._meanings(module, value, stack):
+                    if isinstance(owner, _Known):
+                        found.append(_Known(f"{owner.path}.{attribute}"))
+                    else:
+                        found += self._meanings_in(owner.name, attribute, stack)
+                return found
+            case _:
+                return []
+
+    def _meanings_of(self, module: _Module, name: str, stack: tuple[str, ...]) -> list[_Known | _RootModule]:
+        key = f"{module.name}:{name}"
+        if key in stack:
+            # A name that leads back to itself adds nothing.
+            return []
+        stack = (*stack, key)
+        found: list[_Known | _RootModule] = []
+        for binding in (*module.bindings.get(name, ()), *module.conditional.get(name, ())):
+            match binding:
+                case _Import(module=target):
+                    recognized = target.split(".")[0] in _RECOGNIZED_MODULES
+                    found.append(_Known(target) if recognized else _RootModule(target))
+                case _ImportFrom(module=source, name=imported):
+                    if source.split(".")[0] in _RECOGNIZED_MODULES:
+                        found.append(_Known(f"{source}.{imported}"))
+                    else:
+                        found += self._meanings_in(source, imported, stack)
+                case _Other(node=ast.Assign(value=value) | ast.AnnAssign(value=value)):
+                    found += self._meanings(module, value, stack)
+                case _:
+                    pass
+        return list(dict.fromkeys(found))
+
+    def _meanings_in(self, source: str, name: str, stack: tuple[str, ...]) -> list[_Known | _RootModule]:
+        module = self.module_named(source)
+        if module is not None and (name in module.bindings or name in module.conditional):
+            return self._meanings_of(module, name, stack)
+        return [_RootModule(f"{source}.{name}")]
 
     # Annotations.
 
@@ -596,7 +732,8 @@ class _Reader:
                 if key in stack:
                     self.report(scope, at, Code.IMPORT_CYCLE, "the type alias refers back to itself")
                     return None
-                return self.type_of(scope, module, value, (*stack, key))
+                # The alias may be in another module, and an error in it is placed there.
+                return self.type_of(_Scope(module, scope.node, scope.field), module, value, (*stack, key))
             case _Local(module=module, node=ast.ClassDef() as node):
                 return _Class(module, node)
             case _Known(path="builtins.list" | "builtins.dict"):
@@ -663,7 +800,7 @@ class _Reader:
         values: list[Json] = []
         for member in members:
             try:
-                values.append(ast.literal_eval(member))
+                values.append(_evaluate(member))
             except ValueError:
                 self.report(scope, member, Code.LITERAL_INVALID, "a Literal member must be a string or an integer")
                 return None
@@ -674,11 +811,11 @@ class _Reader:
             return None
         valid = True
         for index, (member, value) in enumerate(zip(members, values, strict=True)):
-            if value in values[:index]:
-                self.report(scope, member, Code.LITERAL_INVALID, f"{value!r} is repeated")
+            if not _representable(value):
+                self.report(scope, member, Code.LITERAL_INVALID, f"the member is {_UNREPRESENTABLE}")
                 valid = False
-            elif not _representable(value):
-                self.report(scope, member, Code.LITERAL_INVALID, f"{value} is {_UNREPRESENTABLE}")
+            elif value in values[:index]:
+                self.report(scope, member, Code.LITERAL_INVALID, f"{value!r} is repeated")
                 valid = False
         return _Literal(tuple(values), kinds.pop()) if valid else None
 
@@ -699,8 +836,8 @@ class _Reader:
             self.report(scope, item, Code.MARKER_UNKNOWN, "Annotated metadata must be one of the SDK's markers")
             return None
         try:
-            args = tuple(ast.literal_eval(a) for a in item.args)
-            keywords = {k.arg: ast.literal_eval(k.value) for k in item.keywords if k.arg is not None}
+            args = tuple(_evaluate(a) for a in item.args)
+            keywords = {k.arg: _evaluate(k.value) for k in item.keywords if k.arg is not None}
         except ValueError:
             self.report(scope, item, Code.MARKER_INVALID_ARGUMENT, f"the arguments of {kind} must be literals")
             return None
@@ -714,8 +851,9 @@ class _Reader:
         }
         count, names = expected.get(kind, (0, ()))
         valid = len(args) == count and len(item.keywords) == len(names) and set(keywords) == set(names)
+        valid = valid and all(map(_representable, (*args, *keywords.values())))
         if valid and kind in ("Minimum", "Maximum"):
-            valid = isinstance(args[0], int | float) and not isinstance(args[0], bool) and _representable(args[0])
+            valid = isinstance(args[0], int | float) and not isinstance(args[0], bool)
         elif valid and kind in ("Pattern", "Title"):
             valid = isinstance(args[0], str)
         elif valid and names:
@@ -723,12 +861,13 @@ class _Reader:
         if valid and kind == "Pattern":
             try:
                 re.compile(str(args[0]))
-            except re.error:
+            except re.error, OverflowError:
+                # The second is for a repetition too large to count, such as a{99999999999}.
                 valid = False
         if not valid:
             self.report(scope, item, Code.MARKER_INVALID_ARGUMENT, f"{kind} does not take these arguments")
             return None
-        return _Marker(kind, args, keywords, item)
+        return _Marker(kind, args, keywords, item, scope)
 
     # Nodes.
 
@@ -743,6 +882,7 @@ class _Reader:
             if not isinstance(function, ast.FunctionDef | ast.AsyncFunctionDef):
                 continue
             scope = _Scope(module, function.name)
+            start = len(self.diagnostics)
             # Reading recurses over the syntax tree, so an annotation nested deeply enough, such as a long chain of
             # unions, exhausts Python's stack; the function is then reported rather than the read failing.
             try:
@@ -759,7 +899,7 @@ class _Reader:
                     message = "an __init__.py directly in the root belongs to no module; move the node into a module"
                     self.report(scope, function, Code.MODULE_UNNAMED, message)
                     continue
-                contract = self._read_node(scope, module, function, decorator)
+                contract = self._read_node(scope, module, function, decorator, start)
             except RecursionError:
                 self.report(scope, function, Code.LIMIT_NESTING, f"{function.name} is nested too deeply to read")
                 continue
@@ -772,7 +912,8 @@ class _Reader:
     ) -> ast.Call | None:
         """Return a function's node(...) decorator, or None when it has none.
 
-        Example: `@node(version=1)` -> its ast.Call; a bare `@node` -> None, with decorator.not_called.
+        Example: `@node(version=1)` -> its ast.Call, also when `node` cannot be followed, with the error that says
+        why; a bare `@node` -> None, with decorator.not_called.
         """
         found: ast.Call | None = None
         others: list[ast.expr] = []
@@ -781,14 +922,18 @@ class _Reader:
             if not isinstance(target, ast.Name | ast.Attribute):
                 others.append(decorator)
                 continue
-            # Any decorator is resolved to see whether it is node, but one that is not node must not produce errors
-            # of its own, so the errors resolving it reports are dropped. Errors found while loading a module it
-            # leads to are kept, since they go to load_diagnostics.
+            # Any decorator is resolved to see whether it is node, but one that cannot be node must not produce
+            # errors of its own, so the errors resolving it reports are dropped. Errors found while loading a module
+            # it leads to are kept, since they go to load_diagnostics.
             silent = _Scope(module, scope.node)
             mark = len(self.diagnostics)
-            kind = self.known(self.resolve(silent, module, target, ()))
-            del self.diagnostics[mark:]
-            if kind != "node":
+            symbol = self.resolve(silent, module, target, ())
+            is_node = self.known(symbol) == "node"
+            if symbol is None and self._may_be_node(module, target):
+                is_node = True
+            else:
+                del self.diagnostics[mark:]
+            if not is_node:
                 others.append(decorator)
             elif isinstance(decorator, ast.Call):
                 found = decorator
@@ -801,21 +946,23 @@ class _Reader:
         return found
 
     def _read_node(
-        self, scope: _Scope, module: _Module, function: ast.FunctionDef, decorator: ast.Call
+        self, scope: _Scope, module: _Module, function: ast.FunctionDef, decorator: ast.Call, start: int
     ) -> CodeNodeContract | None:
-        """Read one node function into its contract, or None when any error is found in it.
+        """Read one node function into its contract, or None when any error was reported since the start given.
 
         Example: `@node(version=1, memory_class=MemoryClass.FIXED) def combine(main: ArrowStream) -> ArrowStream`
         -> NodeTypeContract(function="combine", version=1, memory_class=MemoryClass.FIXED,
         inputs={"main": Input()}, outputs={"data": Output()}).
         """
-        start = len(self.diagnostics)
         if not _is_identifier(function.name):
             self.report(scope, function, Code.NAME_INVALID, f"{function.name} is not an identifier of the IR")
         options = self._decorator_options(scope, module, decorator)
         written = {keyword.arg for keyword in decorator.keywords if not _is_none(keyword.value)}
         plan: _PlanRead = options.get("plan", _UnreadPlan() if "plan" in written else None)
         description, arg_descriptions = _docstring(ast.get_docstring(function))
+        undescribable = f"the description is {_UNREPRESENTABLE}"
+        if not _representable(description):
+            self.report(scope, function.body[0], Code.DOCSTRING_INVALID, undescribable)
 
         arguments = function.args
         if arguments.vararg or arguments.kwarg:
@@ -835,6 +982,8 @@ class _Reader:
         roles: dict[str, str] = {}
         for argument, default in zip(arguments.kwonlyargs, arguments.kw_defaults, strict=True):
             argument_scope = _Scope(module, function.name, argument.arg)
+            if not _representable(arg_descriptions.get(argument.arg)):
+                self.report(argument_scope, function.body[0], Code.DOCSTRING_INVALID, undescribable)
             schema = self._parameter(argument_scope, module, argument, default, inputs, roles)
             if schema is not None:
                 if argument.arg in arg_descriptions:
@@ -905,7 +1054,7 @@ class _Reader:
                     options[keyword.arg] = member
                 continue
             try:
-                value = ast.literal_eval(keyword.value)
+                value = _evaluate(keyword.value)
             except ValueError:
                 message = f"the argument {keyword.arg} must be a literal"
                 self.report(scope, keyword.value, Code.DECORATOR_ARGUMENT_NOT_LITERAL, message)
@@ -932,9 +1081,11 @@ class _Reader:
         vocabulary = _VOCABULARIES[argument]
         prefix = f"sdk.nodes.{vocabulary.__name__}."
         if isinstance(expression, ast.Name | ast.Attribute):
-            # A name that does not resolve is reported as a wrong value of the argument, not as an annotation.
             mark = len(self.diagnostics)
             symbol = self.resolve(scope, module, expression, ())
+            if self._refused(mark):
+                return None
+            # Any other name that does not resolve is reported as a wrong value of the argument, not as an annotation.
             del self.diagnostics[mark:]
             if isinstance(symbol, _Known) and symbol.path.startswith(prefix):
                 name = symbol.path.removeprefix(prefix)
@@ -1025,16 +1176,16 @@ class _Reader:
             schema = self._schema(scope, at, kind, nested=False)
         if schema is None:
             return None
-        if not self._apply_markers(scope, kind, markers, schema, inputs):
+        if not self._apply_markers(kind, markers, schema, inputs):
             return None
         for marker in markers:
             if marker.kind in _ROLES:
                 if not _role_fits(marker.kind, kind, schema):
                     message = f"{marker.kind} marks {_ROLE_TARGETS[marker.kind]}"
-                    self.report(scope, marker.node, Code.MARKER_NOT_ALLOWED, message)
+                    self.report(marker.scope, marker.node, Code.MARKER_NOT_ALLOWED, message)
                 elif marker.kind in roles:
                     message = f"{marker.kind} marks one parameter of a node"
-                    self.report(scope, marker.node, Code.ROLE_DUPLICATE, message)
+                    self.report(marker.scope, marker.node, Code.ROLE_DUPLICATE, message)
                 else:
                     roles[marker.kind] = argument.arg
         if default is not None:
@@ -1076,9 +1227,9 @@ class _Reader:
                 for marker in markers:
                     if marker.kind not in _CONSTRAINTS:
                         message = f"{marker.kind} annotates a parameter, not the items or values of a collection"
-                        self.report(scope, marker.node, Code.MARKER_NOT_ALLOWED, message)
+                        self.report(marker.scope, marker.node, Code.MARKER_NOT_ALLOWED, message)
                         return None
-                return schema if self._apply_markers(scope, inner, markers, schema, {}) else None
+                return schema if self._apply_markers(inner, markers, schema, {}) else None
             case _:
                 self.report(
                     scope, at, Code.ANNOTATION_UNSUPPORTED, f"{ast.unparse(at)} has no counterpart in the profile"
@@ -1087,7 +1238,6 @@ class _Reader:
 
     def _apply_markers(
         self,
-        scope: _Scope,
         kind: _Type,
         markers: tuple[_Marker, ...],
         schema: dict[str, Json],
@@ -1100,18 +1250,18 @@ class _Reader:
         seen: set[str] = set()
         formats = [m for m in markers if m.kind in _FORMATS]
         if len(formats) > 1:
-            self.report(scope, formats[1].node, Code.MARKER_CONFLICT, "a parameter has at most one format")
+            self.report(formats[1].scope, formats[1].node, Code.MARKER_CONFLICT, "a parameter has at most one format")
             return False
         for marker in markers:
             if marker.kind in seen:
-                self.report(scope, marker.node, Code.MARKER_DUPLICATE, f"{marker.kind} appears more than once")
+                self.report(marker.scope, marker.node, Code.MARKER_DUPLICATE, f"{marker.kind} appears more than once")
                 return False
             seen.add(marker.kind)
             if marker.kind in _ROLES:
                 continue
             if not _marker_fits(marker.kind, kind):
                 message = f"{marker.kind} annotates {_MARKER_TARGETS[marker.kind]}"
-                self.report(scope, marker.node, Code.MARKER_NOT_ALLOWED, message)
+                self.report(marker.scope, marker.node, Code.MARKER_NOT_ALLOWED, message)
                 return False
             match marker.kind:
                 case "Minimum":
@@ -1127,11 +1277,11 @@ class _Reader:
                     port = inputs.get(source)
                     if port is None:
                         message = f"{source} is not an input of this node"
-                        self.report(scope, marker.node, Code.COLUMN_UNKNOWN_INPUT, message)
+                        self.report(marker.scope, marker.node, Code.COLUMN_UNKNOWN_INPUT, message)
                         return False
                     if port.optional or port.many:
                         message = f"{source} must be a required input with a single edge"
-                        self.report(scope, marker.node, Code.COLUMN_INVALID_INPUT, message)
+                        self.report(marker.scope, marker.node, Code.COLUMN_INVALID_INPUT, message)
                         return False
                     schema.pop("items", None)
                     schema["format"] = "column" if marker.kind == "Column" else "column_selector"
@@ -1143,39 +1293,94 @@ class _Reader:
     def _default(self, scope: _Scope, module: _Module, default: ast.expr, kind: _Type) -> Json:
         """Evaluate a parameter's default statically, into the IR's data model.
 
-        Example: `timedelta(days=7, hours=12)` -> "P7DT12H"; `date(2026, 1, 31)` -> "2026-01-31"; `(1, 2)` -> [1, 2].
+        Example: `timedelta(days=7, hours=12)` -> "P7DT12H"; `[date(2026, 1, 31)]` -> ["2026-01-31"]; `(1, 2)` ->
+        [1, 2].
         """
+        if isinstance(kind, _Annotated):
+            kind = kind.inner
+        if _holds_time(kind):
+            match kind, default:
+                case _Sequence(item=item), ast.List(elts=elements) | ast.Tuple(elts=elements):
+                    values = [self._default(scope, module, element, item) for element in elements]
+                    return _MISSING if any(value is _MISSING for value in values) else values
+                case _Mapping(value=item), ast.Dict(keys=keys, values=elements):
+                    return self._mapping_default(scope, module, keys, elements, item)
+                case _Sequence() | _Mapping(), _:
+                    message = f"the default is written as a {'list' if isinstance(kind, _Sequence) else 'mapping'}"
+                    self.report(scope, default, Code.DEFAULT_TYPE_MISMATCH, message)
+                    return _MISSING
+                case _:
+                    pass
         if kind == _Primitive("datetime"):
-            self.report(scope, default, Code.DEFAULT_NOT_ALLOWED, "a date-time parameter has no default")
+            self.report(scope, default, Code.DEFAULT_NOT_ALLOWED, "a date-time has no default")
             return _MISSING
         if kind == _SecretHandle():
             self.report(scope, default, Code.DEFAULT_NOT_ALLOWED, "a secret parameter has no default")
             return _MISSING
         if kind in (_Primitive("date"), _Primitive("timedelta")):
             expected = "date" if kind == _Primitive("date") else "timedelta"
-            if isinstance(default, ast.Call) and self.known(self.resolve(scope, module, default.func, ())) == expected:
-                try:
-                    args = [ast.literal_eval(a) for a in default.args]
-                    keywords = {name: ast.literal_eval(k.value) for k in default.keywords if (name := k.arg)}
-                    if expected == "date":
-                        return datetime.date(*args, **keywords).isoformat()
-                    duration = datetime.timedelta(*args, **keywords)
-                except ValueError, TypeError, OverflowError:
-                    self.report(scope, default, Code.DEFAULT_NOT_LITERAL, "the default is built from literals")
+            if isinstance(default, ast.Call):
+                mark = len(self.diagnostics)
+                if self.known(self.resolve(scope, module, default.func, ())) == expected:
+                    return self._built_default(scope, default, expected)
+                if self._refused(mark):
                     return _MISSING
-                if duration < datetime.timedelta(0):
-                    self.report(scope, default, Code.DEFAULT_VIOLATES_CONSTRAINT, "a duration is not negative")
-                    return _MISSING
-                return _duration(duration)
             message = f"the default is written {expected}(...) with literal arguments"
             self.report(scope, default, Code.DEFAULT_TYPE_MISMATCH, message)
             return _MISSING
         try:
-            value = ast.literal_eval(default)
+            value = _evaluate(default)
         except ValueError:
             self.report(scope, default, Code.DEFAULT_NOT_LITERAL, "the default is a literal")
             return _MISSING
         return _json(value)
+
+    def _mapping_default(
+        self, scope: _Scope, module: _Module, keys: list[ast.expr | None], elements: list[ast.expr], kind: _Type
+    ) -> Json:
+        """Evaluate a mapping whose values hold dates or durations, which a literal cannot hold.
+
+        Example: `{"first": timedelta(hours=1)}` -> {"first": "PT1H"}.
+        """
+        values: dict[Any, Json] = {}
+        valid = True
+        for key, element in zip(keys, elements, strict=True):
+            if key is None:
+                self.report(scope, element, Code.DEFAULT_NOT_LITERAL, "the default is written out, without **")
+                valid = False
+                continue
+            value = self._default(scope, module, element, kind)
+            valid = valid and value is not _MISSING
+            try:
+                # In a mapping of its own, so that a key Python cannot hash is refused as well.
+                (name,) = _evaluate(ast.Dict([key], [ast.Constant(None)]))
+            except ValueError:
+                self.report(scope, key, Code.DEFAULT_NOT_LITERAL, "a key of the default is a literal")
+                valid = False
+                continue
+            values[name] = value
+        return values if valid else _MISSING
+
+    def _built_default(self, scope: _Scope, default: ast.Call, expected: str) -> Json:
+        """Build the date or duration that a default's call with literal arguments stands for, as its text."""
+        try:
+            args = [_evaluate(a) for a in default.args]
+            # `**` has no name, which no call takes.
+            keywords = {k.arg or "**": _evaluate(k.value) for k in default.keywords}
+            if expected == "date":
+                return datetime.date(*args, **keywords).isoformat()
+            duration = datetime.timedelta(*args, **keywords)
+        except (ValueError, TypeError, OverflowError) as error:
+            # A timedelta overflows on a length beyond what Python holds, which is beyond the longest duration too.
+            if expected == "date" or not isinstance(error, OverflowError):
+                self.report(scope, default, Code.DEFAULT_NOT_LITERAL, "the default is built from literals")
+                return _MISSING
+            duration = None
+        if duration is None or not datetime.timedelta(0) <= duration <= _LONGEST_DURATION:
+            message = f"a duration is not negative and at most {_LONGEST_DURATION.days} days"
+            self.report(scope, default, Code.DEFAULT_VIOLATES_CONSTRAINT, message)
+            return _MISSING
+        return _duration(duration)
 
     def _outputs(
         self, scope: _Scope, module: _Module, function: ast.FunctionDef, plan: _PlanRead
@@ -1248,10 +1453,10 @@ class _Reader:
                     for marker in markers:
                         if marker.kind not in _CONSTRAINTS:
                             message = f"{marker.kind} does not annotate a value output"
-                            self.report(field_scope, marker.node, Code.MARKER_NOT_ALLOWED, message)
+                            self.report(marker.scope, marker.node, Code.MARKER_NOT_ALLOWED, message)
                             schema = None
                             break
-                    if schema is not None and self._apply_markers(field_scope, inner, markers, schema, {}):
+                    if schema is not None and self._apply_markers(inner, markers, schema, {}):
                         values[name] = schema
                 case _:
                     message = "an output-class field is a table type or Value[...]"
@@ -1261,7 +1466,12 @@ class _Reader:
     def _is_frozen_dataclass(self, scope: _Scope, module: _Module, decorator: ast.expr) -> bool:
         if not isinstance(decorator, ast.Call):
             return False
-        if self.known(self.resolve(scope, module, decorator.func, ())) != "dataclass":
+        mark = len(self.diagnostics)
+        symbol = self.resolve(scope, module, decorator.func, ())
+        if self._refused(mark):
+            # It may be the dataclass decorator, and has been reported.
+            return True
+        if self.known(symbol) != "dataclass":
             return False
         frozen = [k for k in decorator.keywords if k.arg == "frozen"]
         return bool(frozen) and isinstance(frozen[0].value, ast.Constant) and frozen[0].value.value is True
@@ -1328,6 +1538,17 @@ def _holds_table(kind: _Type) -> bool:
             return False
 
 
+def _holds_time(kind: _Type) -> bool:
+    """Say whether a type is or holds a date, a duration or a date-time, whose values are written as calls."""
+    match kind:
+        case _Primitive(kind=name):
+            return name in ("date", "timedelta", "datetime")
+        case _Annotated(inner=inner) | _Sequence(item=inner) | _Mapping(value=inner):
+            return _holds_time(inner)
+        case _:
+            return False
+
+
 def _table_message(plan: Plan | None) -> str:
     allowed = " or ".join(_TABLE_NAMES[k] for k in _TABLES_OF_PLAN[plan])
     return f"{_PLAN_NAMES[plan] if plan else 'eager code'} takes and returns {allowed}"
@@ -1340,16 +1561,25 @@ def _is_type_checking(test: ast.expr) -> bool:
 
 
 def _is_identifier(name: str) -> bool:
-    return bool(_IDENTIFIER.match(name)) and name not in _NOT_IDENTIFIERS
+    return bool(_IDENTIFIER.fullmatch(name)) and name not in _NOT_IDENTIFIERS
 
 
 def _is_none(expression: ast.expr) -> bool:
     return isinstance(expression, ast.Constant) and expression.value is None
 
 
-def _literal_or_none(expression: ast.expr) -> Any:
+def _evaluate(expression: ast.expr) -> Any:
+    """Return the value of a literal, or raise ValueError when the expression is no literal or has no value."""
     try:
         return ast.literal_eval(expression)
+    except TypeError as error:
+        # A mapping with a key, or a set with a member, that Python cannot hash, such as {[1]: 2}.
+        raise ValueError(str(error)) from error
+
+
+def _literal_or_none(expression: ast.expr) -> Any:
+    try:
+        return _evaluate(expression)
     except ValueError:
         return None
 
@@ -1360,13 +1590,15 @@ def _decorator_problem(argument: str, value: Any) -> str | None:
             ok = isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= _LARGEST_INTEGER
             return None if ok else f"version is an integer from 1 to {_LARGEST_INTEGER}"
         case "title":
-            return None if isinstance(value, str) else "title is a string"
+            if not isinstance(value, str):
+                return "title is a string"
+            return None if _representable(value) else f"title is {_UNREPRESENTABLE}"
         case "tags":
             if not isinstance(value, list | tuple) or not all(isinstance(t, str) and _is_identifier(t) for t in value):
                 return "tags is a list of identifiers"
             return None if len(set(value)) == len(value) else "tags are distinct"
         case "memory_overhead":
-            ok = isinstance(value, str) and bool(_MEMORY_QUANTITY.match(value))
+            ok = isinstance(value, str) and bool(_MEMORY_QUANTITY.fullmatch(value))
             return None if ok else 'memory_overhead is a quantity such as "1Gi"'
         case _:
             if not isinstance(value, list | tuple) or not all(isinstance(d, str) and _is_identifier(d) for d in value):
@@ -1408,14 +1640,17 @@ def _docstring(text: str | None) -> tuple[str | None, dict[str, str]]:
 
 
 def _duration(value: datetime.timedelta) -> str:
-    seconds = value.total_seconds()
-    days, rest = divmod(seconds, 86400)
-    hours, rest = divmod(rest, 3600)
-    minutes, rest = divmod(rest, 60)
-    text = "P" + (f"{int(days)}D" if days else "")
-    clock = (f"{int(hours)}H" if hours else "") + (f"{int(minutes)}M" if minutes else "")
-    clock += f"{rest:g}S" if rest else ""
-    return text + ("T" + clock if clock else "") if days or clock else "PT0S"
+    """Write a duration in the one form that writers use, such as P7DT12H or PT0.00001S.
+
+    The parts come from the whole numbers a timedelta holds: total_seconds() loses microseconds in long ones.
+    """
+    minutes, seconds = divmod(value.seconds, 60)
+    hours, minutes = divmod(minutes, 60)
+    fraction = f".{value.microseconds:06}".rstrip("0") if value.microseconds else ""
+    clock = (f"{hours}H" if hours else "") + (f"{minutes}M" if minutes else "")
+    clock += f"{seconds}{fraction}S" if seconds or fraction else ""
+    text = (f"{value.days}D" if value.days else "") + (f"T{clock}" if clock else "")
+    return f"P{text}" if text else "PT0S"
 
 
 def _json(value: Any) -> Json:
@@ -1428,12 +1663,19 @@ def _json(value: Any) -> Json:
     return value
 
 
-_UNREPRESENTABLE = f"a number the IR cannot hold: integers lie within ±{_LARGEST_INTEGER} and other numbers are finite"
+_UNREPRESENTABLE = (
+    f"a value the IR cannot hold: integers lie within ±{_LARGEST_INTEGER}, other numbers are finite, and strings hold "
+    "no surrogates and no noncharacters"
+)
+# U+FFFE and U+FFFF, and the last two characters of each plane above, are the other noncharacters.
+_FORBIDDEN_CHARACTERS = re.compile("[\ud800-\udfff\ufdd0-\ufdef]")
 
 
 def _representable(value: Json) -> bool:
-    """Say whether the YAML subset can hold every number in a value (docs/ir/02-yaml-subset.md)."""
+    """Say whether the YAML subset can hold every number and string in a value (docs/ir/02-yaml-subset.md)."""
     match value:
+        case str():
+            return not _FORBIDDEN_CHARACTERS.search(value) and all(ord(c) & 0xFFFE != 0xFFFE for c in value)
         case int():
             return abs(value) <= _LARGEST_INTEGER
         case float():
@@ -1441,9 +1683,18 @@ def _representable(value: Json) -> bool:
         case list():
             return all(map(_representable, value))
         case dict():
-            return all(map(_representable, value.values()))
+            return all(map(_representable, (*value, *value.values())))
         case _:
             return True
+
+
+def _shown(value: Json) -> str:
+    """Return a value as a message shows it."""
+    try:
+        return repr(value)
+    except ValueError:
+        # Python refuses to write an integer of over 4,300 digits.
+        return "the value"
 
 
 def _violation(value: Json, schema: dict[str, Json]) -> str | None:
@@ -1460,17 +1711,18 @@ def _violation(value: Json, schema: dict[str, Json]) -> str | None:
     if not checks[kind]:
         return f"is not of type {kind}"
     if "enum" in schema and value not in schema["enum"]:
-        return f"{value!r} is not one of {schema['enum']}"
+        return f"{_shown(value)} is not one of {schema['enum']}"
     if "minimum" in schema and value < schema["minimum"]:
-        return f"{value!r} is below the minimum {schema['minimum']}"
+        return f"{_shown(value)} is below the minimum {schema['minimum']}"
     if "maximum" in schema and value > schema["maximum"]:
-        return f"{value!r} is above the maximum {schema['maximum']}"
+        return f"{_shown(value)} is above the maximum {schema['maximum']}"
     if "pattern" in schema and isinstance(value, str) and not re.search(schema["pattern"], value):
         return f"{value!r} does not match the pattern {schema['pattern']}"
     members: list[Json] = []
     member_schema: dict[str, Json] = {}
-    if isinstance(value, list) and "items" in schema:
-        members, member_schema = list(value), schema["items"]
+    if isinstance(value, list):
+        # Only a column selector states no items: they are always strings.
+        members, member_schema = list(value), schema.get("items", _PRIMITIVES["str"])
     elif isinstance(value, dict):
         members, member_schema = list(value.values()), schema["additionalProperties"]
     for member in members:

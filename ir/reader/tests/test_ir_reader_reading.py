@@ -1,3 +1,4 @@
+import json
 from dataclasses import fields
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,7 @@ from ir.reader import (
 )
 
 CORPUS = Path(__file__).parents[2] / "conformance/v0/python"
+DURATIONS = json.loads((CORPUS.parent / "writer/durations.json").read_text(encoding="utf-8"))
 VALID = sorted(path for path in (CORPUS / "valid").iterdir() if path.is_dir())
 INVALID: list[tuple[Kind, Path]] = [
     *(("code_node", path) for path in sorted((CORPUS / "invalid" / "code_nodes").iterdir())),
@@ -75,6 +77,56 @@ def entry(diagnostic: Diagnostic) -> dict[str, object]:
         "node": diagnostic.node,
         "field": diagnostic.field,
     }
+
+
+def test_writes_every_length_of_the_corpus_as_it_states(tmp_path: Path) -> None:
+    accepted = DURATIONS["accept"]
+    lengths = [f"timedelta(seconds={d['seconds']}, microseconds={d['microseconds']})" for d in accepted]
+    parameters = ", ".join(f"p{index}: timedelta = {length}" for index, length in enumerate(lengths))
+    (tmp_path / "node.py").write_text(
+        "from datetime import timedelta\n\nfrom sdk.nodes import node\n\n\n"
+        f"@node()\ndef wait(*, {parameters}) -> None: ...\n"
+    )
+
+    (contract,) = read(tmp_path, kind="code_node").checked()
+
+    assert [schema["default"] for schema in contract.params.values()] == [entry["written"] for entry in accepted]
+
+
+def test_gives_no_contract_of_a_node_with_an_error_in_its_decorators() -> None:
+    reading = read(CORPUS / "invalid" / "code_nodes" / "decorator_unsupported", kind="code_node")
+
+    assert reading.contracts == ()
+
+
+@pytest.mark.parametrize("case", ["string_unrepresentable", "docstring_invalid"])
+def test_words_messages_about_forbidden_characters_so_that_they_print(case: str) -> None:
+    reading = read(CORPUS / "invalid" / "code_nodes" / case, kind="code_node")
+
+    assert "\n".join(map(str, reading.diagnostics)).encode("utf-8")
+
+
+def test_shows_the_value_that_breaks_a_constraint() -> None:
+    reading = read(CORPUS / "invalid" / "code_nodes" / "default_against_schema", kind="code_node")
+
+    assert "'slow' is not one of ['fast', 'full']" in reading.diagnostics[0].message
+
+
+def test_leaves_out_a_value_too_long_to_show() -> None:
+    reading = read(CORPUS / "invalid" / "code_nodes" / "value_beyond_text", kind="code_node")
+
+    assert "the value is above the maximum 1" in reading.diagnostics[1].message
+
+
+def test_reads_names_bound_in_a_long_chain_of_conditions(tmp_path: Path) -> None:
+    chain = "".join(f"elif {index}: from datetime import date\n" for index in range(2000))
+    (tmp_path / "node.py").write_text(
+        f"from sdk.nodes import node\n\nif False: pass\n{chain}\n\n@node()\ndef since(*, day: date) -> None: ...\n"
+    )
+
+    (diagnostic,) = read(tmp_path, kind="code_node").diagnostics
+
+    assert diagnostic.code == Code.NAME_CONDITIONAL
 
 
 def test_checked_raises_with_every_error() -> None:

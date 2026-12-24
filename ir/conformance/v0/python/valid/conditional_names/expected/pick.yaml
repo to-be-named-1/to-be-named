@@ -1,0 +1,18 @@
+# The document that node:pick produces.
+ir_version: 0
+kind: node_type
+name: pick
+version: 1
+language: python
+plan: ibis
+image: platform-base
+entry_point: node:pick
+modes:
+- batch
+inputs:
+  data:
+    type: tabular
+outputs:
+  data:
+    type: tabular
+memory_class: fixed

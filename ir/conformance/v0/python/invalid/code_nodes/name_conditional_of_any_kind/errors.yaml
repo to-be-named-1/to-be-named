@@ -1,0 +1,25 @@
+# The errors that this case's files produce, by code and location.
+- code: name.conditional
+  path: node.py
+  line: 18
+  column: 12
+  node: argument
+  field: null
+- code: name.conditional
+  path: node.py
+  line: 23
+  column: 38
+  node: defaulted
+  field: length
+- code: name.conditional
+  path: node.py
+  line: 26
+  column: 2
+  node: returned
+  field: null
+- code: name.conditional
+  path: node.py
+  line: 36
+  column: 22
+  node: outside
+  field: mode
