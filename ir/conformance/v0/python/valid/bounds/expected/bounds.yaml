@@ -1,0 +1,48 @@
+# The document that node:bounds produces.
+ir_version: 0
+kind: node_type
+name: bounds
+version: 1
+tags:
+- joins
+- tested
+language: python
+image: platform-base
+entry_point: node:bounds
+modes:
+- batch
+inputs:
+  many:
+    type: tabular
+    optional: true
+    many: true
+params:
+  least:
+    type: integer
+    minimum: 1
+    maximum: 10
+    default: 1
+  most:
+    type: integer
+    minimum: 1
+    maximum: 10
+    default: 10
+  pairs:
+    type: array
+    items:
+      type: array
+      items:
+        type: integer
+    default:
+    - - 1
+      - 2
+    - - 3
+  never:
+    type: string
+    format: duration
+    default: PT0S
+  clock:
+    type: string
+    format: duration
+    default: PT1H2M3.5S
+memory_class: fixed

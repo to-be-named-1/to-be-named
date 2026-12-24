@@ -1,0 +1,4 @@
+# Invalid: a document of this kind states more than the envelope.
+# Fails: at '': missing properties 'name', 'version', 'language', 'image', 'entry_point', 'modes', 'memory_class'
+ir_version: 0
+kind: node_type

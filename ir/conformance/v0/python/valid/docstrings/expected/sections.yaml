@@ -1,0 +1,24 @@
+# The document that node:sections produces.
+ir_version: 0
+kind: node_type
+name: sections
+version: 1
+description: 'Describe the sections.
+
+
+  The rest of the description.'
+language: python
+image: platform-base
+entry_point: node:sections
+modes:
+- batch
+params:
+  first:
+    type: integer
+    description: The first, after a blank line.
+  second:
+    type: integer
+    description: 'The second: with a colon.'
+  third:
+    type: integer
+memory_class: fixed

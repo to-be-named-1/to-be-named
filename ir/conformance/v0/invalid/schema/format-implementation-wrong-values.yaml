@@ -1,0 +1,49 @@
+# Invalid: an implementation that breaks a rule in every field.
+# Fails: at '': 'Data' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '': 'Delimiter' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '': 'Primary' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '': additional properties 'extra' not allowed
+# Fails: at '': invalid propertyName 'Data'
+# Fails: at '': invalid propertyName 'Delimiter'
+# Fails: at '': invalid propertyName 'Primary'
+# Fails: at '/capabilities/2': value must be one of 'validate', 'metadata', 'open', 'encode', 'preview', 'profile', 'compare', 'canonicalize', 'splits'
+# Fails: at '/categories': items at 0 and 1 are equal
+# Fails: at '/image': minLength: got 0, want 1
+# Fails: at '/implements': 'Tabular@1' does not match pattern '^[a-z][a-z0-9_]*(/[a-z][a-z0-9_]*)*@[1-9][0-9]*$'
+# Fails: at '/name': 'Example' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '/patterns/empty': got array, want string
+# Fails: at '/patterns/empty': minItems: got 0, want 1
+# Fails: at '/patterns/fixed': got array, want string
+# Fails: at '/patterns/fixed/1': 'data.csv' does not match pattern '^[^{}]*\\{item\\}[^{}]*$'
+# Fails: at '/patterns/repeated': got array, want string
+# Fails: at '/patterns/repeated': items at 0 and 1 are equal
+# Fails: at '/roles/index': missing properties 'kind', 'required', 'count'
+# Fails: at '/settings/column': not failed
+# Fails: at '/settings/columns': not failed
+# Fails: at '/settings/target': not failed
+# Fails: at '/storage_kinds/0': 'Object-Store' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '/version': minimum: got 0, want 1
+ir_version: 0
+kind: format_implementation
+name: Example
+version: 0
+implements: Tabular@1
+image: ""
+entry_point: example:Example
+capabilities: [validate, metadata, read]
+categories: [files, files]
+storage_kinds: [Object-Store]
+patterns:
+  Data: "{item}.csv"
+  empty: []
+  fixed: ["{item}.csv", data.csv]
+  repeated: ["{item}.csv", "{item}.csv"]
+roles:
+  Primary: { kind: primary, required: true, count: one }
+  index: {}
+settings:
+  Delimiter: { type: string }
+  column: { type: string, format: column, of: data }
+  columns: { type: array, format: column_selector, of: data }
+  target: { type: string, format: binding }
+extra: true

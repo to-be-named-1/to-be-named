@@ -72,7 +72,7 @@ Plans are built only in the data plane, in units that receive contracts and para
 
 `image` is `platform-base`, the platform's base image, or an image digest. `entry_point` is a Python callable written `module:function` for `python`, the query for `sql`, and an executable for `command`.
 
-A node type whose plan compiles through Ibis, with `plan: ibis` or `language: sql`, lists in `dialects` the warehouse dialects it supports; DuckDB, the engine in process, is always supported. A Polars plan or an eager node type MUST NOT list dialects. `modes` lists the execution modes the node type supports, and is `[batch]`.
+A node type whose plan compiles through Ibis, with `plan: ibis` or `language: sql`, lists in `dialects` the warehouse dialects it supports, each once; DuckDB, the engine in process, is always supported. A Polars plan or an eager node type MUST NOT list dialects. `modes` lists the execution modes the node type supports, and is `[batch]`.
 
 A node type states what its implementation can run on, never where it runs; the planner chooses, and a workflow may override the choice for a node among the engines the node is eligible for ([D57](../architecture/decisions/0057-node-type-contract.md)).
 
@@ -239,9 +239,11 @@ A keyword-only parameter's annotation maps onto the parameter profile:
 | `Sequence[T]` | `type: array`, `items` mapped from `T` | `list` |
 | `Mapping[str, T]` | `type: object`, `additionalProperties` mapped from `T` | `dict` |
 
-A reader MUST reject any other annotation, including unions, enumeration classes, `Literal` members of mixed types, floats or booleans, and classes with fixed fields.
+A reader MUST reject any other annotation, including unions, enumeration classes, `Literal` members that repeat or are of mixed types, floats or booleans, and classes with fixed fields.
 
 A default MUST be a literal, or a `timedelta` or `date` built from literal arguments, and MUST satisfy the parameter's schema. A `datetime` parameter has no default, nor does a secret parameter. A parameter without a default is required.
+
+Every number that code states for the document MUST be one that the YAML subset can hold ([YAML subset](02-yaml-subset.md)): an integer within ±(2^53−1), or a finite number. A reader MUST reject any other in `version`, in a `Literal`, in a marker's argument and in a default, inside its lists and mappings included.
 
 Markers in `Annotated` add constraints and formats, each at most once on a parameter:
 

@@ -1,4 +1,6 @@
 # Invalid: a contract schema is a JSON Schema.
+# Fails: at '/contract/type': got number, want array
+# Fails: at '/contract/type': value must be one of 'array', 'boolean', 'integer', 'null', 'number', 'object', 'string'
 ir_version: 0
 kind: format_type
 name: example

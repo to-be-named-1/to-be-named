@@ -1,3 +1,4 @@
+# A memory class is a member of MemoryClass, not the string that the IR writes for it.
 from sdk.nodes import ArrowStream, node
 
 

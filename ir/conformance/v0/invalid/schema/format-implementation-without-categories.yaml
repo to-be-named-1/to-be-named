@@ -1,4 +1,5 @@
 # Invalid: an implementation names the categories of storage in which it represents data.
+# Fails: at '': missing property 'categories'
 ir_version: 0
 kind: format_implementation
 name: example

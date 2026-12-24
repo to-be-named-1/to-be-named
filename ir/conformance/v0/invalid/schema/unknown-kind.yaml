@@ -1,3 +1,4 @@
 # Invalid: kind is one of the nine kinds.
+# Fails: at '/kind': value must be one of 'project', 'workflow', 'layout', 'dataset', 'environment', 'node_type', 'format_type', 'format_implementation', 'connector'
 ir_version: 0
 kind: pipeline

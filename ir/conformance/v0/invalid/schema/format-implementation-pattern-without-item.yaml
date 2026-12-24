@@ -1,4 +1,6 @@
 # Invalid: every pattern holds {item} exactly once.
+# Fails: at '/patterns/data': '*.parquet' does not match pattern '^[^{}]*\\{item\\}[^{}]*$'
+# Fails: at '/patterns/data': got string, want array
 ir_version: 0
 kind: format_implementation
 name: example

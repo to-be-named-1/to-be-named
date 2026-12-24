@@ -1,4 +1,5 @@
 # Invalid: value outputs cannot refer to bindings.
+# Fails: at '/values/target': not failed
 ir_version: 0
 kind: node_type
 name: example

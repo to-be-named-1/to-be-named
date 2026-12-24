@@ -1,4 +1,5 @@
 # Invalid: a role's kind is primary, index or sidecar.
+# Fails: at '/roles/data/kind': value must be one of 'primary', 'index', 'sidecar'
 ir_version: 0
 kind: format_type
 name: example

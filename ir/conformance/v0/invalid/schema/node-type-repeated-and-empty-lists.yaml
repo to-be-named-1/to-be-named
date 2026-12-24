@@ -1,0 +1,17 @@
+# Invalid: a node type lists each dialect once and at least one mode, and its side effect names only a target.
+# Fails: at '/dialects': items at 0 and 1 are equal
+# Fails: at '/modes': minItems: got 0, want 1
+# Fails: at '/side_effects': additional properties 'extra' not allowed
+# Fails: at '/side_effects/target': 'Target' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+ir_version: 0
+kind: node_type
+name: example
+version: 1
+language: python
+plan: ibis
+image: platform-base
+entry_point: example:example
+dialects: [snowflake, snowflake]
+modes: []
+side_effects: { target: Target, extra: true }
+memory_class: fixed

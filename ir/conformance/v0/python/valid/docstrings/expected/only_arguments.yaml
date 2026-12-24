@@ -1,0 +1,15 @@
+# The document that node:only_arguments produces.
+ir_version: 0
+kind: node_type
+name: only_arguments
+version: 1
+language: python
+image: platform-base
+entry_point: node:only_arguments
+modes:
+- batch
+params:
+  limit:
+    type: integer
+    description: The limit.
+memory_class: fixed

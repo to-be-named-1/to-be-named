@@ -1,4 +1,5 @@
 # Invalid: engine formats come from the SDK's vocabulary.
+# Fails: at '/engine_read': value must be one of 'parquet', 'iceberg', 'delta', 'postgres'
 ir_version: 0
 kind: format_implementation
 name: example

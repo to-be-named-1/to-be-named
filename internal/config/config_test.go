@@ -203,3 +203,41 @@ func TestCheckNames(t *testing.T) {
 		}
 	}
 }
+
+func TestUnreadableFiles(t *testing.T) {
+	missing := filepath.Join(t.TempDir(), "missing")
+	s := defaults()
+	err := Load(&s, Options{Path: missing, Prefix: "APP_", Environment: map[string]string{"APP_DATABASE_PASSWORD_FILE": missing}})
+	for _, want := range []string{"reading the configuration file", "APP_DATABASE_PASSWORD_FILE: reading the secret's file"} {
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("error %v does not mention %q", err, want)
+		}
+	}
+}
+
+func TestProcessEnvironment(t *testing.T) {
+	t.Setenv("APP_WORKERS", "8")
+	s := defaults()
+	if err := Load(&s, Options{Prefix: "APP_"}); err != nil {
+		t.Fatal(err)
+	}
+	if s.Workers != 8 {
+		t.Errorf("workers = %d, want 8 from the process environment", s.Workers)
+	}
+}
+
+func TestCheckNamesOfPointerAndUntaggedSecret(t *testing.T) {
+	type broken struct {
+		Token Secret `yaml:"-"`
+	}
+	if err := CheckNames(&broken{}); err == nil || !strings.Contains(err.Error(), "must have an env tag") {
+		t.Errorf("want an error on the missing env tag, got %v", err)
+	}
+}
+
+func TestOtherEnvironmentErrorsPassThrough(t *testing.T) {
+	other := errors.New("other")
+	if got := nameVariables(other, &testSettings{}, "APP_", nil); !errors.Is(got, other) {
+		t.Errorf("got %v", got)
+	}
+}

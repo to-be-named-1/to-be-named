@@ -1,0 +1,16 @@
+# Valid: a node type of language sql, always a plan, which lists dialects without stating a plan.
+ir_version: 0
+kind: node_type
+name: daily_totals
+version: 1
+title: Daily totals
+language: sql
+image: platform-base
+entry_point: select day, sum(amount) as total from orders group by day
+dialects: [snowflake]
+modes: [batch]
+inputs:
+  orders: { type: tabular }
+outputs:
+  totals: { type: tabular }
+memory_class: spilling

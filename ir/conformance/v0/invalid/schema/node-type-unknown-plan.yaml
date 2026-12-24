@@ -1,4 +1,5 @@
 # Invalid: spark is not a plan kind.
+# Fails: at '/plan': value must be one of 'ibis', 'polars'
 ir_version: 0
 kind: node_type
 name: example

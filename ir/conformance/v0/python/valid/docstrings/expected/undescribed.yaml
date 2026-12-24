@@ -1,0 +1,14 @@
+# The document that node:undescribed produces.
+ir_version: 0
+kind: node_type
+name: undescribed
+version: 1
+language: python
+image: platform-base
+entry_point: node:undescribed
+modes:
+- batch
+params:
+  limit:
+    type: integer
+memory_class: fixed

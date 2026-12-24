@@ -33,6 +33,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Gate: every schema compiles, every valid document passes, every schema-invalid document fails.
+      # Gate: every schema compiles, every valid document passes, every schema-invalid document fails for the causes it states.
       - name: Check
         run: make ir-check

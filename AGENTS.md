@@ -47,15 +47,16 @@ request, and add conformance cases with every schema change.
 
 | Command | Runs |
 |---|---|
-| `make go-check` | `go test`, golangci-lint (pinned image), whose standard linters include `go vet` |
-| `make py-check` | `uv sync --locked`, ruff, pyright, pytest |
-| `make web-check` | `pnpm install --frozen-lockfile`, Biome, `tsc`, Vitest, the Vite build |
+| `make go-check` | `go test`, a check that tests cover every statement (`tools/go/coverage`), golangci-lint (pinned image), whose standard linters include `go vet` |
+| `make py-check` | `uv sync --locked`, ruff, pyright, pytest under coverage.py, which fails below full coverage |
+| `make web-check` | `pnpm install --frozen-lockfile`, Biome, `tsc`, Vitest with full coverage, the Vite build |
 | `make docs-link` | Turns bare decision and open-item references in `docs/` into links |
 | `make docs-check` | Structurizr validation and the documentation checks |
 | `make ir-check` | The IR schema against its conformance corpus |
+| `make ir-corpus` | Writes the expected files of the corpus's Python cases; a helper for authors, not a check, run only after the reader's tests |
 | `make proto-gen` | Generates Go code from `proto/` into `internal/gen`, which is committed |
 | `make proto-check` | `buf lint`, `buf breaking` against `dev` and a check that `internal/gen` is current |
-| `make check` | All of the above |
+| `make check` | Every check above |
 
 Run the checks for every area you touched before proposing a commit. Docker is required for the Structurizr,
 IR, protobuf and lint checks.
@@ -241,8 +242,7 @@ consequences.
 
 `local_testing/` is gitignored and holds everything that supports the work but is not part of the codebase:
 
-- reusable tools and scripts, such as a corpus generator (without `--write` it only compares with
-  `ir/conformance`), a trace reader and a script that searches session transcripts;
+- reusable tools and scripts, such as a trace reader and a script that searches session transcripts;
 - spikes, one folder per issue (`spikes-<issue>/`), each with a `README.md` indexing every script (the question
   it answers, how to run it, its result) and the raw outputs beside the scripts;
 - decision sheets (`sheet-<issue>-<topic>.md`), with pass criteria written before running and the results;

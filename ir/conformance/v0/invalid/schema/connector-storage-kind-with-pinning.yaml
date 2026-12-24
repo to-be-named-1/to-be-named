@@ -1,4 +1,5 @@
 # Invalid: how firmly a position pins is a fact of each storage target and of probes, never of a connector.
+# Fails: at '/storage_kinds/s3': additional properties 'pinning' not allowed
 ir_version: 0
 kind: connector
 name: example

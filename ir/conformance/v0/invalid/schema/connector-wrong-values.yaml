@@ -1,0 +1,41 @@
+# Invalid: a connector that breaks a rule in every field.
+# Fails: at '': 'End-Point' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '': 'Object-Store' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '': additional properties 'extra' not allowed
+# Fails: at '': invalid propertyName 'End-Point'
+# Fails: at '': invalid propertyName 'Object-Store'
+# Fails: at '/capabilities': minItems: got 0, want 1
+# Fails: at '/connection/column': not failed
+# Fails: at '/connection/columns': not failed
+# Fails: at '/entry_point': 'example' does not match pattern '^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_][A-Za-z0-9_]*$'
+# Fails: at '/image': minLength: got 0, want 1
+# Fails: at '/name': 'Example' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '/storage_kinds/Object-Store/engine_read': items at 0 and 1 are equal
+# Fails: at '/storage_kinds/Object-Store/engine_write': items at 0 and 1 are equal
+# Fails: at '/storage_kinds/disk/engine_write/0': value must be one of 'duckdb', 'polars'
+# Fails: at '/storage_kinds/s3': missing properties 'category', 'address', 'engine_read', 'engine_write'
+# Fails: at '/version': minimum: got 0, want 1
+ir_version: 0
+kind: connector
+name: Example
+version: 0
+image: ""
+entry_point: example
+capabilities: []
+storage_kinds:
+  Object-Store:
+    category: files
+    address: { type: object }
+    engine_read: [duckdb, duckdb]
+    engine_write: [polars, polars]
+  s3: {}
+  disk:
+    category: files
+    address: { type: object }
+    engine_read: []
+    engine_write: [spark]
+connection:
+  End-Point: { type: string }
+  column: { type: string, format: column, of: data }
+  columns: { type: array, format: column_selector, of: data }
+extra: true

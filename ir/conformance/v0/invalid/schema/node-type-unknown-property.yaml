@@ -1,4 +1,5 @@
 # Invalid: a node type declares only the properties the specification defines.
+# Fails: at '': additional properties 'determinism' not allowed
 ir_version: 0
 kind: node_type
 name: example
