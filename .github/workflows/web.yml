@@ -46,3 +46,13 @@ jobs:
 
       - name: Check
         run: make web-check
+
+      # The check above fails on a gap; this step only reports, also when tests fail.
+      - name: Report coverage
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo '```text'
+            cat webapp/coverage/report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

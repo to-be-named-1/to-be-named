@@ -234,3 +234,4 @@ cover.out
 # Web application
 node_modules/
 *.tsbuildinfo
+webapp/coverage/

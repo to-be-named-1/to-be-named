@@ -93,11 +93,11 @@ py-check: ## Lint, format-check, type-check and test the Python workspace, with 
 
 WEB := pnpm --dir webapp
 
-web-check: ## Install, lint, type-check, test and build the web application
+web-check: ## Install, lint, type-check, test and build the web application, with its coverage
 	$(WEB) install --frozen-lockfile
 	$(WEB) lint
 	$(WEB) typecheck
-	$(WEB) test
+	$(WEB) coverage
 	$(WEB) build
 
 # --- Everything ---
