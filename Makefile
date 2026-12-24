@@ -1,4 +1,3 @@
-# Developer tasks.
 # Structurizr and the IR check run through Docker Compose, so their pinned image tags live only in docker-compose.yml.
 
 COMPOSE     ?= docker compose
@@ -17,7 +16,8 @@ export MSYS_NO_PATHCONV := 1
 
 .DEFAULT_GOAL := help
 
-.PHONY: help docs-up docs-down docs-validate docs-inspect docs-export docs-link docs-check docs-build-dir ir-check \n	go-test go-lint go-check proto-gen proto-check py-check web-check check
+.PHONY: help docs-up docs-down docs-validate docs-inspect docs-export docs-link docs-check docs-build-dir ir-check ir-corpus \
+	go-test go-lint go-check proto-gen proto-check py-check web-check check
 
 help: ## List the available targets
 	@$(PYTHON) -c "import re; [print(f'{m[1]:<15} {m[2]}') for m in re.finditer(r'^([a-z][a-z-]+):.*?## (.+)$$', open('Makefile', encoding='utf-8').read(), re.M)]"
@@ -58,10 +58,14 @@ docs-check: docs-validate ## Validate, then run the documentation checks
 ir-check: ## Check the IR schema and its conformance corpus
 	$(COMPOSE) run --rm ir-check
 
+ir-corpus: ## Write the expected files of the corpus's Python cases; run the reader's tests first
+	uv run python tools/python/update_corpus.py
+
 # --- Go: control plane, agent, CLI ---
 
-go-test: ## test the Go module
-	go test ./...
+go-test: ## Test the Go module and check its coverage
+	go test -coverprofile=cover.out ./...
+	go run ./tools/go/coverage cover.out
 
 go-lint: ## Lint and check formatting with golangci-lint
 	$(COMPOSE) run --rm go-lint
@@ -81,22 +85,23 @@ proto-check: ## Lint the protobuf contracts, check breaking changes and that int
 
 # --- Python: unit runtime and SDK ---
 
-py-check: ## Lint, format-check, type-check and test the Python workspace
+py-check: ## Lint, format-check, type-check and test the Python workspace, with its coverage
 	uv sync --locked
 	uv run ruff check
 	uv run ruff format --check
 	uv run pyright
-	uv run pytest
+	uv run coverage run -m pytest
+	uv run coverage report
 
 # --- TypeScript: web application ---
 
 WEB := pnpm --dir webapp
 
-web-check: ## Install, lint, type-check, test and build the web application
+web-check: ## Install, lint, type-check, test and build the web application, with its coverage
 	$(WEB) install --frozen-lockfile
 	$(WEB) lint
 	$(WEB) typecheck
-	$(WEB) test
+	$(WEB) coverage
 	$(WEB) build
 
 # --- Everything ---

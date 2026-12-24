@@ -1,4 +1,6 @@
 # Invalid: the contracts an implementation stores are described by a JSON Schema.
+# Fails: at '/stores/type': got number, want array
+# Fails: at '/stores/type': value must be one of 'array', 'boolean', 'integer', 'null', 'number', 'object', 'string'
 ir_version: 0
 kind: format_implementation
 name: example

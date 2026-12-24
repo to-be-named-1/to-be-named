@@ -1,4 +1,5 @@
 # Invalid: an output port declares a mode; the origin of its contract follows from the node.
+# Fails: at '/outputs/result': additional properties 'schema' not allowed
 ir_version: 0
 kind: node_type
 name: example

@@ -1,4 +1,5 @@
 # Invalid: a storage kind declares its category.
+# Fails: at '/storage_kinds/s3': missing property 'category'
 ir_version: 0
 kind: connector
 name: example

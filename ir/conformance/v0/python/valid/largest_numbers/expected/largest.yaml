@@ -1,0 +1,38 @@
+# The document that node:largest produces.
+ir_version: 0
+kind: node_type
+name: largest
+version: 9007199254740991
+language: python
+image: platform-base
+entry_point: node:largest
+modes:
+- batch
+params:
+  level:
+    type: integer
+    enum:
+    - -9007199254740991
+    - 9007199254740991
+    default: 9007199254740991
+  bounded:
+    type: integer
+    minimum: -9007199254740991
+    maximum: 9007199254740991
+    default: -9007199254740991
+  ratio:
+    type: number
+    default: 1.5e+300
+  listed:
+    type: array
+    items:
+      type: integer
+    default:
+    - 9007199254740991
+  mapped:
+    type: object
+    additionalProperties:
+      type: number
+    default:
+      a: 9007199254740992.0
+memory_class: fixed

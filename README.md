@@ -23,7 +23,7 @@ layout and tooling are recorded there.
 | `connectors/` | Connectors to storage kinds, for managed and external data, that the platform publishes | Python |
 | `implementations/` | Format implementations the platform publishes | Python |
 | `webapp/` | Web application | TypeScript |
-| `tools/` | Scripts behind the documentation and IR checks | Python, shell |
+| `tools/` | Scripts behind the documentation, IR and CI checks | Python, Go, shell |
 | `docs/` | Architecture record and IR specification | Markdown, Structurizr DSL |
 
 ## Development
@@ -35,14 +35,15 @@ Python 3 for the documentation scripts, and GNU Make.
 
 | Command | Runs |
 |---|---|
-| `make go-check` | `go test` and golangci-lint, which includes `go vet` |
-| `make py-check` | `uv sync --locked`, ruff, pyright and pytest |
-| `make web-check` | `pnpm install --frozen-lockfile`, Biome, `tsc`, Vitest and the Vite build |
+| `make go-check` | `go test`, a check that tests cover every statement, and golangci-lint, which includes `go vet` |
+| `make py-check` | `uv sync --locked`, ruff, pyright and pytest under coverage.py, which fails below full coverage |
+| `make web-check` | `pnpm install --frozen-lockfile`, Biome, `tsc`, Vitest with full coverage and the Vite build |
 | `make docs-check` | Structurizr validation and the documentation checks |
 | `make ir-check` | The IR schema and its conformance corpus |
+| `make ir-corpus` | Writes the expected files of the corpus's Python cases; a helper for authors, not a check |
 | `make proto-gen` | Generates Go code from `proto/` into `internal/gen` |
 | `make proto-check` | `buf lint`, `buf breaking` against `dev` and a check that `internal/gen` is current |
-| `make check` | All of the above |
+| `make check` | Every check above |
 | `make help` | Every target |
 
 Pinned image tags live in `docker-compose.yml`; tool versions otherwise come from `go.mod`, `uv.lock`,

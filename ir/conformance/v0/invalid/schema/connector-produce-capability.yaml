@@ -1,4 +1,5 @@
 # Invalid: a connector reaches a system and never produces data; services have implementations.
+# Fails: at '/capabilities/0': value must be one of 'list', 'read', 'write', 'engine_config', 'discover', 'probe', 'commit_target'
 ir_version: 0
 kind: connector
 name: example

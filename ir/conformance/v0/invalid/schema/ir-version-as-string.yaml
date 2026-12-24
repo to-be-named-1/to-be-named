@@ -1,3 +1,4 @@
 # Invalid: ir_version is an integer.
+# Fails: at '/ir_version': value must be 0
 ir_version: "0"
 kind: workflow

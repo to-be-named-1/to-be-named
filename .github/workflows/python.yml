@@ -40,3 +40,8 @@ jobs:
 
       - name: Check
         run: make py-check
+
+      # The check above applies the floor; this step only reports, also when tests fail.
+      - name: Report coverage
+        if: ${{ !cancelled() }}
+        run: uv run coverage report --format=markdown --fail-under=0 >> "$GITHUB_STEP_SUMMARY"

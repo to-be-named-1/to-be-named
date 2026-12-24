@@ -1,4 +1,5 @@
 # Invalid: a Polars plan runs on Polars in process and lists no dialects.
+# Fails: at '': not failed
 ir_version: 0
 kind: node_type
 name: example

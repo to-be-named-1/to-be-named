@@ -1,0 +1,2 @@
+mode: set
+example.com/m/absent.go:1.1,2.2 1 1

@@ -1,2 +1,3 @@
 # Invalid: kind is required.
+# Fails: at '': missing property 'kind'
 ir_version: 0

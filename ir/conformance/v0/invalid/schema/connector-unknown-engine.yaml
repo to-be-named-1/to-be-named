@@ -1,4 +1,5 @@
 # Invalid: the engines a storage kind lists are duckdb and polars.
+# Fails: at '/storage_kinds/s3/engine_read/0': value must be one of 'duckdb', 'polars'
 ir_version: 0
 kind: connector
 name: example

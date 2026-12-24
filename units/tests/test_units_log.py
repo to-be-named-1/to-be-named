@@ -73,6 +73,25 @@ def test_exception_is_an_attribute() -> None:
     assert "RuntimeError: boom" in record["error"]
 
 
+def test_stack_is_an_attribute() -> None:
+    out = io.StringIO()
+    log.configure(stream=out)
+    logging.getLogger("x").info("here", stack_info=True)
+    assert "test_stack_is_an_attribute" in json.loads(out.getvalue())["stack"]
+
+
+def test_text_format_quotes_an_exception_on_one_line() -> None:
+    out = io.StringIO()
+    log.configure(format="text", stream=out)
+    try:
+        raise RuntimeError("boom")
+    except RuntimeError:
+        logging.getLogger("x").exception("failed")
+    (line,) = lines(out)
+    assert ' error="Traceback' in line
+    assert line.endswith('RuntimeError: boom"')
+
+
 def test_text_format_quotes_like_go() -> None:
     out = io.StringIO()
     log.configure(format="text", stream=out)

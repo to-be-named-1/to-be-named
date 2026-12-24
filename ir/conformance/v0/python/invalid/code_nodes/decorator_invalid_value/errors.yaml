@@ -37,7 +37,7 @@
   field: null
 - code: decorator.invalid_value
   path: own_enum.py
-  line: 10
+  line: 11
   column: 12
   node: own
   field: null

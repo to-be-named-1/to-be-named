@@ -1,4 +1,5 @@
 # Invalid: a node type that does not state its memory class, which every node type states.
+# Fails: at '': missing property 'memory_class'
 ir_version: 0
 kind: node_type
 name: example

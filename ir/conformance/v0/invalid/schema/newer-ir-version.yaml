@@ -1,3 +1,4 @@
 # Invalid: a document of a newer IR version is rejected.
+# Fails: at '/ir_version': value must be 0
 ir_version: 1
 kind: workflow

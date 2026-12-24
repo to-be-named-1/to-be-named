@@ -1,4 +1,5 @@
 # Invalid: an entry point is written module:Class.
+# Fails: at '/entry_point': 'example.Example' does not match pattern '^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_][A-Za-z0-9_]*$'
 ir_version: 0
 kind: format_implementation
 name: example

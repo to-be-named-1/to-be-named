@@ -82,3 +82,29 @@ func TestInvalidSettings(t *testing.T) {
 		t.Error("New accepted an invalid level")
 	}
 }
+
+func TestLevels(t *testing.T) {
+	for level, want := range map[string]slog.Level{
+		LevelDebug: slog.LevelDebug, LevelInfo: slog.LevelInfo, LevelWarn: slog.LevelWarn, LevelError: slog.LevelError,
+	} {
+		logger, err := New(&bytes.Buffer{}, Settings{Level: level, Format: FormatText})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !logger.Enabled(context.Background(), want) || logger.Enabled(context.Background(), want-1) {
+			t.Errorf("%s does not log from level %v up", level, want)
+		}
+	}
+}
+
+func TestGroup(t *testing.T) {
+	var out bytes.Buffer
+	logger, err := New(&out, DefaultSettings())
+	if err != nil {
+		t.Fatal(err)
+	}
+	logger.WithGroup("request").Info("done", "status", 200)
+	if !strings.Contains(out.String(), `"request":{"status":200}`) {
+		t.Errorf("output: %s", out.String())
+	}
+}

@@ -1,0 +1,10 @@
+# Invalid: a format type of files has at least one role and one item form.
+# Fails: at '/item_forms': minItems: got 0, want 1
+# Fails: at '/roles': minProperties: got 0, want 1
+ir_version: 0
+kind: format_type
+name: example
+version: 1
+roles: {}
+item_forms: []
+contract: { type: object }

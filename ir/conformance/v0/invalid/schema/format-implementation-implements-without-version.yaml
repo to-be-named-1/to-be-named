@@ -1,4 +1,5 @@
 # Invalid: an implementation names the version of the format type it implements.
+# Fails: at '/implements': 'tabular' does not match pattern '^[a-z][a-z0-9_]*(/[a-z][a-z0-9_]*)*@[1-9][0-9]*$'
 ir_version: 0
 kind: format_implementation
 name: example
