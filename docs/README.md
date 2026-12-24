@@ -14,6 +14,7 @@ This folder holds the formal documentation of the platform.
 | `make docs-export` | Writes the workspace as JSON and as a static site to `docs/build/` (not committed); the static site holds the diagrams only |
 | `make docs-check` | Runs every documentation check a commit must pass (below) |
 | `make ir-check` | Checks the IR schema and its conformance corpus (below) |
+| `make ir-corpus` | Writes the expected files of the corpus's Python cases (below) |
 
 The static site built by CI is attached to each run as the artifact `architecture-site`. The documentation and the decisions are read in Structurizr local, the primary reader.
 
@@ -115,3 +116,5 @@ It then runs `tools/docs/link.py --check`, which reports any reference not yet l
 `make docs-inspect` runs Structurizr's inspections and reports without failing, until the model is complete.
 
 `make ir-check` runs `tools/ir/check.sh` with `jv` in a container: for each IR version, every schema compiles, every valid document passes, including the documents that Python node files must produce, and every document under `invalid/schema/` fails.
+
+`make ir-corpus` writes the expected files of the corpus's Python cases from the case folders. It is a helper for authors, not a check: the files are snapshots of what the reader produced when they were reviewed, and the reader's tests compare every later version of the reader with them. An author states the codes of an invalid case, from the specification; the places, and the documents of valid cases, come from the reader and are reviewed. After a change to the reader, its tests are run first: the tool records whatever the reader does, mistakes included, and the tests then pass.

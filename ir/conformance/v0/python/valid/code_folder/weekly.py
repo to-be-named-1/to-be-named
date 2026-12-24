@@ -1,3 +1,4 @@
+# A bare import of sdk.nodes reaches everything through its full name, the enums included.
 import sdk.nodes
 from common import Unit
 

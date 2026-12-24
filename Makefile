@@ -16,7 +16,8 @@ export MSYS_NO_PATHCONV := 1
 
 .DEFAULT_GOAL := help
 
-.PHONY: help docs-up docs-down docs-validate docs-inspect docs-export docs-link docs-check docs-build-dir ir-check \n	go-test go-lint go-check proto-gen proto-check py-check web-check check
+.PHONY: help docs-up docs-down docs-validate docs-inspect docs-export docs-link docs-check docs-build-dir ir-check ir-corpus \
+	go-test go-lint go-check proto-gen proto-check py-check web-check check
 
 help: ## List the available targets
 	@$(PYTHON) -c "import re; [print(f'{m[1]:<15} {m[2]}') for m in re.finditer(r'^([a-z][a-z-]+):.*?## (.+)$$', open('Makefile', encoding='utf-8').read(), re.M)]"
@@ -56,6 +57,9 @@ docs-check: docs-validate ## Validate, then run the documentation checks
 
 ir-check: ## Check the IR schema and its conformance corpus
 	$(COMPOSE) run --rm ir-check
+
+ir-corpus: ## Write the expected files of the corpus's Python cases; run the reader's tests first
+	uv run python tools/python/update_corpus.py
 
 # --- Go: control plane, agent, CLI ---
 
