@@ -13,6 +13,7 @@ Amended by [78. Contract origin of node outputs](0078-contract-origin-of-node-ou
 Amended by [80. Forms of node code](0080-forms-of-node-code.md)
 Amended by [82. Stated memory classes](0082-stated-memory-classes.md)
 Amended by [84. Resource limits and exhaustion](0084-resource-limits-and-exhaustion.md)
+Amended by [92. Names bound under a condition](0092-names-bound-under-a-condition.md)
 
 ## Context
 
@@ -29,7 +30,7 @@ The exact form of the Python interface: what the decorator, the markers, the ann
 - **Inputs.** Inputs precede the keyword-only parameters. A plan's inputs all have its plan's table type, and eager code's are `ArrowStream`, read once ([D80](0080-forms-of-node-code.md)). An input with several edges is annotated as a sequence, and is optional when it has a default.
 - **Outputs.** A function returns one table, an output class or nothing. An output class is a frozen dataclass whose fields are tables or `Value[T]`, with `T` in the parameter profile without the platform's formats. Its fields are fixed: none is optional or has a default.
 - **Tags.** A node type may carry tags, distinct identifiers that the palette shows and searches. They never affect a node's meaning, and their vocabulary is open.
-- **Names.** A reader resolves names through the module's imports, under any alias, and through type aliases and output classes defined in the same file or in a module within the same root. The root is the directory on Python's import path, the source folder of a plugin package or the code folder of a project, with which a code node runs on its import path; a module's name maps onto a file or a directory under the root as Python maps it, and relative imports resolve as Python resolves them. A name from anywhere else, other than the libraries the interface recognizes, cannot be read and is rejected.
+- **Names.** A reader resolves names through the module's imports, under any alias, those in the body of `if TYPE_CHECKING:` included, and through type aliases and output classes defined in the same file or in a module within the same root. The root is the directory on Python's import path, the source folder of a plugin package or the code folder of a project, with which a code node runs on its import path; a module's name maps onto a file or a directory under the root as Python maps it, and relative imports resolve as Python resolves them. A name from anywhere else, other than the libraries the interface recognizes, cannot be read and is rejected, and so is a name that the module binds under any other condition ([D92](0092-names-bound-under-a-condition.md)).
 - **Errors.** A reader reports every error in a file, each with its location, the node and parameter or field concerned, a stable code and a message. The reader is tested against a corpus of node files with their expected documents and errors, compared by code and location ([D68](0068-single-reader-of-python-node-code.md)).
 - **Amends.** [D63](0063-python-node-sdk.md): an input with several edges is annotated as a sequence, and readers follow type aliases and output classes into modules within the same root.
 
