@@ -48,7 +48,7 @@ request, and add conformance cases with every schema change.
 | Command | Runs |
 |---|---|
 | `make go-check` | `go test`, golangci-lint (pinned image), whose standard linters include `go vet` |
-| `make py-check` | `uv sync --locked`, ruff, pyright, pytest |
+| `make py-check` | `uv sync --locked`, ruff, pyright, pytest under coverage.py, which fails below its floor |
 | `make web-check` | `pnpm install --frozen-lockfile`, Biome, `tsc`, Vitest, the Vite build |
 | `make docs-link` | Turns bare decision and open-item references in `docs/` into links |
 | `make docs-check` | Structurizr validation and the documentation checks |

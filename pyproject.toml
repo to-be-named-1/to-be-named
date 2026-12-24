@@ -6,6 +6,7 @@ members = ["units", "sdk", "nodes", "connectors", "implementations", "ir/schema"
 [dependency-groups]
 # The sdk's Ibis extra lets pyright check the code that refers to Ibis; PyYAML reads the conformance corpus.
 dev = [
+    "coverage==7.18.0",
     "packaging==26.3",
     "pyright==1.1.414",
     "pytest==9.1.1",
@@ -47,3 +48,16 @@ include = [
 
 [tool.pytest.ini_options]
 testpaths = ["units/tests", "sdk/tests", "nodes/tests", "connectors/tests", "implementations/tests", "ir/schema/tests", "ir/reader/tests", "tools/python"]
+
+[tool.coverage.run]
+branch = true
+source = [
+    "units/src", "sdk/src", "nodes/src", "connectors/src", "implementations/src", "ir/schema/src", "ir/reader/src",
+]
+
+[tool.coverage.report]
+# ir.schema and ir.reader share the namespace package ir; without this, a member that no test imports is left out
+# of the report. The files are listed when the tests run, so a change here needs a new measurement.
+include_namespace_packages = true
+show_missing = true
+fail_under = 91

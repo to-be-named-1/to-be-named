@@ -1,4 +1,3 @@
-# Developer tasks.
 # Structurizr and the IR check run through Docker Compose, so their pinned image tags live only in docker-compose.yml.
 
 COMPOSE     ?= docker compose
@@ -81,12 +80,13 @@ proto-check: ## Lint the protobuf contracts, check breaking changes and that int
 
 # --- Python: unit runtime and SDK ---
 
-py-check: ## Lint, format-check, type-check and test the Python workspace
+py-check: ## Lint, format-check, type-check and test the Python workspace, with its coverage
 	uv sync --locked
 	uv run ruff check
 	uv run ruff format --check
 	uv run pyright
-	uv run pytest
+	uv run coverage run -m pytest
+	uv run coverage report
 
 # --- TypeScript: web application ---
 
