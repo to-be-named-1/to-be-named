@@ -1,0 +1,19 @@
+# The errors that this case's files produce, by code and location.
+- code: docstring.invalid
+  path: node.py
+  line: 6
+  column: 5
+  node: described
+  field: null
+- code: docstring.invalid
+  path: node.py
+  line: 6
+  column: 5
+  node: described
+  field: first
+- code: docstring.invalid
+  path: node.py
+  line: 16
+  column: 5
+  node: argument
+  field: first

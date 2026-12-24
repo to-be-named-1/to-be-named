@@ -1,0 +1,19 @@
+# The errors that this case's files produce, by code and location.
+- code: default.type_mismatch
+  path: node.py
+  line: 11
+  column: 68
+  node: selectors
+  field: numbers
+- code: default.type_mismatch
+  path: node.py
+  line: 12
+  column: 66
+  node: selectors
+  field: mixed
+- code: default.type_mismatch
+  path: node.py
+  line: 13
+  column: 65
+  node: selectors
+  field: text

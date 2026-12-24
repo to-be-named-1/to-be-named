@@ -1,0 +1,25 @@
+# The errors that this case's files produce, by code and location.
+- code: name.conditional
+  path: common.py
+  line: 14
+  column: 12
+  node: names
+  field: day
+- code: name.conditional
+  path: node.py
+  line: 12
+  column: 20
+  node: names
+  field: mode
+- code: name.conditional
+  path: node.py
+  line: 12
+  column: 34
+  node: names
+  field: dotted
+- code: name.conditional
+  path: node.py
+  line: 12
+  column: 65
+  node: names
+  field: module

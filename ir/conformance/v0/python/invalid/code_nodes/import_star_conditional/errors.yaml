@@ -1,0 +1,7 @@
+# The errors that this case's files produce, by code and location.
+- code: import.star
+  path: node.py
+  line: 2
+  column: 5
+  node: null
+  field: null

@@ -1,0 +1,52 @@
+# The document that node:wait produces.
+ir_version: 0
+kind: node_type
+name: wait
+version: 1
+language: python
+image: platform-base
+entry_point: node:wait
+modes:
+- batch
+params:
+  none:
+    type: string
+    format: duration
+    default: PT0S
+  microsecond:
+    type: string
+    format: duration
+    default: PT0.000001S
+  ten_microseconds:
+    type: string
+    format: duration
+    default: PT0.00001S
+  exact:
+    type: string
+    format: duration
+    default: PT59.123456S
+  half:
+    type: string
+    format: duration
+    default: PT3.5S
+  no_minutes:
+    type: string
+    format: duration
+    default: PT1H3S
+  carried:
+    type: string
+    format: duration
+    default: PT1H30M
+  weeks:
+    type: string
+    format: duration
+    default: P7DT12H
+  just_below_longest:
+    type: string
+    format: duration
+    default: P106750DT23H59M59.999999S
+  longest:
+    type: string
+    format: duration
+    default: P106751D
+memory_class: fixed
