@@ -101,6 +101,15 @@ The derived output contracts of plan nodes are computed when their plans are bui
 | `array` | | `list` of `items` |
 | `object` | | `map` from string to `additionalProperties` |
 
+A **duration** is a string of `P`, then days (`D`), hours (`H`), minutes (`M`) and seconds (`S`) in this order, each optional and at least one present, with `T` before the first of hours, minutes and seconds ([D91](../architecture/decisions/0091-text-form-of-durations.md)):
+
+- Each amount is a whole number of one or more digits. Seconds MAY have a fraction of one to six digits after a point.
+- Weeks, months, years, exponents and signs MUST NOT appear, and a day is 24 hours.
+- Its length MUST be at most 106,751 days, the most that CEL's `duration` holds in whole days.
+- Any amounts are accepted: `PT90M` and `PT1H30M` are equal, since durations are compared by length and never by text. A writer that computes the text MUST write hours below 24, and minutes and seconds below 60, MUST leave out parts that are zero and the zeros that end a fraction, and MUST write `PT0S` for a duration of no length.
+
+A reader MUST hold a duration to these rules, not to those that a JSON Schema library has for the format, which refuse fractions and accept months.
+
 The platform adds four formats:
 
 | `format` | On | Meaning |
@@ -282,9 +291,11 @@ A plan returns its plan's table type. Eager code returns, for each table output,
 
 ### Names
 
-A reader resolves the names in decorators and annotations through the module-level imports of the file, under any alias, including imports made only for type checking. It recognizes `node`, its enums `Plan`, `Gpu` and `MemoryClass`, the markers, `Value`, `ArrowStream` and `SecretHandle` from `sdk.nodes`; `Annotated`, `Literal`, `Sequence` and `Mapping` from `typing`, and `Sequence` and `Mapping` from `collections.abc`; `datetime`, `timedelta` and `date` from `datetime`; `dataclass` from `dataclasses`; the table types of plans from `ibis` and `polars`; and `pyarrow.Table`, `polars.DataFrame` and `pandas.DataFrame`, which it MUST reject on a port.
+A reader resolves the names in decorators and annotations through the module-level imports of the file, under any alias, including those in the body of a module-level `if TYPE_CHECKING:`, whose `else` it ignores. It recognizes `node`, its enums `Plan`, `Gpu` and `MemoryClass`, the markers, `Value`, `ArrowStream` and `SecretHandle` from `sdk.nodes`; `Annotated`, `Literal`, `Sequence` and `Mapping` from `typing`, and `Sequence` and `Mapping` from `collections.abc`; `datetime`, `timedelta` and `date` from `datetime`; `dataclass` from `dataclasses`; the table types of plans from `ibis` and `polars`; and `pyarrow.Table`, `polars.DataFrame` and `pandas.DataFrame`, which it MUST reject on a port.
 
 A type alias, written as a `type` statement, and an output class MAY be defined in the same file or in a module within the same root. The root is the directory on Python's import path: the `src` folder of a plugin package, or the `code/` folder of a project, with which a code node runs on its import path. A module `a.b` is, in the order in which Python looks for it, the package `<root>/a/b/__init__.py`, the file `<root>/a/b.py`, or the directory `<root>/a/b`, a namespace package that binds no names of its own and through which its submodules are reached; and a relative import, where Python allows one, resolves against the package of the file that makes it. An `__init__.py` directly in the root belongs to no module, since Python never imports it, and a reader MUST reject a node defined in it. A reader follows such names from module to module and MUST reject a cycle. A reader MUST reject a name it cannot resolve in this way, a wildcard import, an annotation written as a string, a recognized name bound again in the module, and an alias written as an assignment.
+
+A name that a module binds in any other statement that may not run, or may run only in part, such as another `if`, a `try`, a `with` or a loop, is bound under a condition ([D92](../architecture/decisions/0092-names-bound-under-a-condition.md)). A reader MUST reject such a name in a decorator or an annotation, also when the module binds it outside the condition as well, with a code that says so. A function decorated with a name that stands for `node` in one of these bindings MUST be reported, never read as a function that is no node. Names that no decorator or annotation uses MAY be bound in any way.
 
 ### Errors
 
