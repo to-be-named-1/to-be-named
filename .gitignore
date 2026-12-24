@@ -228,6 +228,9 @@ docs/architecture/workspace.json
 docs/architecture/.structurizr/
 docs/build/
 
+# Go
+cover.out
+
 # Web application
 node_modules/
 *.tsbuildinfo

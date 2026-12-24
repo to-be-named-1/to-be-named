@@ -78,3 +78,19 @@ func TestInvalid(t *testing.T) {
 		}
 	}
 }
+
+func TestLoad(t *testing.T) {
+	t.Setenv("CONTROLPLANE_DATABASE_URL", "postgres://cp:pw@db/cp")
+	t.Setenv("CONTROLPLANE_LOG_LEVEL", "debug")
+	cfg, err := Load("")
+	if err != nil || cfg.Log.Level != "debug" {
+		t.Errorf("Load = %+v, %v", cfg, err)
+	}
+}
+
+func TestNoRoles(t *testing.T) {
+	_, err := load(t, "roles: []\n", map[string]string{"CONTROLPLANE_DATABASE_URL": "postgres://cp:pw@db/cp"})
+	if err == nil || !strings.Contains(err.Error(), "at least one role") {
+		t.Errorf("error %v does not mention the missing role", err)
+	}
+}

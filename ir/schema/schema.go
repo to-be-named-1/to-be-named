@@ -17,7 +17,7 @@ var Schema = sub(files, "src/ir/schema")
 
 func sub(fsys fs.FS, dir string) fs.FS {
 	tree, err := fs.Sub(fsys, dir)
-	if err != nil {
+	if err != nil { // coverage-ignore: dir is a constant, embedded above
 		panic(err)
 	}
 	return tree

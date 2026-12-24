@@ -33,3 +33,11 @@ func TestControlPlaneURL(t *testing.T) {
 		}
 	}
 }
+
+func TestLoad(t *testing.T) {
+	t.Setenv("AGENT_CONTROL_PLANE_URL", "https://cp.example.com")
+	cfg, err := Load("")
+	if err != nil || cfg.ControlPlane.URL != "https://cp.example.com" {
+		t.Errorf("Load = %+v, %v", cfg, err)
+	}
+}

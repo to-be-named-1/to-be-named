@@ -59,8 +59,9 @@ ir-check: ## Check the IR schema and its conformance corpus
 
 # --- Go: control plane, agent, CLI ---
 
-go-test: ## test the Go module
-	go test ./...
+go-test: ## Test the Go module and check its coverage
+	go test -coverprofile=cover.out ./...
+	go run ./tools/go/coverage cover.out
 
 go-lint: ## Lint and check formatting with golangci-lint
 	$(COMPOSE) run --rm go-lint

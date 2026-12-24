@@ -24,8 +24,8 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         # The Go package ir/schema embeds the files under ir/schema/src/ir/schema; the protobuf examples test reads
-        # proto/*/examples.
-        run: echo "run=$(sh tools/ci/changed.sh '^(go\.mod|go\.sum|.*\.go|ir/schema/src/ir/schema/.*|proto/.*/examples/.*|\.golangci\.yml|docker-compose\.yml|Makefile|\.github/workflows/go\.yml|tools/ci/.*)$')" >> "$GITHUB_OUTPUT"
+        # proto/*/examples; the tests under tools/go read their testdata.
+        run: echo "run=$(sh tools/ci/changed.sh '^(go\.mod|go\.sum|.*\.go|ir/schema/src/ir/schema/.*|proto/.*/examples/.*|tools/go/.*|\.golangci\.yml|docker-compose\.yml|Makefile|\.github/workflows/go\.yml|tools/ci/.*)$')" >> "$GITHUB_OUTPUT"
 
   check:
     name: go-check
@@ -35,10 +35,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The toolchain line in go.mod fixes the exact Go version.
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
       - name: Check
         run: make go-check
+
+      # The check above fails on a gap; this step only reports, also when tests fail.
+      - name: Report coverage
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo '```text'
+            go run ./tools/go/coverage cover.out || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
