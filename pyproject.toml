@@ -4,9 +4,12 @@
 members = ["units", "sdk", "nodes", "connectors", "implementations", "ir/schema", "ir/reader"]
 
 [dependency-groups]
-# The sdk's Ibis extra lets pyright check the code that refers to Ibis; PyYAML reads the conformance corpus.
+# The sdk's Ibis extra lets pyright check the code that refers to Ibis; PyYAML reads the conformance corpus,
+# and Hypothesis and jsonschema check the reader of node code against the schema.
 dev = [
     "coverage==7.18.0",
+    "hypothesis==6.177.3",
+    "jsonschema==4.26.0",
     "packaging==26.3",
     "pyright==1.1.414",
     "pytest==9.1.1",
