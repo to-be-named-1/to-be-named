@@ -6,6 +6,7 @@ The rules are those of the Python interface in the IR specification, `docs/ir/03
 import ast
 import builtins
 import datetime
+import math
 import re
 from collections.abc import Iterable
 from dataclasses import MISSING, dataclass, field
@@ -22,6 +23,8 @@ _NOT_IDENTIFIERS = frozenset(
     "void while y n yes no on off".split()
 )
 _MEMORY_QUANTITY = re.compile(r"^[1-9][0-9]*(Ki|Mi|Gi|Ti)$")
+# The largest integer the YAML subset holds, on either side of zero (docs/ir/02-yaml-subset.md).
+_LARGEST_INTEGER = 2**53 - 1
 
 # Every name a reader recognizes, by the dotted path it is imported from.
 _KNOWN = {
@@ -653,7 +656,7 @@ class _Reader:
                 return None
 
     def _literal(self, scope: _Scope, at: ast.expr, members: list[ast.expr]) -> _Type | None:
-        """Type a Literal whose members are all strings or all integers.
+        """Type a Literal whose members are distinct, and all strings or all integers.
 
         Example: `Literal["a", "b"]` -> _Literal(("a", "b"), "str"); `Literal["a", 1]` -> None, with literal.invalid.
         """
@@ -669,7 +672,15 @@ class _Reader:
             message = "the members of a Literal are all strings or all integers"
             self.report(scope, at, Code.LITERAL_INVALID, message)
             return None
-        return _Literal(tuple(values), kinds.pop())
+        valid = True
+        for index, (member, value) in enumerate(zip(members, values, strict=True)):
+            if value in values[:index]:
+                self.report(scope, member, Code.LITERAL_INVALID, f"{value!r} is repeated")
+                valid = False
+            elif not _representable(value):
+                self.report(scope, member, Code.LITERAL_INVALID, f"{value} is {_UNREPRESENTABLE}")
+                valid = False
+        return _Literal(tuple(values), kinds.pop()) if valid else None
 
     def _marker(self, scope: _Scope, module: _Module, item: ast.expr, stack: tuple[str, ...]) -> _Marker | None:
         """Read one marker of an Annotated annotation, checking its arguments.
@@ -704,7 +715,7 @@ class _Reader:
         count, names = expected.get(kind, (0, ()))
         valid = len(args) == count and len(item.keywords) == len(names) and set(keywords) == set(names)
         if valid and kind in ("Minimum", "Maximum"):
-            valid = isinstance(args[0], int | float) and not isinstance(args[0], bool)
+            valid = isinstance(args[0], int | float) and not isinstance(args[0], bool) and _representable(args[0])
         elif valid and kind in ("Pattern", "Title"):
             valid = isinstance(args[0], str)
         elif valid and names:
@@ -1034,6 +1045,10 @@ class _Reader:
                 code = Code.DEFAULT_TYPE_MISMATCH if problem.startswith("is not") else Code.DEFAULT_VIOLATES_CONSTRAINT
                 self.report(scope, default, code, f"the default {problem}")
                 return None
+            if not _representable(value):
+                message = f"the default holds {_UNREPRESENTABLE}"
+                self.report(scope, default, Code.DEFAULT_VIOLATES_CONSTRAINT, message)
+                return None
             schema["default"] = value
         return schema
 
@@ -1341,8 +1356,8 @@ def _literal_or_none(expression: ast.expr) -> Any:
 def _decorator_problem(argument: str, value: Any) -> str | None:
     match argument:
         case "version":
-            ok = isinstance(value, int) and not isinstance(value, bool) and value >= 1
-            return None if ok else "version is an integer of at least 1"
+            ok = isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= _LARGEST_INTEGER
+            return None if ok else f"version is an integer from 1 to {_LARGEST_INTEGER}"
         case "title":
             return None if isinstance(value, str) else "title is a string"
         case "tags":
@@ -1353,8 +1368,9 @@ def _decorator_problem(argument: str, value: Any) -> str | None:
             ok = isinstance(value, str) and bool(_MEMORY_QUANTITY.match(value))
             return None if ok else 'memory_overhead is a quantity such as "1Gi"'
         case _:
-            ok = isinstance(value, list | tuple) and all(isinstance(d, str) and _is_identifier(d) for d in value)
-            return None if ok else "dialects is a list of identifiers"
+            if not isinstance(value, list | tuple) or not all(isinstance(d, str) and _is_identifier(d) for d in value):
+                return "dialects is a list of identifiers"
+            return None if len(set(value)) == len(value) else "dialects are distinct"
 
 
 def _docstring(text: str | None) -> tuple[str | None, dict[str, str]]:
@@ -1409,6 +1425,24 @@ def _json(value: Any) -> Json:
     if isinstance(value, dict):
         return {k: _json(v) for k, v in value.items()}
     return value
+
+
+_UNREPRESENTABLE = f"a number the IR cannot hold: integers lie within ±{_LARGEST_INTEGER} and other numbers are finite"
+
+
+def _representable(value: Json) -> bool:
+    """Say whether the YAML subset can hold every number in a value (docs/ir/02-yaml-subset.md)."""
+    match value:
+        case int():
+            return abs(value) <= _LARGEST_INTEGER
+        case float():
+            return math.isfinite(value)
+        case list():
+            return all(map(_representable, value))
+        case dict():
+            return all(map(_representable, value.values()))
+        case _:
+            return True
 
 
 def _violation(value: Json, schema: dict[str, Json]) -> str | None:

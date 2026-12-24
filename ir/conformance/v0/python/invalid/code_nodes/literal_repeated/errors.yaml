@@ -1,0 +1,19 @@
+# The errors that this case's files produce, by code and location.
+- code: literal.invalid
+  path: node.py
+  line: 7
+  column: 44
+  node: words
+  field: mode
+- code: literal.invalid
+  path: node.py
+  line: 11
+  column: 37
+  node: numbers
+  field: level
+- code: literal.invalid
+  path: node.py
+  line: 11
+  column: 40
+  node: numbers
+  field: level
