@@ -79,4 +79,5 @@
 | [D87]({workspace}/decisions/Platform#87) | Development runs whose environment binds no secret they need failed at planning, and production secrets resolved for them only through explicit bindings |
 | [D89]({workspace}/decisions/Platform#89) | In the first slice: failed read checks that only fail, workflows with run rules and conditions but no map or loops, one value for each pool setting, and leader election across replicas |
 | [D91]({workspace}/decisions/Platform#91) | The text of durations it reads and writes, checked by the platform's own rule, and converted to and from CEL's |
-| [D92]({workspace}/decisions/Platform#92) | Code nodes whose decorators or annotations use a name bound under a condition other than type checking rejected |
+| [D92]({workspace}/decisions/Platform#92) | Code nodes whose decorators, annotations or defaults use a name bound under a condition other than type checking rejected |
+| [D93]({workspace}/decisions/Platform#93) | Code nodes whose defaults hold a date or a duration as text, or a date-time, rejected |

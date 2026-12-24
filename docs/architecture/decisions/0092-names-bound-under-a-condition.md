@@ -18,9 +18,11 @@ Amends [66. Python node interface](0066-python-node-interface.md)
 What a reader of Python node code makes of a name that the module binds under a condition.
 
 - **Type checking.** The body of `if TYPE_CHECKING:` at module level counts as the module's own, and its `else` is ignored, as type checkers read both.
-- **Other conditions.** A name that the module binds in any other statement that may not run or may run in part, such as another `if`, a `try`, a `with` or a loop, is never followed. Using it in a decorator or an annotation is an error, also when the module binds it outside the condition as well.
+- **Other conditions.** A name that the module binds in any other statement that may not run or may run in part, such as another `if`, a `try`, a `with` or a loop, is never followed. Using it in a decorator, an annotation or a default of a node, or in a type alias or an output class that a node uses, is an error, also when the module binds it outside the condition as well.
 - **Nodes never disappear.** A function decorated with a name that stands for `node` in any of its bindings under a condition is reported, never read as a function that is no node.
-- **Other names.** A name that no decorator or annotation uses may be bound in any way.
+- **Defaults.** A default uses a name only where it builds a duration or a date from literals, and the reader follows that name to compute the value.
+- **Wildcard imports.** A wildcard import is an error under a condition too, since it hides which names it binds, `node` among them.
+- **Other names.** A name that none of these use may be bound in any way, and a function that is no node may use it anywhere, since the platform never reads that function.
 - **Error.** The error has a code of its own, since the name is not missing.
 - **Amends.** [D66](0066-python-node-interface.md): which bindings of a module the reader follows.
 

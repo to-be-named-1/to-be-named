@@ -1,0 +1,17 @@
+# The document that node:clean produces.
+ir_version: 0
+kind: node_type
+name: clean
+version: 1
+description: Remove the \ud800 character.
+language: python
+image: platform-base
+entry_point: node:clean
+modes:
+- batch
+params:
+  text:
+    type: string
+    default: � 😀
+    description: The \uffff character, as text.
+memory_class: fixed

@@ -1,0 +1,13 @@
+# The errors that this case's files produce, by code and location.
+- code: name.rebound
+  path: first.py
+  line: 2
+  column: 1
+  node: in_first
+  field: null
+- code: name.rebound
+  path: first.py
+  line: 2
+  column: 1
+  node: in_second
+  field: null
