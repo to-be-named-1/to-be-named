@@ -1,4 +1,5 @@
 # Invalid: only python node types state a plan; sql is always one.
+# Fails: at '/language': value must be 'python'
 ir_version: 0
 kind: node_type
 name: example

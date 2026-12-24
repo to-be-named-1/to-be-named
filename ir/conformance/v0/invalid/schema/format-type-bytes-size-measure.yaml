@@ -1,4 +1,6 @@
 # Invalid: bytes are always reported and never listed among the size measures.
+# Fails: at '': invalid propertyName 'bytes'
+# Fails: at '': not failed
 ir_version: 0
 kind: format_type
 name: example

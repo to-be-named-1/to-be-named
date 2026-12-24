@@ -1,4 +1,5 @@
 # Invalid: project documents have no fields beyond the envelope in IR version 0.
+# Fails: at '': additional properties 'name' not allowed
 ir_version: 0
 kind: project
 name: sales

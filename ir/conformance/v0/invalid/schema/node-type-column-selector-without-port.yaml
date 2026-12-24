@@ -1,4 +1,5 @@
 # Invalid: a column_selector parameter names the input port it selects from.
+# Fails: at '/params/keys': missing property 'of'
 ir_version: 0
 kind: node_type
 name: example

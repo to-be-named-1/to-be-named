@@ -1,2 +1,3 @@
 # Invalid: ir_version is required.
+# Fails: at '': missing property 'ir_version'
 kind: workflow

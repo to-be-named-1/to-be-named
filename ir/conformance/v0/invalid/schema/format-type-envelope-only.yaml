@@ -1,0 +1,4 @@
+# Invalid: a document of this kind states more than the envelope.
+# Fails: at '': missing properties 'name', 'version', 'contract'
+ir_version: 0
+kind: format_type

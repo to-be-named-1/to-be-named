@@ -1,4 +1,5 @@
 # Invalid: gpu is none, supported or required.
+# Fails: at '/gpu': value must be one of 'none', 'supported', 'required'
 ir_version: 0
 kind: node_type
 name: example

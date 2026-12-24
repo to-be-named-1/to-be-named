@@ -2,7 +2,8 @@
 # Checks the IR schema and its conformance corpus (make ir-check), in the ir-check container.
 #
 # For every IR version: each schema compiles, every document under valid/ passes and every document
-# under invalid/schema/ fails. Documents under invalid/subset/ break the YAML subset, which a JSON Schema
+# under invalid/schema/ fails for exactly the causes it states, one on each line that starts with "# Fails: ", as jv
+# words them. Documents under invalid/subset/ break the YAML subset, which a JSON Schema
 # validator cannot see; the compiler's tests check them. The node-type documents that the Python node files
 # under python/valid/ must produce are valid documents too; the readers' tests check the rest of python/.
 set -eu
@@ -14,6 +15,15 @@ if ! go install "github.com/santhosh-tekuri/jsonschema/cmd/jv@${JV_VERSION}" >/t
 	cat /tmp/jv-install.log
 	exit 2
 fi
+
+output=$(mktemp)
+stated=$(mktemp)
+found=$(mktemp)
+
+# Nested causes included, but not the lines that only group others.
+causes() {
+	sed -n 's/^ *- \(at .*\)$/\1/p' "$1" | grep -vE '(allOf|anyOf|oneOf|validation) failed(, none matched)?$' | sort -u
+}
 
 failures=0
 for schema_dir in "$IR"/schema/src/ir/schema/v*/; do
@@ -40,9 +50,18 @@ for schema_dir in "$IR"/schema/src/ir/schema/v*/; do
 	for file in "$corpus"/invalid/schema/*.yaml; do
 		[ -e "$file" ] || continue
 		status=0
-		jv -q "$document" "$file" >/dev/null || status=$?
+		jv "$document" "$file" >"$output" || status=$?
 		if [ "$status" -ne 1 ]; then
 			echo "error: $file should fail validation (jv exit status $status)"
+			failures=$((failures + 1))
+			continue
+		fi
+		sed -n 's/^# Fails: //p' "$file" | sort -u >"$stated"
+		causes "$output" >"$found"
+		if ! cmp -s "$stated" "$found"; then
+			echo "error: $file does not state exactly why it fails"
+			comm -23 "$stated" "$found" | sed 's/^/  stated, but not a cause: # Fails: /'
+			comm -13 "$stated" "$found" | sed 's/^/  a cause, but not stated: # Fails: /'
 			failures=$((failures + 1))
 		fi
 	done

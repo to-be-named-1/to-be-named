@@ -1,0 +1,51 @@
+# Invalid: a node type that breaks a rule in every field.
+# Fails: at '': 'Count' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '': 'Data' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '': 'Limit' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '': 'Result' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '': invalid propertyName 'Count'
+# Fails: at '': invalid propertyName 'Data'
+# Fails: at '': invalid propertyName 'Limit'
+# Fails: at '': invalid propertyName 'Result'
+# Fails: at '/dialects/0': 'Snow-Flake' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '/entry_point': minLength: got 0, want 1
+# Fails: at '/grouping': missing property 'parameter'
+# Fails: at '/image': minLength: got 0, want 1
+# Fails: at '/inputs/bare': missing property 'type'
+# Fails: at '/inputs/named': additional properties 'mode' not allowed
+# Fails: at '/inputs/named/type': 'Tabular' does not match pattern '^[a-z][a-z0-9_]*(/[a-z][a-z0-9_]*)*(@[1-9][0-9]*)?$'
+# Fails: at '/memory_overhead': '1GB' does not match pattern '^[1-9][0-9]*(Ki|Mi|Gi|Ti)$'
+# Fails: at '/modes/0': value must be 'batch'
+# Fails: at '/name': not failed
+# Fails: at '/order': additional properties 'extra' not allowed
+# Fails: at '/order/parameter': 'Limit' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '/outputs/bare': missing property 'type'
+# Fails: at '/seed': 'Seed' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '/side_effects': missing property 'target'
+ir_version: 0
+kind: node_type
+name: loop
+version: 1
+language: python
+plan: ibis
+image: ""
+entry_point: ""
+dialects: [Snow-Flake]
+modes: [stream]
+inputs:
+  Data: { type: tabular }
+  bare: {}
+  named: { type: Tabular, mode: arrow }
+outputs:
+  Result: { type: tabular }
+  bare: {}
+params:
+  Limit: { type: integer }
+values:
+  Count: { type: integer }
+grouping: {}
+order: { parameter: Limit, extra: true }
+seed: Seed
+side_effects: {}
+memory_overhead: 1GB
+memory_class: fixed

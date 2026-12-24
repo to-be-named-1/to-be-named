@@ -1,4 +1,5 @@
 # Invalid: engines write formats of files only; table formats are committed by the connector.
+# Fails: at '/engine_write': value must be 'parquet'
 ir_version: 0
 kind: format_implementation
 name: example

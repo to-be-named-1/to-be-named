@@ -1,4 +1,5 @@
 # Invalid: the column_selector format applies to arrays.
+# Fails: at '/params/key/type': value must be 'array'
 ir_version: 0
 kind: node_type
 name: example

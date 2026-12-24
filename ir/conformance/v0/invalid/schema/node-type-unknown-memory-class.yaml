@@ -1,4 +1,5 @@
 # Invalid: memory_class is fixed, spilling or non_spilling.
+# Fails: at '/memory_class': value must be one of 'fixed', 'spilling', 'non_spilling'
 ir_version: 0
 kind: node_type
 name: example

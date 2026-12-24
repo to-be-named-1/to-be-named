@@ -1,0 +1,4 @@
+# Invalid: a document of this kind states more than the envelope.
+# Fails: at '': missing properties 'name', 'version', 'implements', 'image', 'entry_point', 'capabilities', 'categories'
+ir_version: 0
+kind: format_implementation

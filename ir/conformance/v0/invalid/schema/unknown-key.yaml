@@ -1,4 +1,5 @@
 # Invalid: a key the specification does not define.
+# Fails: at '': additional properties 'owner' not allowed
 ir_version: 0
 kind: workflow
 owner: data_team

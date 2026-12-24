@@ -1,4 +1,5 @@
 # Invalid: entry_point is required.
+# Fails: at '': missing property 'entry_point'
 ir_version: 0
 kind: node_type
 name: example

@@ -1,4 +1,5 @@
 # Invalid: every tag is an identifier.
+# Fails: at '/tags/0': 'Running-Total' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
 ir_version: 0
 kind: node_type
 name: example

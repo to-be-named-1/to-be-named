@@ -1,0 +1,4 @@
+# Invalid: a document without a kind is held to the rules of no kind, but of the envelope only.
+# Fails: at '': missing property 'kind'
+ir_version: 0
+name: example

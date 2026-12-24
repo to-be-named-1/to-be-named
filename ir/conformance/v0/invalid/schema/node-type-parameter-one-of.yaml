@@ -1,4 +1,6 @@
 # Invalid: parameter schemas use only the profile of constructs with a CEL counterpart.
+# Fails: at '/params/limit': additional properties 'oneOf' not allowed
+# Fails: at '/params/limit': missing property 'type'
 ir_version: 0
 kind: node_type
 name: example

@@ -1,4 +1,5 @@
 # Invalid: language is python, sql or command.
+# Fails: at '/language': value must be one of 'python', 'sql', 'command'
 ir_version: 0
 kind: node_type
 name: example

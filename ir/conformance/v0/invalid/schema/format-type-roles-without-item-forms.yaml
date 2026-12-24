@@ -1,4 +1,5 @@
 # Invalid: a format type with roles lists its item forms.
+# Fails: at '': properties 'item_forms' required, if 'roles' exists
 ir_version: 0
 kind: format_type
 name: example

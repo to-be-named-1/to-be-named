@@ -1,0 +1,16 @@
+# Valid: value outputs, and the items and values of collection parameters, with the formats they may carry.
+ir_version: 0
+kind: node_type
+name: calendar
+version: 1
+language: python
+image: platform-base
+entry_point: nodes.calendar:calendar
+modes: [batch]
+params:
+  days:     { type: array, items: { type: string, format: date } }
+  windows:  { type: object, additionalProperties: { type: string, format: duration } }
+values:
+  last_day:   { type: string, format: date }
+  updated_at: { type: string, format: date-time }
+memory_class: fixed

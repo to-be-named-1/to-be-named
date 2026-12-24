@@ -1,4 +1,5 @@
 # Invalid: a connection's settings refer to no binding.
+# Fails: at '/connection/target': not failed
 ir_version: 0
 kind: connector
 name: example

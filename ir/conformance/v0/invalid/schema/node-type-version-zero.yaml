@@ -1,4 +1,5 @@
 # Invalid: a node-type version is at least 1.
+# Fails: at '/version': minimum: got 0, want 1
 ir_version: 0
 kind: node_type
 name: example

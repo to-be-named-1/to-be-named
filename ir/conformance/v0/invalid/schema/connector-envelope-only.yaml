@@ -1,0 +1,4 @@
+# Invalid: a document of this kind states more than the envelope.
+# Fails: at '': missing properties 'name', 'version', 'image', 'entry_point', 'capabilities', 'storage_kinds'
+ir_version: 0
+kind: connector

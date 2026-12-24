@@ -1,0 +1,46 @@
+# Invalid: parameters and value outputs, each of which breaks a rule of the parameter profile.
+# Fails: at '/params/date_of_integer/type': value must be 'string'
+# Fails: at '/params/empty_enum/enum': minItems: got 0, want 1
+# Fails: at '/params/items_of_string': not failed
+# Fails: at '/params/nested/items/additionalProperties/type': value must be one of 'string', 'integer', 'number', 'boolean', 'array', 'object'
+# Fails: at '/params/port_name/of': 'Data' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '/params/port_without_format': not failed
+# Fails: at '/params/repeated_enum/enum': items at 0 and 1 are equal
+# Fails: at '/params/selector_of_string/type': value must be 'array'
+# Fails: at '/params/unknown_format/format': value must be one of 'date-time', 'duration', 'date', 'column', 'binding', 'secret', 'column_selector'
+# Fails: at '/params/unknown_key': additional properties 'minLength' not allowed
+# Fails: at '/params/unknown_type/type': value must be one of 'string', 'integer', 'number', 'boolean', 'array', 'object'
+# Fails: at '/params/untyped': missing property 'type'
+# Fails: at '/params/values_of_array': not failed
+# Fails: at '/values/column': not failed
+# Fails: at '/values/columns': not failed
+# Fails: at '/values/token': not failed
+ir_version: 0
+kind: node_type
+name: example
+version: 1
+language: python
+image: platform-base
+entry_point: example:example
+modes: [batch]
+inputs:
+  data: { type: tabular }
+params:
+  untyped: {}
+  unknown_type: { type: date }
+  unknown_format: { type: string, format: email }
+  unknown_key: { type: string, minLength: 1 }
+  empty_enum: { type: string, enum: [] }
+  repeated_enum: { type: string, enum: [a, a] }
+  date_of_integer: { type: integer, format: date }
+  selector_of_string: { type: string, format: column_selector, of: data }
+  port_name: { type: string, format: column, of: Data }
+  port_without_format: { type: string, of: data }
+  items_of_string: { type: string, items: { type: string } }
+  values_of_array: { type: array, additionalProperties: { type: string } }
+  nested: { type: array, items: { type: object, additionalProperties: { type: date } } }
+values:
+  column: { type: string, format: column, of: data }
+  columns: { type: array, format: column_selector, of: data }
+  token: { type: string, format: secret }
+memory_class: fixed

@@ -1,4 +1,5 @@
 # Invalid: preview kinds come from the platform's vocabulary.
+# Fails: at '/previews/0': value must be 'table'
 ir_version: 0
 kind: format_type
 name: example

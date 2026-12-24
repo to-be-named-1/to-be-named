@@ -1,0 +1,38 @@
+# Invalid: a format type that breaks a rule in every field.
+# Fails: at '': 'Data' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '': 'Mate' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '': 'Rows' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '': additional properties 'extra' not allowed
+# Fails: at '': invalid propertyName 'Data'
+# Fails: at '': invalid propertyName 'Mate'
+# Fails: at '': invalid propertyName 'Rows'
+# Fails: at '/item_forms/0': 'Parquet' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '/links/bare': missing properties 'count', 'required'
+# Fails: at '/links/pair': additional properties 'extra' not allowed
+# Fails: at '/links/pair/count': value must be one of 'one', 'many'
+# Fails: at '/name': 'Example' does not match pattern '^[a-z][a-z0-9_]{0,62}$'
+# Fails: at '/previews': items at 0 and 1 are equal
+# Fails: at '/roles/index': missing properties 'kind', 'required', 'count'
+# Fails: at '/roles/sidecar': additional properties 'extra' not allowed
+# Fails: at '/roles/sidecar/count': value must be one of 'one', 'many'
+# Fails: at '/size_measures/reads': additional properties 'unit' not allowed
+# Fails: at '/version': minimum: got 0, want 1
+ir_version: 0
+kind: format_type
+name: Example
+version: 0
+roles:
+  Data: { kind: primary, required: true, count: one }
+  index: {}
+  sidecar: { kind: sidecar, required: false, count: several, extra: true }
+links:
+  Mate: { count: one, required: false }
+  bare: {}
+  pair: { count: several, required: false, extra: true }
+item_forms: [Parquet]
+contract: { type: object }
+size_measures:
+  Rows: { description: Rows of the table. }
+  reads: { unit: rows }
+previews: [table, table]
+extra: true
