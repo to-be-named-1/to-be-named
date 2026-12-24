@@ -1,0 +1,13 @@
+# The errors that this case's files produce, by code and location.
+- code: decorator.dialects_not_allowed
+  path: node.py
+  line: 4
+  column: 7
+  node: absent
+  field: null
+- code: decorator.dialects_not_allowed
+  path: node.py
+  line: 8
+  column: 18
+  node: none
+  field: null

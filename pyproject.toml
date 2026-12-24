@@ -60,4 +60,4 @@ source = [
 # of the report. The files are listed when the tests run, so a change here needs a new measurement.
 include_namespace_packages = true
 show_missing = true
-fail_under = 91
+fail_under = 100

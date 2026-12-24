@@ -1,0 +1,7 @@
+# The errors that this case's files produce, by code and location.
+- code: import.cycle
+  path: node.py
+  line: 5
+  column: 22
+  node: grow
+  field: tree

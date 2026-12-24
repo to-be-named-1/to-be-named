@@ -36,7 +36,7 @@ Python 3 for the documentation scripts, and GNU Make.
 | Command | Runs |
 |---|---|
 | `make go-check` | `go test`, a check that tests cover every statement, and golangci-lint, which includes `go vet` |
-| `make py-check` | `uv sync --locked`, ruff, pyright and pytest under coverage.py, which fails below its floor |
+| `make py-check` | `uv sync --locked`, ruff, pyright and pytest under coverage.py, which fails below full coverage |
 | `make web-check` | `pnpm install --frozen-lockfile`, Biome, `tsc`, Vitest with full coverage and the Vite build |
 | `make docs-check` | Structurizr validation and the documentation checks |
 | `make ir-check` | The IR schema and its conformance corpus |

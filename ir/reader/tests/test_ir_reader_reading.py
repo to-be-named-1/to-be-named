@@ -191,7 +191,37 @@ def test_reports_a_file_nested_too_deeply_to_parse(tmp_path: Path) -> None:
 
     reading = read(tmp_path, kind="code_node")
 
-    assert [(d.path.as_posix(), d.code, d.line) for d in reading.diagnostics] == [("deep.py", "limit.nesting", 1)]
+    (diagnostic,) = reading.diagnostics
+    assert (diagnostic.path.as_posix(), diagnostic.code) == ("deep.py", Code.LIMIT_NESTING)
+    assert (diagnostic.line, diagnostic.column) == (1, 1)
+
+
+@pytest.mark.parametrize(
+    ("source", "place"),
+    [(b"first = 1\nsecond = )\n", (2, 10)), (b"first = 1\nsecond = '\0'\n", (1, 1))],
+    ids=["placed by the parser", "not placed by the parser"],
+)
+def test_places_a_syntax_error(tmp_path: Path, source: bytes, place: tuple[int, int]) -> None:
+    (tmp_path / "broken.py").write_bytes(source)
+
+    (diagnostic,) = read(tmp_path, kind="code_node").diagnostics
+
+    assert diagnostic.code == Code.SYNTAX_INVALID
+    assert (diagnostic.line, diagnostic.column) == place
+
+
+@pytest.mark.parametrize(
+    ("annotation", "hint"), [("list[str]", "use Sequence or Mapping"), ("type[str]", "it is not recognized")]
+)
+def test_names_the_read_only_type_when_a_mutable_one_is_written(tmp_path: Path, annotation: str, hint: str) -> None:
+    (tmp_path / "node.py").write_text(
+        f"from sdk.nodes import node\n\n\n@node()\ndef pick(*, names: {annotation}) -> None: ...\n"
+    )
+
+    (diagnostic,) = read(tmp_path, kind="code_node").diagnostics
+
+    assert diagnostic.code == Code.ANNOTATION_UNSUPPORTED
+    assert hint in diagnostic.message
 
 
 def test_every_code_the_corpus_expects_is_a_code_of_the_reader() -> None:

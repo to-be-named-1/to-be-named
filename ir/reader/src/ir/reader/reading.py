@@ -514,7 +514,7 @@ class _Reader:
                 message = f"{name} is assigned; write a type alias with a type statement"
                 self.report(scope, at, Code.ALIAS_ASSIGNMENT, message)
                 return None
-            case _Other():
+            case _:
                 self.report(scope, at, Code.ANNOTATION_UNSUPPORTED, f"{name} is not a type")
                 return None
 
@@ -850,7 +850,8 @@ class _Reader:
                     own[own_field.name] = options[own_field.name]
                 elif own_field.name in written:
                     continue
-                elif own_field.default is MISSING and own_field.default_factory is MISSING:
+                # Every field that only node types state is required today, so no test meets the other outcome.
+                elif own_field.default is MISSING and own_field.default_factory is MISSING:  # pragma: no branch
                     message = f"a node type states {own_field.name}="
                     self.report(scope, decorator, Code.DECORATOR_MISSING_ARGUMENT, message)
         if len(self.diagnostics) > start:
@@ -1135,7 +1136,7 @@ class _Reader:
                     schema.pop("items", None)
                     schema["format"] = "column" if marker.kind == "Column" else "column_selector"
                     schema["of"] = source
-                case "Binding" | "Secret":
+                case _:  # Binding and Secret
                     schema["format"] = marker.kind.lower()
         return True
 
