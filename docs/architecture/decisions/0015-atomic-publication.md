@@ -23,4 +23,4 @@ Publication stages new data and then makes it current with a single atomic commi
 - **Fencing.** Every commit carries the identity of the attempt that produced it. A late commit from an attempt that was presumed lost and has since been retried is rejected. Orphaned staging files are garbage-collected.
 - **Open partitions.** Each append to an open partition is its own atomic commit, and marking the partition complete is a further commit ([CORE 3.10]({workspace}/documentation#3)).
 - **Groups.** By default each dataset commits independently. For managed datasets, an author may declare a **publication group** — for example orders and their order lines — whose members commit together or not at all.
-- **Fencing token.** The token is the task run and its attempt number ([D48](0048-execution-mechanics.md)). A commit locks the task-run row, requires the attempt to be current and not ended, and requires write leases covering every partition it writes.
+- **Fencing token.** The token is the task run and its attempt number, and a commit also requires write leases covering every partition it writes ([D48](0048-execution-mechanics.md)).
