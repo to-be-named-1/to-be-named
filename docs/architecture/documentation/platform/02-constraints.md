@@ -16,4 +16,4 @@ The minimum technology stack is fixed ([D44]({workspace}/decisions/Platform#44))
 
 ### Organization
 
-The repository is private. Its license is chosen before it is made public or accepts external contributions, whichever comes first ([D5]({workspace}/decisions/Platform#5), [D29]({workspace}/decisions/Platform#29)).
+The license is chosen before the first public release or the first external contribution, whichever comes first ([D5]({workspace}/decisions/Platform#5)).

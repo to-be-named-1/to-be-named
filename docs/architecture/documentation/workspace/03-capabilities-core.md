@@ -225,7 +225,7 @@ The substrate all three disciplines run on. Everything here is discipline-agnost
   - *Note:* Projects sit within a tenant, which for an enterprise is the whole organization and is the unit of hard isolation ([D9]({workspace}/decisions/Platform#9)). Scope is enforced on every access path ([D30]({workspace}/decisions/Platform#30)): row-level security on the tenant, with project roles, resource-level bindings and clearance enforced by the authorization layer ([D45]({workspace}/decisions/Platform#45)).
 - **CORE 7.2** — Share a workflow or a run read-only, inside or outside the organization.
 - **CORE 7.3** — Store credentials centrally and inject them at execution without exposing them in logs, artifacts, or the definition. `[cross-discipline]`
-  - *Note:* The control plane stores secret references centrally; values are held in, and resolved by the agent from, the customer's secret manager or a built-in store on the data-plane side, so the control plane never holds them ([D40]({workspace}/decisions/Platform#40)).
+  - *Note:* The control plane stores secret references centrally; values are held in, and resolved by the agent from, a secret manager in the environment the agent runs in or a built-in store on the data-plane side, so the control plane never holds them ([D40]({workspace}/decisions/Platform#40)).
 - **CORE 7.4** — Audit who changed a definition, who ran what, and who accessed which dataset.
   - *Note:* Authorization decisions on changes and data access are audited, as are commits made on an author's behalf ([D45]({workspace}/decisions/Platform#45)).
 - **CORE 7.5** — Enforce quotas on compute, storage, and concurrency per project.

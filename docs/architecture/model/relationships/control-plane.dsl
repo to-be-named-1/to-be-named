@@ -172,6 +172,18 @@ platform.controlPlane.dispatcher -> platform.controlPlane.probeScheduling "Retur
     }
 }
 
+platform.controlPlane.tableScheduling -> platform.controlPlane.dispatcher "Hands projections and publications to be offered to" {
+    properties {
+        "decisions" "D44, D55, D76"
+    }
+}
+
+platform.controlPlane.collectionMarking -> platform.controlPlane.dispatcher "Hands deletions of unreferenced files to be offered to" {
+    properties {
+        "decisions" "D64"
+    }
+}
+
 platform.controlPlane.runDriver -> platform.controlPlane.catalog "Resolves input versions and records read positions through" {
     properties {
         "decisions" "D14, D42, D47"
