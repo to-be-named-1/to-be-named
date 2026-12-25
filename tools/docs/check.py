@@ -24,7 +24,9 @@ Run by `make docs-check`, after `structurizr validate` and a JSON export of the 
      role is `leader`; a row of a container's 03-components.md that names one of its
      components gives the model's description in its second column, and an "Actions by role"
      column labels exactly the component's roles; every component has a row; 09-decisions.md
-     lists exactly the container's decisions property.
+     lists exactly the container's decisions property; and each row of the containers table in
+     the platform documentation's 05-building-blocks.md lists exactly the decisions of its
+     container and of its components.
   8. Deployment routing: in an environment with more than one control-plane instance, no web
      application, CLI or agent instance connects to a control-plane instance directly; traffic
      reaches the roles through a routing node, so a missing or misspelled deployment group fails.
@@ -618,6 +620,37 @@ def check_container_docs(model: Model, layout: "linker.Layout", report: Report) 
                 report.error(display(decisions_file), f"D{number} is listed but not in the decisions property of '{name}'")
 
 
+BUILDING_BLOCKS = Path("documentation/platform/05-building-blocks.md")
+
+
+def check_building_blocks(model: Model, root: Path, report: Report) -> None:
+    """Each row of the containers table lists exactly the decisions of its container and of its components."""
+    path = root / BUILDING_BLOCKS
+    if not path.is_file():
+        return
+    system_id = model.identifiers.get("platform")
+    containers = {e.get("name"): i for i, e in model.elements.items() if model.parent.get(i) == system_id}
+    for number, header, cells in table_rows(path):
+        if "Container" not in header or "Decisions" not in header:
+            continue
+        where = f"{display(path)}:{number}"
+        name = plain(cells[header.index("Container")])
+        container_id = containers.get(name)
+        if container_id is None:
+            report.error(where, f"no container named '{name}' in the model")
+            continue
+        expected: set[int] = set()
+        for element_id, element in model.elements.items():
+            if container_id in (element_id, model.parent.get(element_id)):
+                expected.update(decision_numbers((element.get("properties") or {}).get("decisions")))
+        column = header.index("Decisions")
+        listed = set(decision_numbers(plain(cells[column]) if column < len(cells) else ""))
+        for missing in sorted(expected - listed):
+            report.error(where, f"D{missing} is a decision of '{name}' or its components but not listed")
+        for extra in sorted(listed - expected):
+            report.error(where, f"D{extra} is listed but is no decision of '{name}' or its components")
+
+
 # --- 8. Deployment routing --------------------------------------------------------------
 
 ROUTED_CLIENTS = ("platform.webApp", "platform.cli", "platform.agent")
@@ -665,6 +698,7 @@ def main() -> int:
         check_leader_only(model, report)
         check_deployment_routing(model, report)
         check_container_docs(model, linker.Layout(args.root), report)
+        check_building_blocks(model, args.root, report)
     else:
         report.error(display(args.workspace_json), "not found; export the workspace as JSON first (make docs-check)")
 
