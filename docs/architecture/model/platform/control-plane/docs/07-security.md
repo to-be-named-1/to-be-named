@@ -22,7 +22,7 @@ Agents are not principals. An agent installation enrolls with a one-time token w
 
 ### Credentials and secrets
 
-The server holds no credentials and no secret values. Leases carry credential scopes and secret references; the agent mints short-lived storage credentials, narrowed to each attempt's scopes, and resolves secrets in the customer environment ([D40]({workspace}/decisions/Platform#40), [D65]({workspace}/decisions/Platform#65)). The server holds each pool's certificate authority, with which it certifies the address at which each replica serves units ([D65]({workspace}/decisions/Platform#65)).
+The server holds no credentials and no secret values. Leases carry credential scopes and secret references; the agent mints short-lived storage credentials, narrowed to each attempt's scopes, and resolves secrets in the data plane ([D40]({workspace}/decisions/Platform#40), [D65]({workspace}/decisions/Platform#65)). The server holds each pool's certificate authority, with which it certifies the address at which each replica serves units ([D65]({workspace}/decisions/Platform#65)).
 
 ### Audit
 

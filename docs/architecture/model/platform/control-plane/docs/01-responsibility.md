@@ -6,7 +6,7 @@ It never handles the data itself:
 
 - It never reads or writes data. Bulk data stays in the data plane, and the server holds manifests and pointers to it ([D21]({workspace}/decisions/Platform#21), [D42]({workspace}/decisions/Platform#42)).
 - It never contacts data sources, warehouses or execution backends. Agents connect out to it and pull work, in every deployment ([D29]({workspace}/decisions/Platform#29), [D40]({workspace}/decisions/Platform#40)).
-- It never holds credentials or secret values. Leases carry credential scopes and secret references, and the agent mints credentials and resolves secrets in the customer environment ([D40]({workspace}/decisions/Platform#40)).
+- It never holds credentials or secret values. Leases carry credential scopes and secret references, and the agent mints credentials and resolves secrets in the data plane ([D40]({workspace}/decisions/Platform#40)).
 - It never runs untrusted code ([D21]({workspace}/decisions/Platform#21)).
 
 Only the control plane makes a result current. A unit stages its outputs and requests the commit through its agent; the server checks the attempt's fencing token and write leases and commits in one transaction ([D15]({workspace}/decisions/Platform#15), [D48]({workspace}/decisions/Platform#48)).
