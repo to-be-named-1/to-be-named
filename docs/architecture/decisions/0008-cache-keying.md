@@ -31,7 +31,7 @@ Hybrid. Every node gets an **input-addressed** key, built from its own semantic 
 - **Byte digests.** Byte digests are the SHA-256 checksums the storage layer streams as it writes, beside those the store keeps, and no threshold applies to them ([D71](0071-storage-layout-and-file-checksums.md)).
 - **Threshold.** Canonical content hashing — which may require re-reading and sorting — applies by default to artifacts up to **1 GB**. This is an initial default to be tuned from measurements during development, and configurable per project.
 - **Overrides.** A node or dataset may opt in to canonical hashing above the threshold where downstream work is expensive enough to justify it, or opt out below it.
-- **Expected reuse.** What will rerun is shown before the run as expected reuse, computed from the keys known at run start ([D47](0047-control-plane-structure.md)). The lookup made when each task run is created is authoritative, since keys that depend on value outputs or content hashes exist only then and a cached output may expire or appear in between.
+- **Expected reuse.** The plan shows expected reuse from the keys known at run start, and the lookup made when each task run is created is authoritative ([D47](0047-control-plane-structure.md)).
 
 ## Follow-ups
 
