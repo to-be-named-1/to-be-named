@@ -20,7 +20,7 @@ An item blocks the start of development only if the first code would build it in
 - Eligibility filter on cache hits ([D26]({workspace}/decisions/Platform#26) Seam 2)
 - Placement and its reason recorded by the planner ([D26]({workspace}/decisions/Platform#26) Seam 3)
 - Query and job tagging ([D28]({workspace}/decisions/Platform#28))
-- Bytes and the format type's size measures per partition on every manifest, and capacity ceilings per backend ([D34]({workspace}/decisions/Platform#34), [D69]({workspace}/decisions/Platform#69))
+- Bytes and the format type's size measures per partition on every manifest, and capacity ceilings per pool ([D34]({workspace}/decisions/Platform#34), [D47]({workspace}/decisions/Platform#47), [D69]({workspace}/decisions/Platform#69))
 - Commentable IR collections keyed by stable identifier, partition keys stored as columns in managed tabular data, and agent identity checked as possession of the enrollment and replica keys ([D44]({workspace}/decisions/Platform#44), [D64]({workspace}/decisions/Platform#64))
 - Row-level security enabled and forced on every table, the tenant in every unique constraint and foreign key, owner, application and system database roles, a permission annotation on every API method, clearance on memberships, and drafts held apart from committed definitions ([D45]({workspace}/decisions/Platform#45))
 - Room for loop frames and their iterations in the persisted schema, and `loop` reserved in expressions; the loop frame's shape in the IR follows with loops ([D46]({workspace}/decisions/Platform#46), [D89]({workspace}/decisions/Platform#89))
