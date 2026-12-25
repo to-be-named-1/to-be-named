@@ -15,7 +15,7 @@ Amended by [98. Roles and item forms of format types](0098-roles-and-item-forms-
 
 ## Decision
 
-Datasets are grouped into families whose behavior on the platform is the same, rather than handled format by format. The first release supports six families; the remainder are added later through the plugin interface. Amended by [D29](0029-first-development-slice.md): the first development slice supports the tabular family only, and the other five follow through the same interface.
+Datasets are grouped into families whose behavior on the platform is the same, rather than handled format by format. The first release supports six families; the remainder are added later through the plugin interface. The first development slice supports the tabular family only, and the other five follow through the same interface ([D29](0029-first-development-slice.md)).
 
 - **In scope.** **Tabular** — CSV/TSV, Parquet, ORC, Avro, Arrow, JSON Lines, Excel, statistical-package formats, and Iceberg, Delta and Hudi tables. **Semi-structured and records** — JSON, XML, YAML, logs, and industry record formats such as HL7 and FHIR. **Text and documents** — text corpora, JSONL datasets, and documents requiring extraction such as PDF and DOCX. **Images** — general formats, DICOM, microscopy formats and GeoTIFF, with their annotation formats. **Genomics and life sciences** — FASTQ, FASTA, BAM, SAM, CRAM, VCF, BCF, BED, GFF and related formats. **ML artifacts** — models, training shards, and embeddings and vector indexes.
 - **Later.** Audio and video, scientific multidimensional arrays (HDF5, Zarr, NetCDF, FITS), geospatial, graphs, and reports and outputs, delivered through the same interface.

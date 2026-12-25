@@ -32,7 +32,7 @@ Amended by [87. Production secrets in development runs](0087-production-secrets-
 
 **Sessions with a fresh process per unit** (D50). A container start for every run from the canvas dominates the wait in the builder's main loop. A persistent kernel would let one run's state change the next run's result; a warm container that starts a fresh process per unit saves the start and keeps caches keyed by identity without carrying state.
 
-**Side effects never fall back to production** (D50). Reads may fall back to production bindings so that development needs no duplicated connections, but a side effect executes only through a binding written for a non-production environment, so a development run can never reach a production system by accident. Nor does a production secret reach a development unit without a binding written for it ([D87](0087-production-secrets-in-development-runs.md)).
+**Side effects never fall back to production** (D50). Reads of managed datasets may fall back to production bindings, through credentials minted for the attempt, but a side effect executes only through a binding written for a non-production environment, so a development run can never reach a production system by accident. Nor does a production secret reach a development unit without a binding written for it ([D87](0087-production-secrets-in-development-runs.md)).
 
 **Development reads bounded by clearance** (D50). Development runs execute code that may not have been reviewed. Limiting a person's development run to data that person is cleared to read means such code can expose nothing its author could not already see, while production runs keep the project identity of [D45](0045-isolation-enforcement-and-role-model.md).
 

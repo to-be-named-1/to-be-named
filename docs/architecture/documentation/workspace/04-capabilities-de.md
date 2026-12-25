@@ -23,7 +23,7 @@ The discipline with the most mature incumbent tooling. Migration is driven by li
 - **DE 2.1** — Push SQL transformations down to the warehouse rather than pulling data into the platform. `[shapes the core]`
   - *Note:* For warehouse-scale data this determines whether the product is viable. It also introduces a node whose execution is a query submission rather than a container. Built-in Ibis nodes are pushed down when their inputs share one warehouse ([D27]({workspace}/decisions/Platform#27)); pushdown targets Postgres and Snowflake ([D25]({workspace}/decisions/Platform#25)).
 - **DE 2.2** — Run distributed transforms on Spark, and mid-size transforms on a single node via DuckDB or Polars.
-  - *Note:* Ibis on DuckDB runs every built-in node, with Polars by exception ([D27]({workspace}/decisions/Platform#27)). Spark is deferred to a later plugin.
+  - *Note:* Ibis on DuckDB runs every built-in relational node, with Polars by exception ([D27]({workspace}/decisions/Platform#27)). Spark is deferred to a later plugin.
 - **DE 2.3** — Join, aggregate, pivot, window, and deduplicate as first-class palette operations. `[cross-discipline]`
 - **DE 2.4** — Write idempotently: upsert, merge, and partition-overwrite semantics so a rerun does not double-count.
 - **DE 2.5** — Maintain slowly changing dimensions and surrogate keys.

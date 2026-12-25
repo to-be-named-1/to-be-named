@@ -57,6 +57,6 @@ The interface that Python node code follows, how node-type documents are produce
 ## Follow-ups
 
 - How expressions name the size measures of outputs, with the expression environment (design agenda).
-- How a connector is referenced and loaded, with plugin identity and distribution ([S26]({workspace}/documentation#7.25)) and the manifest of plugins ([D18](0018-format-types-plugin-implementations-and-bindings.md)).
+- How a connector is referenced and loaded, with plugin identity and distribution ([S26]({workspace}/documentation#7.25)) and the plugin documents ([D18](0018-format-types-plugin-implementations-and-bindings.md)).
 - What gives a format implementation a new version, and which image it ships in: datasets stay on the implementation version they are bound to until upgraded ([D18](0018-format-types-plugin-implementations-and-bindings.md)), so an image shared with other plugins would release new implementation versions for changes that are not theirs.
 - The names of the packages, with the product's name ([D60](0060-code-layout-and-tooling.md)).

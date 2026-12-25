@@ -26,7 +26,7 @@ An execution unit is one container running one image, with one resource request 
 - **Container commands.** A node that runs a command-line tool is always a unit of its own, since the tool is the process.
 - **Code nodes.** A Python code node runs in the image built from its declared dependencies ([CORE 1.10]({workspace}/documentation#3)). Nodes share a unit only when one image serves them all, whoever wrote them: an image built on another node's image serves that node as well, and platform builds start from the platform's base image by default ([D58](0058-behavior-follows-properties.md)).
 - **Pushdown.** When introduced, the unit's runtime submits the warehouse query and streams its result into the next segment. A fully pushed-down unit is a unit with a single warehouse segment. The model does not change.
-- **Sessions.** Amended by [D50](0050-development-mode.md): a unit runs in its own container or in a session container that runs successive units, each in a fresh process, so the plan and its unit boundaries are unchanged.
+- **Sessions.** A unit runs in its own container or in a session container that runs successive units, each in a fresh process, so the plan and its unit boundaries are unchanged ([D50](0050-development-mode.md)).
 
 ## Follow-ups
 
