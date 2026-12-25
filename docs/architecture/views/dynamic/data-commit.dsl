@@ -1,7 +1,7 @@
 // Data commit: staged outputs made current in one fenced transaction, then delivered to handlers (D15, D42, D48).
 
 dynamic platform.controlPlane "dynamic-data-commit" "An attempt's staged outputs made current in one fenced transaction, and the events it produces delivered to their handlers." {
-    platform.unitRuntime -> objectStorage "Stages outputs in the attempt's staging location"
+    platform.unitRuntime -> objectStorage "Stages outputs under the prefixes of their artifacts"
     platform.unitRuntime -> platform.agent "Requests the commit"
     platform.agent -> platform.controlPlane.agentGateway "Sends the commit request with the fencing token"
     platform.controlPlane.agentGateway -> platform.controlPlane.dispatcher "Passes it on"

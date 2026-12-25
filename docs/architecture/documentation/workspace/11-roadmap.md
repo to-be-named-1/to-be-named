@@ -20,7 +20,7 @@ Development begins with the slice set by [D29]({workspace}/decisions/Platform#29
 
 From [D29]({workspace}/decisions/Platform#29): the other five dataset families, HPC agents and cloud batch, warehouse pushdown with connection policy, and the remaining deployment topologies. From [D89]({workspace}/decisions/Platform#89): Kubernetes, the Iceberg and manifest projections, control flow beyond run rules with conditions, what a failed read check does other than fail, built-in node types beyond those the slice's workflows need, and configuring the settings of pools; any of them is taken back into the first slice while it is built if its schedule leaves room. The license is chosen before the repository is made public ([D5]({workspace}/decisions/Platform#5)).
 
-The model tags as Later the elements the first slice does not build or use: the CLI, the session unit, the command unit and the maintenance unit's publication and projection jobs; the Kubernetes cluster, the Iceberg catalog, the HPC scheduler, the cloud batch service, warehouses, the lakehouse catalog, notification channels and the CI system.
+The model tags as Later the elements the first slice does not build or use: the CLI, the session unit, the command unit and the maintenance unit's publication, projection, integrity check, restore and acceptance jobs; the Kubernetes cluster, the Iceberg catalog, the HPC scheduler, the cloud batch service, warehouses, the lakehouse catalog, notification channels and the CI system.
 
 ### Phasing set by decisions
 

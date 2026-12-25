@@ -27,7 +27,7 @@ The discipline with the most mature incumbent tooling. Migration is driven by li
 - **DE 2.3** — Join, aggregate, pivot, window, and deduplicate as first-class palette operations. `[cross-discipline]`
 - **DE 2.4** — Write idempotently: upsert, merge, and partition-overwrite semantics so a rerun does not double-count.
 - **DE 2.5** — Maintain slowly changing dimensions and surrogate keys.
-- **DE 2.6** — Handle schema evolution: accept additive and widening changes, detect and halt on breaking ones.
+- **DE 2.6** — Handle schema evolution: classify and report changes, and hold or fail the runs that read data no longer matching a declared contract.
 - **DE 2.7** — Correctly reprocess late-arriving and out-of-order records into already-published partitions.
   - *Note:* Expressed through partition dependency functions: a raw partition by ingestion day maps onto a window of event-date partitions ([CORE 3.9](03-capabilities-core.md), [D13]({workspace}/decisions/Platform#13)).
 - **DE 2.8** — Process continuous streams rather than bounded batches. `[deferred]`
@@ -58,7 +58,7 @@ The discipline with the most mature incumbent tooling. Migration is driven by li
 ### 5 · Governance
 
 - **DE 5.1** — Resolve lineage at column level, not only at task level — what feeds this field, what breaks if it changes. `[shapes the core]`
-  - *Note:* Requires parsing transformation logic rather than observing task edges alone. Feasible for SQL nodes and not achievable inside arbitrary code nodes; the boundary is recorded in [D10]({workspace}/decisions/Platform#10): derived for parseable nodes, declared or task-level for custom code.
+  - *Note:* Requires parsing transformation logic rather than observing task edges alone. Derived wherever a node's work has a representation the platform can analyze, such as compiled SQL or a Polars lazy plan, and otherwise declared or task-level, column by column ([D10]({workspace}/decisions/Platform#10), [D59]({workspace}/decisions/Platform#59)).
 - **DE 5.2** — Catalog datasets with descriptions, owners, tags, and a business glossary.
 - **DE 5.3** — Detect, classify, mask, and tokenize personal data.
 - **DE 5.4** — Enforce access control at table, column, and row level.

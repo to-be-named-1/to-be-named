@@ -139,7 +139,7 @@ A pattern is a path relative to a partition's location, in which `{item}` stands
 
 Engines read the data in place where the storage kind lists them and `engine_read` names an engine format they read, and `open` delivers it elsewhere ([D85](../architecture/decisions/0085-reading-and-writing-through-implementations.md)). Without `open`, which only an implementation of a type without a hub may lack, the runtime reads the item form from the roles of the items that the manifest or, for external data, discovery lists. Without `encode` or `engine_write`, outputs arrive as item forms in the implementation's own encoding, and an output in a decoded form can be bound only to a dataset whose implementation has one of them ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)).
 
-A reader MUST reject an implementation in the `files` category whose `patterns` name a role neither its type nor its `roles` declare, or omit a required role, any implementation whose `settings` break the profile of parameter schemas, and an implementation without `open` of a type that names a hub.
+A reader MUST reject an implementation in the `files` category whose `patterns` name a role neither its type's item forms nor its `roles` declare, or omit a required role, any implementation whose `settings` break the profile of parameter schemas, and an implementation without `open` of a type that names a hub.
 
 ## Connector documents
 

@@ -23,7 +23,7 @@ Four kinds of document each describe one version of a node type, a format type, 
 | Kind | Describes | Specified in |
 |---|---|---|
 | `node_type` | A node type: its contract and a reference to its implementation | [Node types](03-node-types.md) |
-| `format_type` | A format type: the roles of its items' files, the links between items, its item forms, contract schema, size measures, hub and preview kinds | [Format types and connectors](04-format-types-and-connectors.md) |
+| `format_type` | A format type: its item forms with the roles of their files, the links between items, its contract schema, size measures, hub and preview kinds | [Format types and connectors](04-format-types-and-connectors.md) |
 | `format_implementation` | An implementation of a format type: its class, capabilities, the categories of storage it serves, role patterns, settings and engine formats | [Format types and connectors](04-format-types-and-connectors.md) |
 | `connector` | A connector: its class, capabilities, the storage kinds it serves and the settings of its connections | [Format types and connectors](04-format-types-and-connectors.md) |
 
