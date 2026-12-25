@@ -31,7 +31,7 @@ The platform serves the people below and works with the external systems that fo
 | Docker engine, Kubernetes cluster, HPC scheduler, cloud batch service | Backends on which the agent runs units | [D12]({workspace}/decisions/Platform#12), [D22]({workspace}/decisions/Platform#22), [D29]({workspace}/decisions/Platform#29) |
 | Container registry | Images that units run, referenced by digest | [D22]({workspace}/decisions/Platform#22) |
 | Secret manager | Secrets resolved by the agent from references | [D40]({workspace}/decisions/Platform#40) |
-| Cloud credential issuer | Short-lived storage credentials minted by the agent per unit | [D22]({workspace}/decisions/Platform#22), [D40]({workspace}/decisions/Platform#40) |
+| Cloud credential issuer | Short-lived storage credentials minted by the agent for each attempt and credential scope | [D22]({workspace}/decisions/Platform#22), [D40]({workspace}/decisions/Platform#40) |
 | External data sources | Data that workflows read without the platform owning it | [D4]({workspace}/decisions/Platform#4), [D35]({workspace}/decisions/Platform#35), [D37]({workspace}/decisions/Platform#37), [D49]({workspace}/decisions/Platform#49), [D51]({workspace}/decisions/Platform#51) |
 | Side-effect targets | Systems that nodes write to, message or trigger | [D40]({workspace}/decisions/Platform#40), [D50]({workspace}/decisions/Platform#50) |
 | Warehouses | Postgres and Snowflake, for pushdown, extraction and publication | [D25]({workspace}/decisions/Platform#25), [D28]({workspace}/decisions/Platform#28) |

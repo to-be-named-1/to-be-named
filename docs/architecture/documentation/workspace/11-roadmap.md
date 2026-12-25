@@ -25,6 +25,7 @@ The model tags as Later the elements the first slice does not build or use: the 
 ### Phasing set by decisions
 
 - Comments are not preserved on canvas write-back in the first slice ([D44]({workspace}/decisions/Platform#44), [CORE 1.6](03-capabilities-core.md)).
+- A Python SDK for authoring workflows, which generates IR in one direction, follows the first slice ([D41]({workspace}/decisions/Platform#41)).
 - The first slice targets 10,000 task runs per run ([D43]({workspace}/decisions/Platform#43), [CORE 2.3](03-capabilities-core.md)).
 - The backend and region of every attempt, and the location of every artifact, are recorded from the first release ([D26]({workspace}/decisions/Platform#26), [CORE 2.21](03-capabilities-core.md)).
 - Six dataset families are supported in the first release; the first development slice supports the tabular family only ([D17]({workspace}/decisions/Platform#17), [D29]({workspace}/decisions/Platform#29), [CORE 6.15](03-capabilities-core.md)).

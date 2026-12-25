@@ -80,7 +80,7 @@ The platform's **canonical, machine-readable definition of a workflow**: its nod
 
 The IR is **the single source of truth**. The canvas, the git-committed text form and imported templates are all views of it; backend submissions are all generated from it. Validation, cache keys, provenance records, version diffs and reproducibility checks all operate on the IR — never on canvas state or on a backend's own format. It is custom to this platform ([D3]({workspace}/decisions/Platform#3)) and carries its own schema version. For a project connected to git, the YAML file in git is the authoritative stored form of the IR; the canvas reads it and changes it through drafts that their author commits ([D45]({workspace}/decisions/Platform#45)), and keys are computed over its normalized semantic model, not its text ([D41]({workspace}/decisions/Platform#41)).
 
-> *Diagram:* Authored in: Visual canvas, YAML in git (a Python SDK generating IR follows, [D41]({workspace}/decisions/Platform#41)), Template import → **IR** (validated · versioned · hashed) → Compiled to: Kubernetes, HPC (Slurm), Local containers, Export: Argo / Airflow
+> *Diagram:* Authored in: Visual canvas, YAML in git, a Python SDK for authoring workflows (in one direction, [D41]({workspace}/decisions/Platform#41)), Template import → **IR** (validated · versioned · hashed) → Compiled to: Kubernetes, HPC (Slurm), Local containers, Export: Argo / Airflow
 
 **Semantic fields — what the node computes**
 

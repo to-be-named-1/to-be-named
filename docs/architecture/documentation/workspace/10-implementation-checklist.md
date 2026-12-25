@@ -61,7 +61,7 @@ An item blocks the start of development only if the first code would build it in
 | Broker or cache behind the event-relay, change-feed or rate-limiter seams ([D47]({workspace}/decisions/Platform#47)) | Load tests missing the targets of [D43]({workspace}/decisions/Platform#43), or a hosted control plane at scale |
 | Faster probes, for every source kind alike ([D49]({workspace}/decisions/Platform#49), [D58]({workspace}/decisions/Platform#58)) | Measured probe latency |
 | Session units and their concurrency ([D50]({workspace}/decisions/Platform#50)) | Measured preview latency on the first slice |
-| Two-level warehouse policy, pinned-plan behavior, repartition key (proposals) | Warehouse pushdown and planner work, outside the first slice |
+| Two-level warehouse policy and pinned-plan behavior (proposals) | Warehouse pushdown and planner work, outside the first slice |
 
 ### Set aside
 

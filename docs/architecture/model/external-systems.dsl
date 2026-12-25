@@ -68,7 +68,7 @@ secretManager = softwareSystem "Secret manager" "The customer's secret manager, 
     }
 }
 
-credentialIssuer = softwareSystem "Cloud credential issuer" "Issues the short-lived storage credentials the agent mints for each unit, for example AWS STS or workload identity." "External" {
+credentialIssuer = softwareSystem "Cloud credential issuer" "Issues the short-lived storage credentials the agent mints for each attempt and credential scope, for example AWS STS or workload identity." "External" {
     properties {
         "decisions" "D22, D40"
     }
