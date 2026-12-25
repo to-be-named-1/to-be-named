@@ -6,7 +6,7 @@ version: 1
 implements: tabular@1
 image: platform-base
 entry_point: implementations.tabular.log:Log
-capabilities: [validate, metadata, open]
+capabilities: [describe, open]
 categories: [files]
 settings:
   since: { type: string, format: date, default: "2026-01-01" }

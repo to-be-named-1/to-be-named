@@ -10,6 +10,7 @@ Accepted
 Amends [60. Code layout and tooling](0060-code-layout-and-tooling.md)
 Amends [69. Format types and their implementations](0069-format-types-and-their-implementations.md)
 Amended by [88. Testing node types](0088-testing-node-types.md)
+Amended by [94. Plugin classes and the values they exchange](0094-plugin-classes-and-the-values-they-exchange.md)
 
 ## Context
 
@@ -23,8 +24,9 @@ The modules of the SDK, the module from which readers recognize the node interfa
   - `sdk.nodes`: what node code is written with, the node decorator, the markers, `Value` and the form of eager tabular data ([D80](0080-forms-of-node-code.md)), and what it asks of the runtime ([D84](0084-resource-limits-and-exhaustion.md));
   - `sdk.reading`: the reading of node code into contracts ([D68](0068-single-reader-of-python-node-code.md));
   - `sdk.formats`: the base of format-type descriptors and the platform's vocabularies of their parts, with a submodule for each format type the platform owns, such as `sdk.formats.tabular` ([D69](0069-format-types-and-their-implementations.md));
+  - `sdk.budgets`: the budget of memory and threads that implementations receive and `budget()` extends ([D94](0094-plugin-classes-and-the-values-they-exchange.md));
   - `sdk.storage`: locations, files and items, which implementations and connectors share ([D81](0081-file-revisions-and-read-checks.md));
-  - `sdk.implementations` and `sdk.connectors`: the capability protocols of format implementations and of connectors, and what each receives and returns;
+  - `sdk.implementations` and `sdk.connectors`: the capability protocols of format implementations and of connectors, and what each receives and returns, among them the request object of each function ([D94](0094-plugin-classes-and-the-values-they-exchange.md));
   - `sdk.engines`: the engines, the engine formats and their options, and each engine's integration with the runtime, including how it binds the secrets a plan reads ([D57](0057-node-type-contract.md));
   - `sdk.errors`: the error vocabulary, each code mapped to a failure class;
   - `sdk.loading`: the loader's check of a plugin class against its document;

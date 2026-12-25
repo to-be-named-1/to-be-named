@@ -1,0 +1,9 @@
+# Invalid: a format type declares roles only in the files of its item forms.
+# Fails: at '': additional properties 'roles' not allowed
+ir_version: 0
+kind: format_type
+name: example
+version: 1
+roles:
+  data: { required: true, count: one }
+contract: { type: object }

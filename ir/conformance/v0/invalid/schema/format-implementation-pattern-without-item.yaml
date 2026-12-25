@@ -8,7 +8,7 @@ version: 1
 implements: tabular@1
 image: platform-base
 entry_point: example:Example
-capabilities: [validate, metadata]
+capabilities: [describe]
 categories: [files]
 patterns:
   data: "*.parquet"

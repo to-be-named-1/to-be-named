@@ -5,10 +5,11 @@ name: bam
 version: 1
 title: BAM alignments
 description: Sequencing reads aligned to a reference, one sample per item.
-roles:
-  alignment: { kind: primary, required: true, count: one }
-  index:     { kind: index, required: false, count: one }
-item_forms: [bam]
+item_forms:
+  bam:
+    files:
+      alignment: { required: true, count: one }
+      index:     { required: false, count: one }
 contract:
   type: object
   additionalProperties: false

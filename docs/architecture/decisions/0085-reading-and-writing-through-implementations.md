@@ -13,6 +13,7 @@ Amends [70. Connectors and storage kinds](0070-connectors-and-storage-kinds.md)
 Amends [74. Reading and writing tabular data](0074-reading-and-writing-tabular-data.md)
 Amends [81. File revisions and read checks](0081-file-revisions-and-read-checks.md)
 Amended by [86. Memory and CPU of a unit](0086-memory-and-cpu-of-a-unit.md)
+Amended by [97. Reading through open](0097-reading-through-open.md)
 
 ## Context
 
@@ -22,7 +23,7 @@ Amended by [86. Memory and CPU of a unit](0086-memory-and-cpu-of-a-unit.md)
 
 How engines and eager code read and write the data of storage kinds that no engine reads or writes itself, and what an implementation provides for it.
 
-- **Delivered reads.** Where no engine reads a storage kind in place ([D70](0070-connectors-and-storage-kinds.md)), the implementation's `open` reads the items through the connector and delivers their data in its type's hub, as Arrow for tables ([D74](0074-reading-and-writing-tabular-data.md)), to engines and eager code alike. Engines never read copies of input files.
+- **Delivered reads.** Where no engine reads a storage kind in place ([D70](0070-connectors-and-storage-kinds.md)), the implementation's `open` reads the items through the connector and gives their data in batches, which the runtime delivers in its type's hub, as Arrow for tables ([D74](0074-reading-and-writing-tabular-data.md), [D97](0097-reading-through-open.md)), to engines and eager code alike. Engines never read copies of input files.
 - **Writes through `encode`.** Where no engine writes to a storage kind, the implementation's `encode` writes an output from its hub's form through the storage layer, at the locations the runtime assigns ([D71](0071-storage-layout-and-file-checksums.md)). Engines never write to the unit's disk for upload.
 - **Copies serve item forms.** Copies on the unit's disk serve only item forms, for node code and tools that take files, and the files such code returns are uploaded through the storage layer ([D70](0070-connectors-and-storage-kinds.md)).
 - **`open` required.** Every implementation of a format type that names a hub provides `open`. `encode` stays optional: an output in a decoded form binds only to a dataset whose implementation can write it ([D69](0069-format-types-and-their-implementations.md)). Readers and the compiler check the requirement across documents, and the loader checks the class.
