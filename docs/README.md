@@ -24,7 +24,7 @@ The make targets run Structurizr as the host user, so that on Linux it can write
 
 `docs/architecture/` is the only authoritative record of the platform's architecture: the model, the documentation and the ADRs. Anything not recorded there is not decided. The IR specification, `docs/ir/`, states the normative detail of the IR's documents: it cites the decisions and never contradicts them, and where the two disagree the decision prevails until it is amended.
 
-1. A decision is recorded only once confirmed, as a new ADR or as an amendment to one. The model, the documentation and the IR specification change in the same commit.
+1. A decision is recorded only once confirmed, as a new ADR or as an amendment to one. The model, the documentation and the IR specification change in the same commit, which rewrites every passage in `docs/` that states a changed rule as current.
 2. Proposals live in the workspace documentation's proposals section until confirmed; open questions live in its open-items section.
 3. IDs are stable and never reused: decisions (D), open items (S) and capability lines (CORE, DE, DS, MLE). CORE 3.8 is unused.
 4. Nothing temporary sits permanently on the diagrams or in the documentation. Temporary marking lives in removable overlays (diagrams) or in the roadmap section (documentation).
@@ -60,6 +60,7 @@ The make targets run Structurizr as the host user, so that on Linux it can write
 - Status is one word: **Accepted**; **Partial** (direction confirmed, details open); **Superseded**, with a `Superseded by` link; **Rejected**. Proposals are never ADRs.
 - Links in the status block are labeled `Amends`, `Amended by`, `Supersedes` or `Superseded by`, and every link has its inverse in the other ADR.
 - An amendment rewrites the affected text of the amended ADR in place, so that it always states the current decision; git history records when and how the text changed. The rewritten text cites the amending decision like any other reference, such as `[D35](…)`, but never keeps the replaced wording or introduces the change with a note or a date, such as `Amended by D35:` or `Amended 2026-10-11:`. A substantive change, a new choice with its own reasoning and rejected alternatives, is recorded as a new ADR, and both ADRs carry labeled links. A decision is superseded only when it is replaced outright.
+- A rule is stated in full only in the ADR that decided it; in the Decision of every other ADR, an amended one included, it is stated in one clause that cites that ADR.
 - `Applies to` names model elements by identifier; each of them lists the decision in its `decisions` property, and the check confirms that both sides agree.
 - Decisions recorded before this record began carry its start date, 2026-10-11. A new decision carries the date it is written, so dates never decrease as numbers rise: Structurizr orders the decision log by date, then by number, and the check enforces it.
 
