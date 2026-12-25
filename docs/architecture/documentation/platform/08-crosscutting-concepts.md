@@ -41,9 +41,9 @@ A research group aligns and calls variants for 40 sequencing samples on its own 
 
 > *Diagram: Genomics flow: FASTQ files are read in place and aligned, variant-called and converted by containers on the customer's HPC cluster, fanned out by sample and by genomic region; the Parquet results are joined with an uploaded clinical file on DuckDB and reported in Python on the customer's Kubernetes cluster.*
 >
-> **Genomics plan.** One workflow, three runtimes (container commands, Ibis on DuckDB, Python) and three ways of parallelizing: by item (40 samples), by split within an item (24 regions read through the BAM index), and a single unit for the join and report. Each unit's backend is chosen separately, all of it on customer infrastructure.
+> **Genomics plan.** One workflow, three kinds of code (container commands, Ibis on DuckDB, Python) and three ways of parallelizing: by item (40 samples), by split within an item (24 regions read through the BAM index), and a single unit for the join and report. Each unit's backend is chosen separately, all of it on customer infrastructure.
 
-| Step | Runtime and backend | Parallelism and reason |
+| Step | Code and backend | Parallelism and reason |
 |---|---|---|
 | Align | BWA container command, HPC agent | Fan-out by item: one unit per sample. The FASTQ files are registered in place rather than uploaded ([D4]({workspace}/decisions/Platform#4)). |
 | Call variants | GATK container command, HPC agent | Fan-out by split: the BAM implementation reports splits through the BAM index, giving 24 regions per sample ([CORE 6.19]({workspace}/documentation#3)). BAM and index travel together as one file group ([CORE 6.16]({workspace}/documentation#3)). |

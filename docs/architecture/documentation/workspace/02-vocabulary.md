@@ -32,6 +32,7 @@ Terms used throughout that are not given their own entry in the key terms below.
 | Data commit | The atomic act by which the control plane makes an attempt's staged outputs current; defined in the catalog's Key terms. Distinct from a git commit, a database transaction and a table-format commit. |
 | Materialization request | A declarative request to make a dataset current through a given time, for which the reconciler plans the minimum work. |
 | Engine segment | Consecutive in-process nodes on the same engine, chained so that one optimizer sees them all. The level between node and execution unit ([D32]({workspace}/decisions/Platform#32)). |
+| Unit runtime | The software in every unit that runs its engine segments, reads and writes through connectors and format implementations, stages outputs and requests the commit; "the runtime" alone means it. A node's language and whether its code returns a plan are its kind of code ([D57]({workspace}/decisions/Platform#57)), and a segment runs on an engine ([D32]({workspace}/decisions/Platform#32)). |
 | Phase and outcome | Every run, task run and attempt carries a lifecycle phase (pending, active, suspended, ended) and, separately, an outcome that is empty until the phase is ended ([D31]({workspace}/decisions/Platform#31)). |
 | Checkpoint slot | An optional location scoped to a task run, not an attempt, into which a unit may write resumable state that the next attempt receives ([D31]({workspace}/decisions/Platform#31)). |
 | Fusion policy | The replaceable rule that chooses among legal groupings of nodes into units; its version is recorded on every plan ([D33]({workspace}/decisions/Platform#33)). |
@@ -121,7 +122,7 @@ One operation on the canvas, with typed inputs, typed outputs and parameters —
 
 The smallest thing the orchestrator **schedules, retries, caches and records provenance for**. One or more nodes compiled into a single job that reads its inputs from storage, runs its nodes in one container, writes its outputs to storage and exits; a sample run started from the canvas may instead run it as a fresh process in a warm session container ([D50]({workspace}/decisions/Platform#50)). Inside the unit, nodes are grouped into **engine segments** — consecutive nodes on one engine, such as a DuckDB query, a Polars lazy plan or a Python block — which hand data to each other in memory as Arrow ([D32]({workspace}/decisions/Platform#32)).
 
-- **One container, one image.** The runtime belongs to each segment, not to the unit.
+- **One container, one image.** The engine belongs to each segment, not to the unit.
 - **One resource request.** CPU, memory and GPU on one backend.
 - **Stored in, stored out.** Intermediates between its nodes stay in memory.
 - **Atomic.** Succeeds or fails as a whole; safe to re-run.
