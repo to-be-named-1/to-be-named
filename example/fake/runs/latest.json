@@ -1,0 +1,16 @@
+{
+  "_note": "FAKE run result for a throwaway mockup.",
+  "workflow": "daily_orders",
+  "run": 42,
+  "started_at": "2026-12-22T06:00:03Z",
+  "status": "failed",
+  "nodes": {
+    "orders": { "status": "succeeded", "duration_s": 4.2, "rows": 182340 },
+    "customers": { "status": "cached", "duration_s": 0.1, "rows": 20411 },
+    "enrich": { "status": "succeeded", "duration_s": 6.8, "rows": 182340 },
+    "dedupe": { "status": "succeeded", "duration_s": 3.1, "rows": 180002, "values": { "removed_rows": 2338 } },
+    "flag": { "status": "succeeded", "duration_s": 11.5, "rows": 180002, "values": { "outlier_count": 417, "outlier_rate": 0.0023 } },
+    "save": { "status": "running", "duration_s": 2.0 },
+    "notify": { "status": "failed", "duration_s": 0.4, "error": "Slack webhook returned 403" }
+  }
+}

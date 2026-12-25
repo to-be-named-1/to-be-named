@@ -1,0 +1,60 @@
+{
+  "_note": "FAKE catalog for a throwaway mockup. Shapes borrowed loosely from ir/conformance/v0/valid/node-type-*.yaml; not the IR.",
+  "node_types": {
+    "read_dataset": {
+      "title": "Read dataset",
+      "category": "io",
+      "inputs": {},
+      "outputs": { "data": { "type": "tabular" } },
+      "params": { "dataset": { "type": "string" } }
+    },
+    "join": {
+      "title": "Join",
+      "category": "transform",
+      "inputs": { "left": { "type": "tabular" }, "right": { "type": "tabular" } },
+      "outputs": { "result": { "type": "tabular" } },
+      "params": {
+        "on": { "type": "array" },
+        "how": { "type": "string", "enum": ["inner", "left", "outer"], "default": "inner" }
+      }
+    },
+    "deduplicate": {
+      "title": "Deduplicate rows",
+      "category": "transform",
+      "inputs": { "data": { "type": "tabular" } },
+      "outputs": { "result": { "type": "tabular" } },
+      "params": {
+        "keys": { "type": "array" },
+        "order_by": { "type": "array" },
+        "keep": { "type": "string", "enum": ["first", "last"], "default": "first" }
+      },
+      "values": { "removed_rows": { "type": "integer" } }
+    },
+    "outliers": {
+      "title": "Flag outliers",
+      "category": "ml",
+      "inputs": { "data": { "type": "tabular" } },
+      "outputs": { "flagged": { "type": "tabular" } },
+      "params": {
+        "columns": { "type": "array" },
+        "method": { "type": "string", "enum": ["iqr", "zscore", "isolation_forest"], "default": "iqr" },
+        "threshold": { "type": "number", "default": 1.5 }
+      },
+      "values": { "outlier_count": { "type": "integer" }, "outlier_rate": { "type": "number" } }
+    },
+    "write_dataset": {
+      "title": "Write dataset",
+      "category": "io",
+      "inputs": { "data": { "type": "tabular" } },
+      "outputs": {},
+      "params": { "dataset": { "type": "string" }, "format": { "type": "string", "default": "parquet" } }
+    },
+    "slack_message": {
+      "title": "Send Slack message",
+      "category": "notify",
+      "inputs": {},
+      "outputs": {},
+      "params": { "channel": { "type": "string" }, "text": { "type": "string" } }
+    }
+  }
+}

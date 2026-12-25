@@ -1,0 +1,50 @@
+# FAKE workflow for a throwaway mockup. The workflow body is not specified in docs/ir yet.
+ir_version: 0
+kind: workflow
+title: Daily orders cleanup
+schedule: "0 6 * * *"
+nodes:
+  orders:
+    type: read_dataset
+    params:
+      dataset: sales/orders
+  customers:
+    type: read_dataset
+    params:
+      dataset: crm/customers
+  enrich:
+    type: join
+    inputs:
+      left: orders.data
+      right: customers.data
+    params:
+      on: [customer_id]
+      how: left
+  dedupe:
+    type: deduplicate
+    inputs:
+      data: enrich.result
+    params:
+      keys: [order_id]
+      order_by: [updated_at]
+      keep: last
+  flag:
+    type: outliers
+    inputs:
+      data: dedupe.result
+    params:
+      columns: [amount]
+      method: zscore
+      threshold: 3
+  save:
+    type: write_dataset
+    inputs:
+      data: flag.flagged
+    params:
+      dataset: sales/orders_clean
+  notify:
+    type: slack_message
+    after: [flag]
+    params:
+      channel: "#data-alerts"
+      text: "${{ outputs.flag.outlier_count }} outlier orders today"

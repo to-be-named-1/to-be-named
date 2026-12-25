@@ -1,0 +1,11 @@
+# FAKE layout sidecar for a throwaway mockup.
+ir_version: 0
+kind: layout
+nodes:
+  orders:    { x: 0,    y: 0 }
+  customers: { x: 0,    y: 180 }
+  enrich:    { x: 300,  y: 90 }
+  dedupe:    { x: 600,  y: 90 }
+  flag:      { x: 900,  y: 90 }
+  save:      { x: 1200, y: 20 }
+  notify:    { x: 1200, y: 200 }
