@@ -58,6 +58,6 @@ The exact form of the Python interface: what the decorator, the markers, the ann
 ## Follow-ups
 
 - The values that node code receives at run time for bindings, as [D57](0057-node-type-contract.md) settles them for secrets.
-- Stated output contracts of eager nodes, with the dataset declarations (design agenda).
+- Stated output contracts of eager nodes, with the dataset declarations (design agenda, [D78](0078-contract-origin-of-node-outputs.md)).
 - Outputs whose number depends on a parameter's value, such as the parts of a split, with split semantics ([DS 2.8]({workspace}/documentation#5)).
 - How node code declares execution modes other than batch, with streaming ([D6](0006-streaming.md), [D12](0012-streaming-readiness.md)); the readers give every node type the mode batch.
