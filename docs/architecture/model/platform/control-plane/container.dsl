@@ -76,7 +76,7 @@ controlPlane = container "Control-plane server" "Compiles, plans, schedules and 
                 "roles" "worker, leader"
             }
         }
-        tableScheduling = component "Projection and publication scheduling" "Schedules, in version order, the table work that follows a commit: Iceberg projections for external engines, and commits to storage targets that have their own commit." {
+        tableScheduling = component "Projection and publication scheduling" "Schedules, in version order, the work that follows a commit: Iceberg projections for external engines, manifest projections beside datasets' files, and commits to storage targets that have their own commit." {
             properties {
                 "roles" "worker"
             }

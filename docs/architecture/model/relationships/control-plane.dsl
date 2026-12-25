@@ -76,7 +76,7 @@ platform.controlPlane.cacheIndex -> platform.database.catalog "Reads and writes 
 
 platform.controlPlane.tableScheduling -> platform.database.catalog "Reads and writes projection and publication state in" "SQL over pgx" {
     properties {
-        "decisions" "D42, D44, D55"
+        "decisions" "D42, D44, D55, D76"
     }
 }
 
