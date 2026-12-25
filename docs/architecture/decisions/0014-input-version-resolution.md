@@ -24,4 +24,4 @@ A run resolves the versions of all its inputs once, when it starts, records them
 - **Reruns.** Two distinct actions: **re-execute as recorded** reads the originally resolved versions; **run again on current data** resolves afresh. They are presented separately and never conflated.
 - **Retention.** Versions resolved by a run still in progress are protected from garbage collection until the run finishes, so a long run cannot lose its own inputs.
 - **Mechanism.** Inputs are resolved inside one repeatable-read transaction and recorded as version identifiers, never as a cutoff ([D42](0042-catalog-persistence.md)).
-- **External sources.** The versions and positions of external sources that can be read as of a probed position are fixed at run start by a source probe and recorded with the internal inputs, so every node of the run reads the same version ([D49](0049-source-probes.md)). Sources that cannot be pinned are recorded as read.
+- **External sources.** External sources that can be read as of a probed position are fixed at run start by source probes and recorded with the internal inputs ([D49](0049-source-probes.md)).
