@@ -11,7 +11,7 @@ Amended by [33. Automatic fusion](0033-automatic-fusion.md)
 
 ## Context
 
-As first recorded, this decision sequenced fusion: manual fusion first, by marking a composite "run as one unit", and automatic fusion later. [D33](0033-automatic-fusion.md) withdrew that sequencing.
+The reasoning on fully automatic fusion from the start, in [D33](0033-automatic-fusion.md), amends this decision.
 
 ## Decision
 

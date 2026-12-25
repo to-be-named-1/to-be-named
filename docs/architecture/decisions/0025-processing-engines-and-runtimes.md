@@ -30,8 +30,6 @@ Amended by [57. Node-type contract](0057-node-type-contract.md)
 
 **Conformance matrix.** Engines disagree on integer division, nulls, casts, timestamps, rounding, float aggregation and collation. Because a node may run on any engine it is eligible for, whether the planner chooses it or an override does, the same node must give the same answer on every engine; the matrix enforces this.
 
-As first recorded, the smaller input was staged into the warehouse, and Polars was the recommended default for Python.
-
 The reasoning on a unit as a container with the runtime in the segment, in [D32](0032-execution-unit-structure.md), also cites this decision.
 
 ## Decision

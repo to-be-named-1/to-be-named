@@ -17,8 +17,6 @@ Amended by [81. File revisions and read checks](0081-file-revisions-and-read-che
 
 **Cache keys chained through nodes** (D8). Keys chained through units depend on how nodes happen to be grouped, and automatic fusion moves unit boundaries whenever the policy, a pinned boundary or a resource ceiling changes, which would cause misses without any change in computation. Keys of intermediates are computed at plan time and never stored, so fusion's savings in storage and I/O are kept.
 
-As first recorded, keys were chained through units, from each unit's semantic fields and the keys of its upstream units.
-
 ## Decision
 
 Hybrid. Every node gets an **input-addressed** key, built from its own semantic fields plus the keys of the nodes feeding it, so what is expected to rerun is known before the run starts ([D47](0047-control-plane-structure.md)). Artifacts small enough to hash cheaply also get a canonical **content hash** when written; where every stored input a node depends on carries one, it gets a second, content-addressed key. Only outputs stored at unit boundaries are looked up and stored under their keys: a unit is skipped if every one of its stored outputs is found under either key, and on a miss its outputs are stored under both.

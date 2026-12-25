@@ -23,8 +23,6 @@ Amended by [64. Agent protocol](0064-agent-protocol.md)
 
 **Single-tenant pools and capacity domains** (D43). Pools that several tenants share would put every tenant's credentials, secrets and egress filtering into one agent, a permanent exposure paid for a fully managed topology the first slice does not include. Keeping pools bound to one tenant and grouping pools that share capacity into a domain gives fairness between tenants and correct admission, and the seams kept make shared pools cheap to add if they are ever needed.
 
-As first recorded, this decision computed fair share per pool and expected a pool to serve several tenants in the fully managed topology, contradicting [D30](0030-tenancy-and-isolation-enforcement.md) and [D40](0040-protocol-between-the-control-and-data-planes.md), which bind each pool to one tenant. Capacity domains resolve the contradiction.
-
 The reasoning on a leader-centered control plane with invariants in the database, in [D47](0047-control-plane-structure.md), and on write leases held by the task run, in [D48](0048-execution-mechanics.md), also cites this decision.
 
 ## Decision

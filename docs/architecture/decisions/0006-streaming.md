@@ -7,10 +7,6 @@ Applies to: platform
 
 Accepted
 
-## Context
-
-As first recorded, such a long-lived execution was called a deployment; that word now refers to workflow changes reaching production.
-
 ## Decision
 
 Batch only at first; micro-batch next (frequent scheduled runs over incremental data); managed long-running streaming jobs possibly later. A native streaming runtime is out of scope.

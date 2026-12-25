@@ -30,8 +30,6 @@ Amended by [50. Development mode](0050-development-mode.md)
 
 **Git owns history; the platform owns deployment** (D45). Version control of the platform's own was rejected: engineers would lose pull-request review, continuous integration and ordinary code history, and the platform would be rebuilding a commodity. Making the platform authoritative with git as a mirror lets git and the platform drift apart when an imported change is refused. Accepting whatever is merged would let anyone with merge rights change governed settings, so deployment is an act of the platform, which checks governed fields however a change arrives.
 
-As first recorded, this decision accepted changes merged in git under their git author. Deployment is now an act of the platform, and governed fields are checked however a change arrives.
-
 The reasoning on one outbox row per handler, in [D48](0048-execution-mechanics.md), and on sandboxes as lines rather than copies and development reads bounded by clearance, in [D50](0050-development-mode.md), also cites this decision.
 
 ## Decision

@@ -16,8 +16,6 @@ Amended by [57. Node-type contract](0057-node-type-contract.md)
 
 **Fully automatic fusion from the start** (D33). Manual-first sequencing was rejected: with a canvas of fine-grained nodes, every built-in node would become its own unit, the costly case in the fusion example. Legality is deterministic and needs no measurements; only a cost-informed policy does, so the policy is replaceable. Using composites as the manual fusion control was rejected because composition is a canvas convenience, not an execution concept.
 
-As first recorded, runs on samples always executed unfused, retaining every intermediate ([CORE 6.6]({workspace}/documentation#3)).
-
 ## Decision
 
 Fusion is fully automatic from the first slice. The planner separates **legality** — whether nodes may share a unit — from **policy** — which of the legal groupings to choose.
