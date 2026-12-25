@@ -46,7 +46,7 @@ How the control plane queues, orders and admits work, the scale it is designed f
 - **Amends.** [D20](0020-backfill-commits-and-scheduling.md): backfills are admitted only to idle capacity and may be preempted per pool. [D31](0031-execution-state-model.md): the task runs of a map are created in windows sized to its parallelism. [D40](0040-protocol-between-the-control-and-data-planes.md): agent messages carry the attempt's tenant and agent internals are keyed by tenant. [D45](0045-isolation-enforcement-and-role-model.md): the agent-facing check is phrased per attempt.
 - **Leadership.** The leader holds a session-level advisory lock, and every leader-only write checks an epoch incremented at takeover ([D47](0047-control-plane-structure.md)). Fair-share weights are set by the tenant Admin ([D45](0045-isolation-enforcement-and-role-model.md)).
 - **Write leases.** A write lease is held by the task run, not the attempt, and runs of a workflow may overlap by default, serialized per partition ([D48](0048-execution-mechanics.md)).
-- **Development runs.** Only sample runs started from the canvas, including sessions, are interactive; sample runs started by CI or the API and full-scale development runs use the best-effort class, which is therefore always present, unless a Maintainer raises them to production ([D50](0050-development-mode.md)). Development work forms its own node in fair share under each project, with one child per principal.
+- **Development runs.** Only sample runs started from the canvas are interactive; other development work runs in the best-effort class, in a fair-share node of its own under each project ([D50](0050-development-mode.md)).
 
 ## Follow-ups
 
