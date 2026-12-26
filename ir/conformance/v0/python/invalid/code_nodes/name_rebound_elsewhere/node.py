@@ -7,8 +7,8 @@ from datetime import timedelta as Length
 from datetime import timedelta as Length
 
 import ibis
-from sdk.nodes import ArrowStream, Plan, node
-from sdk.nodes import Plan
+from shadouf.sdk.nodes import ArrowStream, Plan, node
+from shadouf.sdk.nodes import Plan
 
 
 @node(plan=Plan.IBIS)

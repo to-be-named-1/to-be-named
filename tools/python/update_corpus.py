@@ -32,7 +32,7 @@ from pathlib import Path
 
 import yaml
 
-from ir.reader import read
+from shadouf.ir.reader import read
 
 CORPUS = Path("ir/conformance/v0/python")
 

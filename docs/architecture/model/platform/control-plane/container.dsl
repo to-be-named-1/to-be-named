@@ -2,7 +2,7 @@ controlPlane = container "Control-plane server" "Compiles, plans, schedules and 
     !docs docs
 
     properties {
-        "decisions" "D1, D2, D3, D4, D5, D7, D8, D9, D10, D12, D13, D14, D15, D16, D17, D18, D19, D20, D21, D23, D24, D25, D26, D28, D29, D30, D31, D32, D33, D34, D35, D36, D37, D38, D40, D41, D42, D43, D44, D45, D46, D47, D48, D49, D50, D51, D52, D55, D56, D57, D59, D62, D63, D64, D65, D66, D67, D68, D69, D70, D71, D72, D73, D74, D76, D78, D79, D80, D81, D82, D83, D84, D85, D86, D87, D89, D91, D92, D93"
+        "decisions" "D1, D2, D3, D4, D5, D7, D8, D9, D10, D12, D13, D14, D15, D16, D17, D18, D19, D20, D21, D23, D24, D25, D26, D28, D29, D30, D31, D32, D33, D34, D35, D36, D37, D38, D40, D41, D42, D43, D44, D45, D46, D47, D48, D49, D50, D51, D52, D55, D56, D57, D59, D62, D63, D64, D65, D66, D67, D68, D69, D70, D71, D72, D73, D74, D76, D78, D79, D80, D81, D82, D83, D84, D85, D86, D87, D89, D91, D92, D93, D94, D96, D98"
     }
 
     // Groups are the bounded contexts of D47. The roles property names the roles that the component's
@@ -40,7 +40,7 @@ controlPlane = container "Control-plane server" "Compiles, plans, schedules and 
                 "roles" "api, worker"
             }
         }
-        codeReader = component "Node-code reader" "Reads Python code nodes into contracts with the reader of node code, in a worker process the server owns, within limits." "Python, ir.reader" {
+        codeReader = component "Node-code reader" "Reads Python code nodes into contracts with the reader of node code, in a worker process the server owns, within limits." "Python, shadouf.ir.reader" {
             properties {
                 "roles" "api, worker"
             }
@@ -76,7 +76,7 @@ controlPlane = container "Control-plane server" "Compiles, plans, schedules and 
                 "roles" "worker, leader"
             }
         }
-        tableScheduling = component "Projection and publication scheduling" "Schedules, in version order, the table work that follows a commit: Iceberg projections for external engines, and commits to storage targets that have their own commit." {
+        tableScheduling = component "Projection and publication scheduling" "Schedules, in version order, the work that follows a commit: Iceberg projections for external engines, manifest projections beside datasets' files, and commits to storage targets that have their own commit." {
             properties {
                 "roles" "worker"
             }

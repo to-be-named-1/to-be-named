@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from sdk.nodes import ArrowStream, node
+from shadouf.sdk.nodes import ArrowStream, node
 
 
 @node()

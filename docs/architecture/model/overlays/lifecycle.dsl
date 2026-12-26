@@ -26,6 +26,15 @@
 !element icebergCatalog {
     tags "Later"
 }
+!element platform.maintenanceUnit.integrityCheck {
+    tags "Later"
+}
+!element platform.maintenanceUnit.restore {
+    tags "Later"
+}
+!element platform.maintenanceUnit.acceptance {
+    tags "Later"
+}
 
 // External systems the first development slice does not use (D29).
 !element hpcScheduler {

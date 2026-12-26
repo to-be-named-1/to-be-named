@@ -1,5 +1,5 @@
 try:
-    import sdk.nodes as nodes
+    import shadouf.sdk.nodes as nodes
 except ImportError:
     nodes = None
 

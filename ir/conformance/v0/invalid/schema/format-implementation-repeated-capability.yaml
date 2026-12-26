@@ -1,0 +1,14 @@
+# Invalid: an implementation lists each capability once and at least one category and storage kind.
+# Fails: at '/capabilities': items at 0 and 1 are equal
+# Fails: at '/categories': minItems: got 0, want 1
+# Fails: at '/storage_kinds': minItems: got 0, want 1
+ir_version: 0
+kind: format_implementation
+name: example
+version: 1
+implements: tabular@1
+image: platform-base
+entry_point: example:Example
+capabilities: [describe, describe]
+categories: []
+storage_kinds: []

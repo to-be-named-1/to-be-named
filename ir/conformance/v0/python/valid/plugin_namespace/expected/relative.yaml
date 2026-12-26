@@ -1,0 +1,19 @@
+# The document that shadouf.nodes.relative:relative produces.
+ir_version: 0
+kind: node_type
+name: relative
+version: 1
+description: Pick a mode.
+language: python
+image: platform-base
+entry_point: shadouf.nodes.relative:relative
+modes:
+- batch
+params:
+  mode:
+    type: string
+    enum:
+    - a
+    - b
+    default: a
+memory_class: fixed

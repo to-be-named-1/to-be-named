@@ -4,7 +4,7 @@ from collections.abc import Mapping, Sequence
 from datetime import timedelta
 from typing import Annotated, Literal
 
-from sdk.nodes import ArrowStream, Minimum, node
+from shadouf.sdk.nodes import ArrowStream, Minimum, node
 
 
 @node()

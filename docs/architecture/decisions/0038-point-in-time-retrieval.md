@@ -15,7 +15,7 @@ Point-in-time retrieval ([MLE 1.2]({workspace}/documentation#6)) needs no change
 
 - **Point-in-time join.** A palette node matches each label to the feature values whose event time and knowledge time both precede the label time: for each of the label's entities, the one with the greatest event time, ties broken by the greatest knowledge time.
 - **Limit.** As-of accuracy at version level reaches back only as far as retained snapshot history ([D36](0036-data-engineering-practice-first-reproducibility-by-choice.md)); a row-level ingestion timestamp avoids that limit. As-of queries are answered only for times older than the commit watermark ([D42](0042-catalog-persistence.md)).
-- **Ingestion column.** Added by [D44](0044-minimum-technology-stack.md): a dataset partitioned by ingestion time has the ingestion time written as a column at extraction, since partition keys are stored as columns. Whether extraction stamps one on other datasets by default remains open.
+- **Ingestion column.** A dataset partitioned by ingestion time has the ingestion time written as a column at extraction, since partition keys are stored as columns ([D44](0044-minimum-technology-stack.md)). Whether extraction stamps one on other datasets by default remains open.
 
 ## Rejected alternatives
 

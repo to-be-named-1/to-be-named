@@ -76,7 +76,7 @@ platform.controlPlane.cacheIndex -> platform.database.catalog "Reads and writes 
 
 platform.controlPlane.tableScheduling -> platform.database.catalog "Reads and writes projection and publication state in" "SQL over pgx" {
     properties {
-        "decisions" "D42, D44, D55"
+        "decisions" "D42, D44, D55, D76"
     }
 }
 
@@ -169,6 +169,18 @@ platform.controlPlane.probeScheduling -> platform.controlPlane.dispatcher "Hands
 platform.controlPlane.dispatcher -> platform.controlPlane.probeScheduling "Returns probed positions to" {
     properties {
         "decisions" "D49"
+    }
+}
+
+platform.controlPlane.tableScheduling -> platform.controlPlane.dispatcher "Hands projections and publications to be offered to" {
+    properties {
+        "decisions" "D44, D55, D76"
+    }
+}
+
+platform.controlPlane.collectionMarking -> platform.controlPlane.dispatcher "Hands deletions of unreferenced files to be offered to" {
+    properties {
+        "decisions" "D64"
     }
 }
 

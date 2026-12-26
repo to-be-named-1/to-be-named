@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 import ibis
 import pandas as pd
 import polars as pl
-from sdk.nodes import ArrowStream, Binding, Column, Gpu, Minimum, Pattern, Plan, Secret, SecretHandle, Seed, Value, node
+from shadouf.sdk.nodes import ArrowStream, Binding, Column, Gpu, Minimum, Pattern, Plan, Secret, SecretHandle, Seed, Value, node
 
 
 @dataclass

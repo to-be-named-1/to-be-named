@@ -12,7 +12,7 @@ The reconciler finds the due schedule by claiming its work row, on any worker re
 
 ![](embed:dynamic-source-probe)
 
-The control plane never contacts a data source, so a probe unit in the data plane fixes each external source's version or position at run start, without reading data ([D40]({workspace}/decisions/Platform#40), [D49]({workspace}/decisions/Platform#49)). Probes are batched per pool and offered like any other work. The probed positions are recorded together with the resolved internal inputs, so that all of a run's inputs are fixed at one point, and each source's last probed position is kept.
+The control plane never contacts a data source, so a probe unit in the data plane fixes each external source's version or position at run start and reports its contract from a quick look at new and changed files ([D40]({workspace}/decisions/Platform#40), [D49]({workspace}/decisions/Platform#49), [D96]({workspace}/decisions/Platform#96)). Probes are batched per pool and offered like any other work. The probed positions are recorded together with the resolved internal inputs, so that all of a run's inputs are fixed at one point, and each source's last probed position is kept.
 
 ### Task execution
 

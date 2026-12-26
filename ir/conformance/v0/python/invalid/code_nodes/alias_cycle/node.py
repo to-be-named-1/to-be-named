@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from sdk.nodes import node
+from shadouf.sdk.nodes import node
 
 type Tree = Sequence[Tree]
 

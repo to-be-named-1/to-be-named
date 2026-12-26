@@ -1,0 +1,19 @@
+# The document that shadouf.nodes.bare_sdk:bare_sdk produces.
+ir_version: 0
+kind: node_type
+name: bare_sdk
+version: 1
+description: Pick a mode.
+language: python
+image: platform-base
+entry_point: shadouf.nodes.bare_sdk:bare_sdk
+modes:
+- batch
+params:
+  mode:
+    type: string
+    enum:
+    - a
+    - b
+    default: a
+memory_class: fixed

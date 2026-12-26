@@ -1,0 +1,12 @@
+# Invalid: an item form states at least one file.
+# Fails: at '/item_forms/csv/files': minProperties: got 0, want 1
+# Fails: at '/item_forms/parquet': missing property 'files'
+ir_version: 0
+kind: format_type
+name: example
+version: 1
+item_forms:
+  parquet: {}
+  csv:
+    files: {}
+contract: { type: object }

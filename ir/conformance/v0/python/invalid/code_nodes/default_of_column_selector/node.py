@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from typing import Annotated
 
-from sdk.nodes import ArrowStream, ColumnSelector, node
+from shadouf.sdk.nodes import ArrowStream, ColumnSelector, node
 
 
 @node()

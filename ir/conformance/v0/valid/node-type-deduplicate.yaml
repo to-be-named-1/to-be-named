@@ -8,7 +8,7 @@ tags: [distinct]
 language: python
 plan: ibis
 image: platform-base
-entry_point: nodes.deduplicate:build
+entry_point: shadouf.nodes.deduplicate:build
 dialects: [postgres, snowflake]
 modes: [batch]
 inputs:

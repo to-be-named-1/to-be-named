@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from common import Conflicting, Item, Key, Misplaced, NotASeed, Optional, Seeded, Twice, Unknown, Unsupported
-from sdk.nodes import ArrowStream, Value, node
+from shadouf.sdk.nodes import ArrowStream, Value, node
 
 
 @dataclass(frozen=True)

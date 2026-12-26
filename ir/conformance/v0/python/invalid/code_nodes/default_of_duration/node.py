@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from sdk.nodes import node
+from shadouf.sdk.nodes import node
 
 DAYS = {"days": 1}
 

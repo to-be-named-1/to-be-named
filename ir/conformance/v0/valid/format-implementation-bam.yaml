@@ -6,8 +6,8 @@ version: 1
 title: BAM
 implements: bam@1
 image: platform-base
-entry_point: implementations.bam.bam:Bam
-capabilities: [validate, metadata, preview, splits]
+entry_point: shadouf.implementations.bam.bam:Bam
+capabilities: [describe, preview, splits]
 categories: [files]
 patterns:
   alignment: "{item}.bam"

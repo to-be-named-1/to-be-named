@@ -1,7 +1,7 @@
 name: Bug
 description: Something does not work as recorded or specified.
 type: Bug
-projects: ["to-be-named-1/1"]
+projects: ["shadouf/1"]
 body:
   - type: textarea
     id: happened

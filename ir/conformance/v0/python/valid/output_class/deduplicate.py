@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import Annotated
 
 import ibis
-from sdk.nodes import ColumnSelector, Maximum, MemoryClass, Minimum, Plan, Value, node
+from shadouf.sdk.nodes import ColumnSelector, Maximum, MemoryClass, Minimum, Plan, Value, node
 
 
 @dataclass(frozen=True)

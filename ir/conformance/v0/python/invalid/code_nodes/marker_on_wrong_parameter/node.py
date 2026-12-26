@@ -1,7 +1,7 @@
 from collections.abc import Mapping, Sequence
 from typing import Annotated
 
-from sdk.nodes import (
+from shadouf.sdk.nodes import (
     ArrowStream,
     Binding,
     Column,

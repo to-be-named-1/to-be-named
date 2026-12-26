@@ -1,0 +1,13 @@
+# Invalid: an implementation provides describe.
+# Fails: at '/capabilities': no items match contains schema
+# Fails: at '/capabilities/0': value must be 'describe'
+# Fails: at '/capabilities/1': value must be 'describe'
+ir_version: 0
+kind: format_implementation
+name: example
+version: 1
+implements: tabular@1
+image: platform-base
+entry_point: example:Example
+capabilities: [open, encode]
+categories: [files]

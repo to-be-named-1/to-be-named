@@ -5,7 +5,7 @@ from datetime import date
 from typing import TYPE_CHECKING
 
 import ibis
-from sdk.nodes import ArrowStream, MemoryClass, Plan, node
+from shadouf.sdk.nodes import ArrowStream, MemoryClass, Plan, node
 
 try:
     import orjson

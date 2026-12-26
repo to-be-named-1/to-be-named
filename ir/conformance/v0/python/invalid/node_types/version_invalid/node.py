@@ -1,4 +1,4 @@
-from sdk.nodes import MemoryClass, node
+from shadouf.sdk.nodes import MemoryClass, node
 
 
 @node(version=0, memory_class=MemoryClass.FIXED)

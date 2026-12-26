@@ -5,7 +5,7 @@ name: calendar
 version: 1
 language: python
 image: platform-base
-entry_point: nodes.calendar:calendar
+entry_point: shadouf.nodes.calendar:calendar
 modes: [batch]
 params:
   days:     { type: array, items: { type: string, format: date } }

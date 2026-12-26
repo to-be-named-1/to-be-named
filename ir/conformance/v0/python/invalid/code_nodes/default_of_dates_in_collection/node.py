@@ -4,7 +4,7 @@ from collections.abc import Mapping, Sequence
 from datetime import date, datetime, timedelta
 from typing import Annotated
 
-from sdk.nodes import Title, node
+from shadouf.sdk.nodes import Title, node
 
 FIRST = date(2026, 1, 31)
 

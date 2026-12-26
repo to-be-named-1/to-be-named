@@ -103,7 +103,7 @@ Files such as BAM and FASTQ, trained models and feature sets must follow the sam
 
 - **Outcome.** Families and first-release scope recorded in [D17]({workspace}/decisions/Platform#17), with the structural capabilities they require.
 - **Outcome.** Models are a specialized dataset type ([D17]({workspace}/decisions/Platform#17)).
-- **Outcome.** One extension point per family, running in the data plane ([D17]({workspace}/decisions/Platform#17)).
+- **Outcome.** Each family implemented through its format types and their implementations, running in the data plane ([D17]({workspace}/decisions/Platform#17), [D69]({workspace}/decisions/Platform#69)).
 
 ### S13 · Stable identity under rename
 

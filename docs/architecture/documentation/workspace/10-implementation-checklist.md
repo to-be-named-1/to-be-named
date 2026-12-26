@@ -20,12 +20,12 @@ An item blocks the start of development only if the first code would build it in
 - Eligibility filter on cache hits ([D26]({workspace}/decisions/Platform#26) Seam 2)
 - Placement and its reason recorded by the planner ([D26]({workspace}/decisions/Platform#26) Seam 3)
 - Query and job tagging ([D28]({workspace}/decisions/Platform#28))
-- Bytes and the format type's size measures per partition on every manifest, and capacity ceilings per backend ([D34]({workspace}/decisions/Platform#34), [D69]({workspace}/decisions/Platform#69))
+- Bytes and the format type's size measures per partition on every manifest, and capacity ceilings per pool ([D34]({workspace}/decisions/Platform#34), [D47]({workspace}/decisions/Platform#47), [D69]({workspace}/decisions/Platform#69))
 - Commentable IR collections keyed by stable identifier, partition keys stored as columns in managed tabular data, and agent identity checked as possession of the enrollment and replica keys ([D44]({workspace}/decisions/Platform#44), [D64]({workspace}/decisions/Platform#64))
 - Row-level security enabled and forced on every table, the tenant in every unique constraint and foreign key, owner, application and system database roles, a permission annotation on every API method, clearance on memberships, and drafts held apart from committed definitions ([D45]({workspace}/decisions/Platform#45))
 - Room for loop frames and their iterations in the persisted schema, and `loop` reserved in expressions; the loop frame's shape in the IR follows with loops ([D46]({workspace}/decisions/Platform#46), [D89]({workspace}/decisions/Platform#89))
 - The tenant on every agent message and agent internals keyed by tenant ([D43]({workspace}/decisions/Platform#43))
-- A leader epoch row, a unique key per workflow, trigger and logical interval for scheduled runs, and uncompressed sizes among manifest statistics ([D47]({workspace}/decisions/Platform#47))
+- A leader epoch row, a unique key per workflow, trigger and logical interval for scheduled runs, and decoded sizes among manifest statistics ([D96]({workspace}/decisions/Platform#96), [D47]({workspace}/decisions/Platform#47))
 - Phase, sub-state and outcome columns with their check constraints, the held attempt outcome, timestamps per key transition, write leases held by task runs, and outbox rows per event and handler carrying an ordering key and aggregate version ([D48]({workspace}/decisions/Platform#48))
 - Probed positions on external source declarations and read records ([D49]({workspace}/decisions/Platform#49))
 - Every dataset's storage kind and implementation, and the documents of format types, implementations and connectors in the plugin registry ([D69]({workspace}/decisions/Platform#69), [D70]({workspace}/decisions/Platform#70))
@@ -61,7 +61,7 @@ An item blocks the start of development only if the first code would build it in
 | Broker or cache behind the event-relay, change-feed or rate-limiter seams ([D47]({workspace}/decisions/Platform#47)) | Load tests missing the targets of [D43]({workspace}/decisions/Platform#43), or a hosted control plane at scale |
 | Faster probes, for every source kind alike ([D49]({workspace}/decisions/Platform#49), [D58]({workspace}/decisions/Platform#58)) | Measured probe latency |
 | Session units and their concurrency ([D50]({workspace}/decisions/Platform#50)) | Measured preview latency on the first slice |
-| Two-level warehouse policy, pinned-plan behavior, repartition key (proposals) | Warehouse pushdown and planner work, outside the first slice |
+| Two-level warehouse policy and pinned-plan behavior (proposals) | Warehouse pushdown and planner work, outside the first slice |
 
 ### Set aside
 

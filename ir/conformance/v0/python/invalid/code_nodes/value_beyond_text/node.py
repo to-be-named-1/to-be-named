@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from sdk.nodes import Maximum, Pattern, node
+from shadouf.sdk.nodes import Maximum, Pattern, node
 
 
 @node()

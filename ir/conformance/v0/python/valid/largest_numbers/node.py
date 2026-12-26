@@ -2,7 +2,7 @@
 from collections.abc import Mapping, Sequence
 from typing import Annotated, Literal
 
-from sdk.nodes import Maximum, MemoryClass, Minimum, node
+from shadouf.sdk.nodes import Maximum, MemoryClass, Minimum, node
 
 
 @node(version=9007199254740991, memory_class=MemoryClass.FIXED)

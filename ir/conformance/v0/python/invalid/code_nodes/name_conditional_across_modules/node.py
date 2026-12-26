@@ -1,6 +1,6 @@
 import common
 from common import Day, Mode
-from sdk.nodes import node
+from shadouf.sdk.nodes import node
 
 try:
     import common as optional

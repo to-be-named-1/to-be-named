@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from datetime import timedelta
 from typing import Annotated
 
-from sdk.nodes import ArrowStream, Maximum, MemoryClass, Minimum, node
+from shadouf.sdk.nodes import ArrowStream, Maximum, MemoryClass, Minimum, node
 
 
 @node(version=1, memory_class=MemoryClass.FIXED, tags=("joins", "tested"))

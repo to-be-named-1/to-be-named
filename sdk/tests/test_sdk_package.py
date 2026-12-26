@@ -1,4 +1,4 @@
-import sdk
+from shadouf import sdk
 
 
 def test_imports() -> None:

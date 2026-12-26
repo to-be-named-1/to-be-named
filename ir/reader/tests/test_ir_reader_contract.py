@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 import yaml
 
-from ir.reader import IR_VERSION, Gpu, Input, MemoryClass, NodeTypeContract, Output, Plan, contract, read
+from shadouf.ir.reader import IR_VERSION, Gpu, Input, MemoryClass, NodeTypeContract, Output, Plan, contract, read
 
 CORPUS = Path(__file__).parents[2] / "conformance/v0/python"
 VALID = sorted(path for path in (CORPUS / "valid").iterdir() if path.is_dir())
@@ -14,7 +14,7 @@ HAND_WRITTEN = CORPUS.parent / "valid"
 ANY_ORDER = HAND_WRITTEN / "node-type-outliers-keys-in-any-order.yaml"
 IN_ORDER = sorted(set(HAND_WRITTEN.glob("node-type-*.yaml")) - {ANY_ORDER})
 # The reader depends on no other package, so its tests read the schema from the repository, as they read the corpus.
-SCHEMA = Path(__file__).parents[2] / f"schema/src/ir/schema/v{IR_VERSION}"
+SCHEMA = Path(__file__).parents[2] / f"schema/src/shadouf/ir/schema/v{IR_VERSION}"
 NODE_TYPE = json.loads((SCHEMA / "node_type.schema.json").read_text(encoding="utf-8"))
 PARAMETER = json.loads((SCHEMA / "common.schema.json").read_text(encoding="utf-8"))["$defs"]["parameter"]
 

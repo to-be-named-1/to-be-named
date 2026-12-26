@@ -11,7 +11,7 @@ Amended by [33. Automatic fusion](0033-automatic-fusion.md)
 
 ## Context
 
-As first recorded, this decision sequenced fusion: manual fusion first, by marking a composite "run as one unit", and automatic fusion later. [D33](0033-automatic-fusion.md) withdrew that sequencing.
+The reasoning on fully automatic fusion from the start, in [D33](0033-automatic-fusion.md), amends this decision.
 
 ## Decision
 
@@ -19,4 +19,4 @@ Granularity is chosen by context: fine-grained nodes where step-by-step control 
 
 - **Follows.** Nodes and execution units are separate concepts; the canvas node is not the unit of dispatch.
 - **Follows.** Fusion is applied automatically by the planner; users control it by splitting ([D33](0033-automatic-fusion.md)).
-- **Sequencing.** Node and execution unit are separate in the IR from the outset. Amended by [D33](0033-automatic-fusion.md): fusion is fully automatic from the first slice, behind a replaceable policy, and composites play no part in it. Users can pin a cache boundary inside a fused chain or mark a node to run as its own unit.
+- **Sequencing.** Node and execution unit are separate in the IR from the outset.

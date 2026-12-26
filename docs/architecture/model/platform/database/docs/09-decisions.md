@@ -24,3 +24,4 @@
 | [D76]({workspace}/decisions/Platform#76) | Each managed dataset's setting for its manifest projection, which the outbox drives after each commit |
 | [D81]({workspace}/decisions/Platform#81) | Each manifest file's size and revision, each dataset's choice of what a failed read check does, and versions flagged as altered |
 | [D84]({workspace}/decisions/Platform#84) | Each attempt's allocation, the reason it was escalated and the resource it exhausted |
+| [D96]({workspace}/decisions/Platform#96) | Decoded sizes recorded in manifests beside the size measures |

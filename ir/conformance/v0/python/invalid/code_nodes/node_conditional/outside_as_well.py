@@ -1,6 +1,6 @@
 import sys
 
-from sdk.nodes import node
+from shadouf.sdk.nodes import node
 
 if sys.platform == "win32":
     from functools import cache as node

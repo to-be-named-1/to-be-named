@@ -2,8 +2,8 @@ import datetime as dt
 import typing
 from typing import TYPE_CHECKING
 
-import sdk.nodes as s
-from sdk.nodes import Column as Col
+import shadouf.sdk.nodes as s
+from shadouf.sdk.nodes import Column as Col
 
 if TYPE_CHECKING:
     import polars as pl
