@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	base "github.com/to-be-named-1/to-be-named/internal/config"
+	base "github.com/shadouf/shadouf/internal/config"
 )
 
 func load(t *testing.T, file string, environment map[string]string) (Config, error) {

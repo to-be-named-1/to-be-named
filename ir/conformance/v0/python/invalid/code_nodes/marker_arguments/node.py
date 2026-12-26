@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from sdk.nodes import ArrowStream, Column, Maximum, Minimum, Pattern, Title, node
+from shadouf.sdk.nodes import ArrowStream, Column, Maximum, Minimum, Pattern, Title, node
 
 LOW = 1
 

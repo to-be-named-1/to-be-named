@@ -3,7 +3,7 @@
 from typing import Annotated, Literal
 
 import ibis
-from sdk.nodes import Column, MemoryClass, Plan, node
+from shadouf.sdk.nodes import Column, MemoryClass, Plan, node
 
 type Operator = Literal["eq", "ne", "lt", "le", "gt", "ge"]
 

@@ -1,5 +1,5 @@
 import ibis
-from sdk.nodes import MemoryClass, Plan, node
+from shadouf.sdk.nodes import MemoryClass, Plan, node
 
 from .. import common
 from ..common import Compared

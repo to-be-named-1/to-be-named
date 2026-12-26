@@ -1,5 +1,5 @@
 import helpers
-from sdk.nodes import ArrowStream, node
+from shadouf.sdk.nodes import ArrowStream, node
 
 
 @helpers.cache

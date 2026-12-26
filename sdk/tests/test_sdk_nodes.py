@@ -3,10 +3,10 @@ import io
 import json
 import logging
 
-import ir.reader
 import pytest
 
-from sdk import formats, nodes, reading
+import shadouf.ir.reader
+from shadouf.sdk import formats, nodes, reading
 
 
 def test_node_returns_the_function_unchanged() -> None:
@@ -28,7 +28,11 @@ def test_markers_are_immutable(marker: object) -> None:
 
 
 def test_node_code_names_the_enums_the_reader_defines() -> None:
-    assert (nodes.Plan, nodes.Gpu, nodes.MemoryClass) == (ir.reader.Plan, ir.reader.Gpu, ir.reader.MemoryClass)
+    assert (nodes.Plan, nodes.Gpu, nodes.MemoryClass) == (
+        shadouf.ir.reader.Plan,
+        shadouf.ir.reader.Gpu,
+        shadouf.ir.reader.MemoryClass,
+    )
 
 
 def test_a_secret_handle_has_no_text_form() -> None:

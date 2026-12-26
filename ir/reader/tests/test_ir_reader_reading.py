@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 import yaml
 
-from ir.reader import (
+from shadouf.ir.reader import (
     DOCUMENT_FIELDS,
     Code,
     CodeNodeContract,
@@ -84,7 +84,7 @@ def test_writes_every_length_of_the_corpus_as_it_states(tmp_path: Path) -> None:
     lengths = [f"timedelta(seconds={d['seconds']}, microseconds={d['microseconds']})" for d in accepted]
     parameters = ", ".join(f"p{index}: timedelta = {length}" for index, length in enumerate(lengths))
     (tmp_path / "node.py").write_text(
-        "from datetime import timedelta\n\nfrom sdk.nodes import node\n\n\n"
+        "from datetime import timedelta\n\nfrom shadouf.sdk.nodes import node\n\n\n"
         f"@node()\ndef wait(*, {parameters}) -> None: ...\n"
     )
 
@@ -121,7 +121,8 @@ def test_leaves_out_a_value_too_long_to_show() -> None:
 def test_reads_names_bound_in_a_long_chain_of_conditions(tmp_path: Path) -> None:
     chain = "".join(f"elif {index}: from datetime import date\n" for index in range(2000))
     (tmp_path / "node.py").write_text(
-        f"from sdk.nodes import node\n\nif False: pass\n{chain}\n\n@node()\ndef since(*, day: date) -> None: ...\n"
+        f"from shadouf.sdk.nodes import node\n\nif False: pass\n{chain}\n\n"
+        "@node()\ndef since(*, day: date) -> None: ...\n"
     )
 
     (diagnostic,) = read(tmp_path, kind="code_node").diagnostics
@@ -147,19 +148,20 @@ def test_checked_returns_contracts_when_valid() -> None:
 
 def test_names_arrow_stream_when_eager_code_takes_a_library_table(tmp_path: Path) -> None:
     (tmp_path / "node.py").write_text(
-        "import pandas as pd\nfrom sdk.nodes import ArrowStream, node\n\n\n"
+        "import pandas as pd\nfrom shadouf.sdk.nodes import ArrowStream, node\n\n\n"
         "@node()\ndef pick(data: pd.DataFrame) -> ArrowStream: ...\n"
     )
 
     (diagnostic,) = read(tmp_path, kind="code_node").diagnostics
 
     assert diagnostic.code == Code.INPUT_WRONG_TABLE_TYPE
-    assert "sdk.nodes.ArrowStream" in diagnostic.message
+    assert "shadouf.sdk.nodes.ArrowStream" in diagnostic.message
 
 
 def test_reads_no_memory_class_for_a_code_node(tmp_path: Path) -> None:
     (tmp_path / "node.py").write_text(
-        "from sdk.nodes import MemoryClass, node\n\n\n@node(memory_class=MemoryClass.FIXED)\ndef pick() -> None: ...\n"
+        "from shadouf.sdk.nodes import MemoryClass, node\n\n\n"
+        "@node(memory_class=MemoryClass.FIXED)\ndef pick() -> None: ...\n"
     )
 
     (contract,) = read(tmp_path, kind="code_node").checked()
@@ -169,7 +171,7 @@ def test_reads_no_memory_class_for_a_code_node(tmp_path: Path) -> None:
 
 def test_reads_a_memory_class_as_its_enum_member(tmp_path: Path) -> None:
     (tmp_path / "node.py").write_text(
-        "from sdk.nodes import MemoryClass, node\n\n\n@node(version=1, memory_class=MemoryClass.SPILLING)\n"
+        "from shadouf.sdk.nodes import MemoryClass, node\n\n\n@node(version=1, memory_class=MemoryClass.SPILLING)\n"
         "def pick() -> None: ...\n"
     )
 
@@ -179,7 +181,9 @@ def test_reads_a_memory_class_as_its_enum_member(tmp_path: Path) -> None:
 
 
 def test_names_the_enum_members_when_a_string_is_written(tmp_path: Path) -> None:
-    (tmp_path / "node.py").write_text('from sdk.nodes import node\n\n\n@node(plan="ibis")\ndef pick() -> None: ...\n')
+    (tmp_path / "node.py").write_text(
+        'from shadouf.sdk.nodes import node\n\n\n@node(plan="ibis")\ndef pick() -> None: ...\n'
+    )
 
     (diagnostic,) = read(tmp_path, kind="code_node").diagnostics
 
@@ -195,7 +199,7 @@ def test_only_node_types_hold_what_only_node_types_state() -> None:
 
 
 def test_reads_only_the_paths_given(tmp_path: Path) -> None:
-    (tmp_path / "first.py").write_text("from sdk.nodes import node\n\n\n@node()\ndef first() -> None: ...\n")
+    (tmp_path / "first.py").write_text("from shadouf.sdk.nodes import node\n\n\n@node()\ndef first() -> None: ...\n")
     (tmp_path / "second.py").write_text("def broken(:\n")
 
     reading = read(tmp_path, [tmp_path / "first.py"], kind="code_node")
@@ -206,16 +210,16 @@ def test_reads_only_the_paths_given(tmp_path: Path) -> None:
 
 def test_rejects_a_path_outside_the_root(tmp_path: Path) -> None:
     (tmp_path / "root").mkdir()
-    (tmp_path / "elsewhere.py").write_text("from sdk.nodes import node\n\n\n@node()\ndef away() -> None: ...\n")
+    (tmp_path / "elsewhere.py").write_text("from shadouf.sdk.nodes import node\n\n\n@node()\ndef away() -> None: ...\n")
 
     with pytest.raises(ValueError, match="is not under the root"):
         read(tmp_path / "root", [tmp_path / "elsewhere.py"], kind="code_node")
 
 
 def test_gives_no_contracts_from_a_file_with_errors_of_its_own(tmp_path: Path) -> None:
-    (tmp_path / "clean.py").write_text("from sdk.nodes import node\n\n\n@node()\ndef clean() -> None: ...\n")
+    (tmp_path / "clean.py").write_text("from shadouf.sdk.nodes import node\n\n\n@node()\ndef clean() -> None: ...\n")
     (tmp_path / "starred.py").write_text(
-        "from sdk.nodes import node\nfrom string import *\n\n\n@node()\ndef starred() -> None: ...\n"
+        "from shadouf.sdk.nodes import node\nfrom string import *\n\n\n@node()\ndef starred() -> None: ...\n"
     )
 
     reading = read(tmp_path, kind="code_node")
@@ -227,7 +231,7 @@ def test_gives_no_contracts_from_a_file_with_errors_of_its_own(tmp_path: Path) -
 def test_reports_a_node_nested_too_deeply_and_reads_the_others(tmp_path: Path) -> None:
     union = " | ".join(["int"] * 3000)
     (tmp_path / "deep.py").write_text(
-        "from sdk.nodes import node\n\n\n"
+        "from shadouf.sdk.nodes import node\n\n\n"
         f"@node()\ndef deep(*, value: {union}) -> None: ...\n\n\n"
         "@node()\ndef shallow() -> None: ...\n"
     )
@@ -267,7 +271,7 @@ def test_places_a_syntax_error(tmp_path: Path, source: bytes, place: tuple[int, 
 )
 def test_names_the_read_only_type_when_a_mutable_one_is_written(tmp_path: Path, annotation: str, hint: str) -> None:
     (tmp_path / "node.py").write_text(
-        f"from sdk.nodes import node\n\n\n@node()\ndef pick(*, names: {annotation}) -> None: ...\n"
+        f"from shadouf.sdk.nodes import node\n\n\n@node()\ndef pick(*, names: {annotation}) -> None: ...\n"
     )
 
     (diagnostic,) = read(tmp_path, kind="code_node").diagnostics
@@ -290,12 +294,57 @@ def test_rejects_a_relative_import_in_the_roots_own_init(tmp_path: Path) -> None
     assert [(d.path.as_posix(), d.code) for d in reading.diagnostics] == [("__init__.py", Code.IMPORT_OUTSIDE_ROOT)]
 
 
+@pytest.mark.parametrize(
+    ("imports", "annotation"),
+    [
+        ("from shadouf import units", "units.Mode"),
+        ("import shadouf.units as units", "units.Mode"),
+        ("import shadouf.sdk.nodes", "shadouf.units.Mode"),
+    ],
+)
+def test_names_the_module_of_the_namespace_that_is_outside_the_root(
+    tmp_path: Path, imports: str, annotation: str
+) -> None:
+    (tmp_path / "node.py").write_text(
+        f"{imports}\nfrom shadouf.sdk.nodes import node\n\n\n@node()\ndef pick(*, mode: {annotation}) -> None: ...\n"
+    )
+
+    (diagnostic,) = read(tmp_path, kind="code_node").diagnostics
+
+    assert diagnostic.code == Code.IMPORT_OUTSIDE_ROOT
+    assert diagnostic.message.startswith("shadouf.units is neither recognized nor within the root")
+
+
+@pytest.mark.parametrize(
+    ("imports", "codes"),
+    [
+        ("import pkg.common\nimport pkg.sizes", set[Code]()),
+        ("import pkg.common, pkg.sizes", set[Code]()),
+        ("import pkg\nimport pkg.common\nimport pkg.sizes", set[Code]()),
+        ("import pkg.common\nimport pkg.sizes\nimport pkg.common as pkg", {Code.NAME_REBOUND}),
+        ("import pkg.common\ntry:\n    import pkg.sizes\nexcept ImportError:\n    pass", {Code.NAME_CONDITIONAL}),
+    ],
+)
+def test_binds_a_package_once_for_its_imports_without_as(tmp_path: Path, imports: str, codes: set[Code]) -> None:
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "common.py").write_text('from typing import Literal\n\ntype Mode = Literal["a"]\n')
+    (tmp_path / "pkg" / "sizes.py").write_text('from typing import Literal\n\ntype Size = Literal["s"]\n')
+    (tmp_path / "node.py").write_text(
+        f"{imports}\nfrom shadouf.sdk.nodes import node\n\n\n"
+        '@node()\ndef pick(*, mode: pkg.common.Mode = "a", size: pkg.sizes.Size = "s") -> None: ...\n'
+    )
+
+    reading = read(tmp_path, [tmp_path / "node.py"], kind="code_node")
+
+    assert {diagnostic.code for diagnostic in reading.diagnostics} == codes
+
+
 def test_finds_a_module_in_the_order_python_looks_for_it(tmp_path: Path) -> None:
     (tmp_path / "pkg").mkdir()
     (tmp_path / "pkg.py").write_text('from typing import Literal\n\ntype Mode = Literal["module"]\n')
     (tmp_path / "pkg" / "__init__.py").write_text('from typing import Literal\n\ntype Mode = Literal["package"]\n')
     (tmp_path / "node.py").write_text(
-        "from pkg import Mode\nfrom sdk.nodes import node\n\n\n"
+        "from pkg import Mode\nfrom shadouf.sdk.nodes import node\n\n\n"
         '@node()\ndef pick(*, mode: Mode = "package") -> None: ...\n'
     )
 

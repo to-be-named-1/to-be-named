@@ -1,0 +1,19 @@
+# The document that shadouf.nodes.absolute:absolute produces.
+ir_version: 0
+kind: node_type
+name: absolute
+version: 1
+description: Pick a mode.
+language: python
+image: platform-base
+entry_point: shadouf.nodes.absolute:absolute
+modes:
+- batch
+params:
+  mode:
+    type: string
+    enum:
+    - a
+    - b
+    default: a
+memory_class: fixed

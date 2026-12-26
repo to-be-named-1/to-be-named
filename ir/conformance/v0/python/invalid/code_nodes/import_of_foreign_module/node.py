@@ -1,6 +1,6 @@
 import requests
 import requests.sessions as sessions
-from sdk.nodes import node
+from shadouf.sdk.nodes import node
 
 
 @node()

@@ -1,4 +1,4 @@
-import connectors
+from shadouf import connectors
 
 
 def test_imports() -> None:

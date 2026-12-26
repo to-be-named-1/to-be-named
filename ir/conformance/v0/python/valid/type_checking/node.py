@@ -1,7 +1,7 @@
 # Imports made only for type checking, under the condition's qualified name.
 import typing
 
-from sdk.nodes import MemoryClass, node
+from shadouf.sdk.nodes import MemoryClass, node
 
 if typing.TYPE_CHECKING:
     from datetime import date

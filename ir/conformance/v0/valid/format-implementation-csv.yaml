@@ -6,7 +6,7 @@ version: 1
 title: CSV
 implements: tabular@1
 image: platform-base
-entry_point: implementations.tabular.csv:Csv
+entry_point: shadouf.implementations.tabular.csv:Csv
 capabilities: [describe, open, encode]
 categories: [files]
 patterns:

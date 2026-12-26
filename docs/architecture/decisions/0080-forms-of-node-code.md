@@ -11,6 +11,7 @@ Amends [63. Python node SDK](0063-python-node-sdk.md)
 Amends [66. Python node interface](0066-python-node-interface.md)
 Amends [69. Format types and their implementations](0069-format-types-and-their-implementations.md)
 Amends [77. SDK dependencies](0077-sdk-dependencies.md)
+Amended by [99. The product's name and the names derived from it](0099-the-products-name-and-the-names-derived-from-it.md)
 
 ## Context
 
@@ -27,7 +28,7 @@ What node code receives and returns, for each kind of code, and how the SDK and 
 
   A format type states its hub and its item forms; which class serves each hub and each kind of plan is the platform's vocabulary.
 - **One pass.** Whoever receives a stream reads its data at most once. The runtime's input allows the repeated exports that one read makes, and fails with its own message when a second read starts pulling data. Code that needs several passes holds the data itself, where its memory class states the cost ([D82](0082-stated-memory-classes.md)). The runtime reads each stream that eager code returns once, in no stated order and possibly at the same time as the others. Streams are taken as their producers export them: a pandas frame's index other than a range arrives as a column of the author's data.
-- **The SDK's name.** `ArrowStream` is a protocol of the stream's export method, defined in `sdk.formats` beside the hubs and exported by `sdk.nodes` ([D79](0079-sdk-modules.md)); readers recognize it only as `sdk.nodes.ArrowStream`. They recognize `pyarrow.Table`, `polars.DataFrame` and `pandas.DataFrame` only to reject them on a port, naming `ArrowStream`. The SDK's testing module gives eager code the same one-pass input, so that a test catches a second read.
+- **The SDK's name.** `ArrowStream` is a protocol of the stream's export method, defined in `shadouf.sdk.formats` beside the hubs and exported by `shadouf.sdk.nodes` ([D79](0079-sdk-modules.md), [D99](0099-the-products-name-and-the-names-derived-from-it.md)); readers recognize it only as `shadouf.sdk.nodes.ArrowStream`. They recognize `pyarrow.Table`, `polars.DataFrame` and `pandas.DataFrame` only to reject them on a port, naming `ArrowStream`. The SDK's testing module gives eager code the same one-pass input, so that a test catches a second read.
 - **Contracts.** The contract that a reader reads from code holds no class of a port's data: it follows from the node's plan and from the hub of the port's format type ([D58](0058-behavior-follows-properties.md)).
 - **Amends.** [D63](0063-python-node-sdk.md) and [D66](0066-python-node-interface.md): eager code takes and returns `ArrowStream` for every input and output, and the runtime converts into no library's classes. [D69](0069-format-types-and-their-implementations.md): a type with a hub gives eager code its data in the hub's form, and item forms serve code that needs files. [D77](0077-sdk-dependencies.md): no node code asks for its input as a pandas data frame.
 
@@ -47,7 +48,7 @@ What node code receives and returns, for each kind of code, and how the SDK and 
 - Dropping pandas index columns in the runtime. The runtime would interpret one library's metadata.
 - Reading eager code's outputs in the order of their fields. It allows outputs that depend on each other, but forbids feeding several outputs into segments that run at the same time ([D83](0083-streamed-boundaries.md)).
 - A port's class kept in contracts with fewer values. It would restate the plan and the hub, and could contradict them.
-- Recognizing the protocol from `sdk.formats` as well. Node code would have two names for one thing.
+- Recognizing the protocol from `shadouf.sdk.formats` as well. Node code would have two names for one thing.
 
 ## Follow-ups
 

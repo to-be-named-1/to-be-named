@@ -6,7 +6,7 @@ managed:
   enabled: true
   override:
     - file_option: go_package_prefix
-      value: github.com/to-be-named-1/to-be-named/internal/gen
+      value: github.com/shadouf/shadouf/internal/gen
 plugins:
   - local: ["go", "tool", "protoc-gen-go"]
     out: internal/gen

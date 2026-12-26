@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 import common
 from common import Absent, Mode
-from sdk.nodes import Minimum, node
+from shadouf.sdk.nodes import Minimum, node
 
 type Many[T] = Sequence[T]
 Level: type = int

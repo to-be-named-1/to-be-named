@@ -1,9 +1,9 @@
 import sys
 
-import sdk.nodes
+import shadouf.sdk.nodes
 
 if sys.platform == "win32":
-    task = sdk.nodes.node
+    task = shadouf.sdk.nodes.node
 else:
     task = lambda function: function
 

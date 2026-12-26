@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from typing import Annotated
 
-from sdk.nodes import ArrowStream, Title, node
+from shadouf.sdk.nodes import ArrowStream, Title, node
 
 
 def make() -> list[ArrowStream]:

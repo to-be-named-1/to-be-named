@@ -9,7 +9,7 @@ from datetime import timedelta
 from typing import TYPE_CHECKING, Annotated, Literal
 
 import ibis
-from sdk.nodes import ArrowStream, node
+from shadouf.sdk.nodes import ArrowStream, node
 
 if sys.version_info >= (3, 14):
     from datetime import date as InIf
@@ -61,7 +61,7 @@ if sys.platform == "win32":
     str = bytes
     Assigned: typing.Any = Literal["a"]
     type Alias = Literal["a"]
-    from sdk.nodes import Minimum, Plan
+    from shadouf.sdk.nodes import Minimum, Plan
     from dataclasses import dataclass as frozen_class
     from datetime import timedelta as Length
 

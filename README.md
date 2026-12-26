@@ -1,7 +1,6 @@
-# to-be-named
+# Shadouf
 
-A workflow orchestration platform for data engineering, data science and machine learning. The product is not
-named yet; the repository and organization names are placeholders.
+A workflow orchestration platform for data engineering, data science and machine learning.
 
 The architecture is recorded in [`docs/architecture/`](docs/architecture/workspace.dsl) and the IR specification in
 [`docs/ir/`](docs/ir/README.md); [`docs/README.md`](docs/README.md) describes both and their conventions, and the decisions behind the code

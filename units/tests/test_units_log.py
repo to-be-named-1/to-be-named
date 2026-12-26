@@ -6,7 +6,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from units import log
+from shadouf.units import log
 
 
 @pytest.fixture(autouse=True)
@@ -26,7 +26,7 @@ def lines(stream: io.StringIO) -> list[str]:
 def test_json_line_has_the_shared_keys_first() -> None:
     out = io.StringIO()
     log.configure(attrs={"attempt_id": "a1"}, stream=out)
-    logging.getLogger("units.run").info("node %s done", "filter", extra={"rows": 3})
+    logging.getLogger("shadouf.units.run").info("node %s done", "filter", extra={"rows": 3})
 
     (line,) = lines(out)
     assert line.startswith('{"time":"')
@@ -34,7 +34,13 @@ def test_json_line_has_the_shared_keys_first() -> None:
     record = json.loads(line)
     assert list(record)[:3] == ["time", "level", "msg"]
     del record["time"]
-    assert record == {"level": "INFO", "msg": "node filter done", "attempt_id": "a1", "logger": "units.run", "rows": 3}
+    assert record == {
+        "level": "INFO",
+        "msg": "node filter done",
+        "attempt_id": "a1",
+        "logger": "shadouf.units.run",
+        "rows": 3,
+    }
 
 
 @pytest.mark.parametrize(

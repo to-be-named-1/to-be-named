@@ -1,5 +1,5 @@
 # How the descriptions of a node and its parameters are taken from docstrings.
-from sdk.nodes import MemoryClass, node
+from shadouf.sdk.nodes import MemoryClass, node
 
 
 @node(version=1, memory_class=MemoryClass.FIXED)

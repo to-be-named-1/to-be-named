@@ -4,10 +4,11 @@ Guidance for coding agents and new contributors working in this repository.
 
 ## The project
 
-A workflow orchestration platform for data engineering, data science and machine learning: a visual canvas and a
-text form in git over one intermediate representation (IR), a Go control plane, and Python execution units that
-run in the customer's environment. The product is not named yet; `to-be-named`, `to-be-named-1` and the Python
-package names `units` and `sdk` are placeholders. Do not invent a product name.
+Shadouf, a workflow orchestration platform for data engineering, data science and machine learning: a visual canvas
+and a text form in git over one intermediate representation (IR), a Go control plane, and Python execution units
+that run in the customer's environment. The repository is `shadouf/shadouf`, the Go module
+`github.com/shadouf/shadouf`, the CLI's command `shadouf`, and every Python package a module of the namespace
+`shadouf`, such as `shadouf.sdk`.
 
 ## Where the truth lives
 
@@ -33,9 +34,9 @@ package names `units` and `sdk` are placeholders. Do not invent a product name.
 | `ir/` | IR schema in `ir/schema/`, published as a Go and a Python package; the reader of Python node code in `ir/reader/`; their conformance corpus | Shared |
 | `units/` | Unit runtime and the units it runs | Data |
 | `sdk/` | Python SDK: interfaces node code follows, derivation and execution of plans, generation of node-type documents and IR | Data |
-| `nodes/` | Node types the platform publishes, reaching the runtime only through `sdk` | Data |
-| `connectors/` | Connectors to storage kinds, for managed and external data, that the platform publishes, reaching the runtime only through `sdk` | Data |
-| `implementations/` | Format implementations the platform publishes, reaching the runtime only through `sdk` | Data |
+| `nodes/` | Node types the platform publishes, reaching the runtime only through `shadouf.sdk` | Data |
+| `connectors/` | Connectors to storage kinds, for managed and external data, that the platform publishes, reaching the runtime only through `shadouf.sdk` | Data |
+| `implementations/` | Format implementations the platform publishes, reaching the runtime only through `shadouf.sdk` | Data |
 | `webapp/` | Web application | Frontend |
 | `tools/` | Scripts behind the documentation, IR and CI checks | Shared |
 | `docs/` | Architecture record and IR specification | Design |
@@ -73,12 +74,14 @@ push trigger either: a second run on the same commit reports checks of the same 
 - **Go.** One module at the root. Packages follow bounded contexts; never import another container's
   `internal/`. Tests use the standard library and go-cmp; the IR reader's tests are driven by the conformance
   corpus. Formatting and lint come from `.golangci.yml`.
-- **Python.** A uv workspace (`units`, `sdk`, `nodes`, `connectors`, `implementations`, `ir/schema`, `ir/reader`), Python 3.14,
-  src layout. ruff
-  for lint and format, pyright for types, pytest for tests. Give test files unique names across packages. Node
-  code reaches the runtime only through the interfaces in `sdk`, built-in node types included; `units`, `nodes`,
-  `connectors` and `implementations` never import one another, `sdk` imports none of them, and only `sdk` imports
-  `ir.schema` and `ir.reader`, which import none of the others.
+- **Python.** A uv workspace (`units`, `sdk`, `nodes`, `connectors`, `implementations`, `ir/schema`, `ir/reader`),
+  Python 3.14, src layout: each member's package is a module of the namespace `shadouf`, under `src/shadouf/`, and
+  no member has an `__init__.py` in `shadouf/` or `shadouf/ir/`, which would hide the other members. ruff for lint
+  and format, pyright for types, pytest for tests. Give test files unique names across packages. Node code reaches
+  the runtime only through the interfaces in `shadouf.sdk`, built-in node types included; `shadouf.units`,
+  `shadouf.nodes`, `shadouf.connectors` and `shadouf.implementations` never import one another, `shadouf.sdk`
+  imports none of them, and only `shadouf.sdk` imports `shadouf.ir.schema` and `shadouf.ir.reader`, which import
+  none of the others.
 - **TypeScript.** Node 26, pnpm, React, Vite, TypeScript, Vitest and Biome, in `webapp/`. Biome lints and
   formats (`pnpm --dir webapp format` applies its fixes), `tsc` checks types and Vitest runs the tests in jsdom.
 - **Comments only where needed.** Add a comment only when something is non-obvious: a reason the code cannot

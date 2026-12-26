@@ -1,5 +1,5 @@
 try:
-    from sdk.nodes import *
+    from shadouf.sdk.nodes import *
 except ImportError:
     pass
 

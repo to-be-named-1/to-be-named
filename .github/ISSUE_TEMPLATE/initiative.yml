@@ -1,7 +1,7 @@
 name: Initiative
 description: A milestone's goal, closed by an end-to-end demo.
 type: Initiative
-projects: ["to-be-named-1/1"]
+projects: ["shadouf/1"]
 body:
   - type: textarea
     id: demo

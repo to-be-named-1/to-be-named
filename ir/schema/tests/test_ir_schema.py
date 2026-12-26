@@ -1,6 +1,6 @@
 import pytest
 
-from ir.schema import schema
+from shadouf.ir.schema import schema
 
 
 def test_reads_a_schema_of_an_ir_version() -> None:

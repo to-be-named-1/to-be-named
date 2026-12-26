@@ -17,6 +17,7 @@ Amended by [70. Connectors and storage kinds](0070-connectors-and-storage-kinds.
 Amended by [77. SDK dependencies](0077-sdk-dependencies.md)
 Amended by [80. Forms of node code](0080-forms-of-node-code.md)
 Amended by [97. Reading through open](0097-reading-through-open.md)
+Amended by [99. The product's name and the names derived from it](0099-the-products-name-and-the-names-derived-from-it.md)
 
 ## Context
 
@@ -59,4 +60,3 @@ The interface that Python node code follows, how node-type documents are produce
 - How expressions name the size measures of outputs, with the expression environment (design agenda).
 - How a connector is referenced and loaded, with plugin identity and distribution ([S26]({workspace}/documentation#7.25)) and the plugin documents ([D18](0018-format-types-plugin-implementations-and-bindings.md)).
 - What gives a format implementation a new version, and which image it ships in: datasets stay on the implementation version they are bound to until upgraded ([D18](0018-format-types-plugin-implementations-and-bindings.md)), so an image shared with other plugins would release new implementation versions for changes that are not theirs.
-- The names of the packages, with the product's name ([D60](0060-code-layout-and-tooling.md)).

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	base "github.com/to-be-named-1/to-be-named/internal/config"
+	base "github.com/shadouf/shadouf/internal/config"
 )
 
 func TestNames(t *testing.T) {

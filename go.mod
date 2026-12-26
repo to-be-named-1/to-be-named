@@ -1,4 +1,4 @@
-module github.com/to-be-named-1/to-be-named
+module github.com/shadouf/shadouf
 
 go 1.27
 

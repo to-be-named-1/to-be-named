@@ -1,22 +1,25 @@
 [project]
-name = "connectors"
+name = "shadouf-connectors"
 version = "0.0.0"
 description = "The connectors to storage kinds that the platform publishes."
 requires-python = ">=3.14"
-dependencies = ["sdk"]
+dependencies = ["shadouf-sdk"]
 
 [tool.uv.sources]
-sdk = { workspace = true }
+shadouf-sdk = { workspace = true }
+
+[tool.uv.build-backend]
+module-name = "shadouf.connectors"
 
 [tool.ruff]
 extend = "../pyproject.toml"
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
-"ir.schema".msg = "connectors never imports ir.schema: it reaches the IR schema only through the sdk."
-"ir.reader".msg = "connectors never imports ir.reader: it reaches the reader only through the sdk."
-"units".msg = "connectors never imports units: plugins reach the runtime only through the sdk."
-"nodes".msg = "connectors never imports nodes: each kind of plugin depends only on the sdk."
-"implementations".msg = "connectors never imports implementations: each kind of plugin depends only on the sdk."
+"shadouf.ir.schema".msg = "shadouf.connectors never imports shadouf.ir.schema: it reaches the IR schema only through the sdk."
+"shadouf.ir.reader".msg = "shadouf.connectors never imports shadouf.ir.reader: it reaches the reader only through the sdk."
+"shadouf.units".msg = "shadouf.connectors never imports shadouf.units: plugins reach the runtime only through the sdk."
+"shadouf.nodes".msg = "shadouf.connectors never imports shadouf.nodes: each kind of plugin depends only on the sdk."
+"shadouf.implementations".msg = "shadouf.connectors never imports shadouf.implementations: each kind of plugin depends only on the sdk."
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14"]

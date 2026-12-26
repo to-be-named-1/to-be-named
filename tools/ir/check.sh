@@ -26,7 +26,7 @@ causes() {
 }
 
 failures=0
-for schema_dir in "$IR"/schema/src/ir/schema/v*/; do
+for schema_dir in "$IR"/schema/src/shadouf/ir/schema/v*/; do
 	version=$(basename "$schema_dir")
 	document="$schema_dir/document.schema.json"
 	corpus="$IR/conformance/$version"

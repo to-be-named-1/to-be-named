@@ -1,7 +1,7 @@
 export function App() {
   return (
     <main>
-      <h1>to-be-named</h1>
+      <h1>Shadouf</h1>
     </main>
   );
 }
