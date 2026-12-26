@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package tobenamed.agent.v1alpha1;
+package shadouf.agent.v1alpha1;
 
 // Identifies an attempt in every message about it.
 message AttemptRef {

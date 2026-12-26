@@ -8,7 +8,7 @@
       "sequence": "4",
       "checkpoint": "1",
       "request": {
-        "type": "tobenamed.unit.v1alpha1.CommitRequest",
+        "type": "shadouf.unit.v1alpha1.CommitRequest",
         "major": 1,
         "data": "PD0+P0BBQkNERUZHSElKS0xNTk9QUVJT"
       }

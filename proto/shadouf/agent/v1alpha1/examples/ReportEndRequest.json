@@ -16,7 +16,7 @@
         "run": "301.500s"
       },
       "resultsInline": {
-        "type": "tobenamed.unit.v1alpha1.UnitResults",
+        "type": "shadouf.unit.v1alpha1.UnitResults",
         "major": 1,
         "data": "WltcXV5fYGFiY2RlZmdoaQ=="
       }

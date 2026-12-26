@@ -1,8 +1,8 @@
 syntax = "proto3";
 
-package tobenamed.agent.v1alpha1;
+package shadouf.agent.v1alpha1;
 
-import "tobenamed/agent/v1alpha1/attempt.proto";
+import "shadouf/agent/v1alpha1/attempt.proto";
 
 // Work offered to one replica, which claims it or lets the offer time out, after which it is offered to the next
 // replica.

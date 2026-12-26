@@ -9,7 +9,7 @@
     "tokenHash": "CgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCk="
   },
   "execution": {
-    "type": "tobenamed.unit.v1alpha1.ExecutionSpec",
+    "type": "shadouf.unit.v1alpha1.ExecutionSpec",
     "major": 1,
     "data": "MjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJ"
   }

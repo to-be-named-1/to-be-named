@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        (unknown)
-// source: tobenamed/agent/v1alpha1/enrollment.proto
+// source: shadouf/agent/v1alpha1/enrollment.proto
 
 package agentv1alpha1
 
@@ -57,11 +57,11 @@ func (x BackendType) String() string {
 }
 
 func (BackendType) Descriptor() protoreflect.EnumDescriptor {
-	return file_tobenamed_agent_v1alpha1_enrollment_proto_enumTypes[0].Descriptor()
+	return file_shadouf_agent_v1alpha1_enrollment_proto_enumTypes[0].Descriptor()
 }
 
 func (BackendType) Type() protoreflect.EnumType {
-	return &file_tobenamed_agent_v1alpha1_enrollment_proto_enumTypes[0]
+	return &file_shadouf_agent_v1alpha1_enrollment_proto_enumTypes[0]
 }
 
 func (x BackendType) Number() protoreflect.EnumNumber {
@@ -70,7 +70,7 @@ func (x BackendType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use BackendType.Descriptor instead.
 func (BackendType) EnumDescriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{0}
+	return file_shadouf_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{0}
 }
 
 // Processor architectures.
@@ -107,11 +107,11 @@ func (x Architecture) String() string {
 }
 
 func (Architecture) Descriptor() protoreflect.EnumDescriptor {
-	return file_tobenamed_agent_v1alpha1_enrollment_proto_enumTypes[1].Descriptor()
+	return file_shadouf_agent_v1alpha1_enrollment_proto_enumTypes[1].Descriptor()
 }
 
 func (Architecture) Type() protoreflect.EnumType {
-	return &file_tobenamed_agent_v1alpha1_enrollment_proto_enumTypes[1]
+	return &file_shadouf_agent_v1alpha1_enrollment_proto_enumTypes[1]
 }
 
 func (x Architecture) Number() protoreflect.EnumNumber {
@@ -120,7 +120,7 @@ func (x Architecture) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Architecture.Descriptor instead.
 func (Architecture) EnumDescriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{1}
+	return file_shadouf_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{1}
 }
 
 type EnrollRequest struct {
@@ -135,7 +135,7 @@ type EnrollRequest struct {
 
 func (x *EnrollRequest) Reset() {
 	*x = EnrollRequest{}
-	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[0]
+	mi := &file_shadouf_agent_v1alpha1_enrollment_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -147,7 +147,7 @@ func (x *EnrollRequest) String() string {
 func (*EnrollRequest) ProtoMessage() {}
 
 func (x *EnrollRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[0]
+	mi := &file_shadouf_agent_v1alpha1_enrollment_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -160,7 +160,7 @@ func (x *EnrollRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnrollRequest.ProtoReflect.Descriptor instead.
 func (*EnrollRequest) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{0}
+	return file_shadouf_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *EnrollRequest) GetTokenId() string {
@@ -189,7 +189,7 @@ type EnrollResponse struct {
 
 func (x *EnrollResponse) Reset() {
 	*x = EnrollResponse{}
-	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[1]
+	mi := &file_shadouf_agent_v1alpha1_enrollment_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -201,7 +201,7 @@ func (x *EnrollResponse) String() string {
 func (*EnrollResponse) ProtoMessage() {}
 
 func (x *EnrollResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[1]
+	mi := &file_shadouf_agent_v1alpha1_enrollment_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -214,7 +214,7 @@ func (x *EnrollResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnrollResponse.ProtoReflect.Descriptor instead.
 func (*EnrollResponse) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{1}
+	return file_shadouf_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *EnrollResponse) GetEnrollmentId() string {
@@ -242,7 +242,7 @@ type RegisterReplicaRequest struct {
 	// plane is refused.
 	ReplicaPublicKey []byte `protobuf:"bytes,3,opt,name=replica_public_key,json=replicaPublicKey,proto3" json:"replica_public_key,omitempty"`
 	// Proof of possession of the replica key: the Ed25519 signature, by the replica key, over the bytes of
-	// "tobenamed.agent.v1alpha1.RegisterReplica", enrollment_id, replica_id and replica_public_key, each preceded
+	// "shadouf.agent.v1alpha1.RegisterReplica", enrollment_id, replica_id and replica_public_key, each preceded
 	// by its length as a 4-byte big-endian integer.
 	ReplicaKeyProof []byte `protobuf:"bytes,4,opt,name=replica_key_proof,json=replicaKeyProof,proto3" json:"replica_key_proof,omitempty"`
 	// The protocol majors the replica supports.
@@ -257,7 +257,7 @@ type RegisterReplicaRequest struct {
 
 func (x *RegisterReplicaRequest) Reset() {
 	*x = RegisterReplicaRequest{}
-	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[2]
+	mi := &file_shadouf_agent_v1alpha1_enrollment_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -269,7 +269,7 @@ func (x *RegisterReplicaRequest) String() string {
 func (*RegisterReplicaRequest) ProtoMessage() {}
 
 func (x *RegisterReplicaRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[2]
+	mi := &file_shadouf_agent_v1alpha1_enrollment_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -282,7 +282,7 @@ func (x *RegisterReplicaRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterReplicaRequest.ProtoReflect.Descriptor instead.
 func (*RegisterReplicaRequest) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{2}
+	return file_shadouf_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *RegisterReplicaRequest) GetEnrollmentId() string {
@@ -351,7 +351,7 @@ type RegisterReplicaResponse struct {
 
 func (x *RegisterReplicaResponse) Reset() {
 	*x = RegisterReplicaResponse{}
-	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[3]
+	mi := &file_shadouf_agent_v1alpha1_enrollment_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -363,7 +363,7 @@ func (x *RegisterReplicaResponse) String() string {
 func (*RegisterReplicaResponse) ProtoMessage() {}
 
 func (x *RegisterReplicaResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[3]
+	mi := &file_shadouf_agent_v1alpha1_enrollment_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -376,7 +376,7 @@ func (x *RegisterReplicaResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterReplicaResponse.ProtoReflect.Descriptor instead.
 func (*RegisterReplicaResponse) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{3}
+	return file_shadouf_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *RegisterReplicaResponse) GetProtocolMajor() uint32 {
@@ -411,11 +411,11 @@ func (x *RegisterReplicaResponse) GetReplicaKeyLifetime() *durationpb.Duration {
 type Capabilities struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The backend the replica drives. It must match the pool's declaration.
-	BackendType BackendType `protobuf:"varint,1,opt,name=backend_type,json=backendType,proto3,enum=tobenamed.agent.v1alpha1.BackendType" json:"backend_type,omitempty"`
+	BackendType BackendType `protobuf:"varint,1,opt,name=backend_type,json=backendType,proto3,enum=shadouf.agent.v1alpha1.BackendType" json:"backend_type,omitempty"`
 	// The region the replica runs in. It must match the pool's declaration.
 	Region string `protobuf:"bytes,2,opt,name=region,proto3" json:"region,omitempty"`
 	// The processor architectures the backend can run.
-	Architectures []Architecture `protobuf:"varint,3,rep,packed,name=architectures,proto3,enum=tobenamed.agent.v1alpha1.Architecture" json:"architectures,omitempty"`
+	Architectures []Architecture `protobuf:"varint,3,rep,packed,name=architectures,proto3,enum=shadouf.agent.v1alpha1.Architecture" json:"architectures,omitempty"`
 	// The most memory a single unit may be granted, in bytes.
 	MaxUnitMemoryBytes int64 `protobuf:"varint,4,opt,name=max_unit_memory_bytes,json=maxUnitMemoryBytes,proto3" json:"max_unit_memory_bytes,omitempty"`
 	// The most ephemeral disk a single unit may be granted, in bytes.
@@ -430,7 +430,7 @@ type Capabilities struct {
 
 func (x *Capabilities) Reset() {
 	*x = Capabilities{}
-	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[4]
+	mi := &file_shadouf_agent_v1alpha1_enrollment_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -442,7 +442,7 @@ func (x *Capabilities) String() string {
 func (*Capabilities) ProtoMessage() {}
 
 func (x *Capabilities) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[4]
+	mi := &file_shadouf_agent_v1alpha1_enrollment_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -455,7 +455,7 @@ func (x *Capabilities) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Capabilities.ProtoReflect.Descriptor instead.
 func (*Capabilities) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{4}
+	return file_shadouf_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Capabilities) GetBackendType() BackendType {
@@ -513,7 +513,7 @@ type RootKeyRotation struct {
 	// The new root key: an Ed25519 public key, 32 bytes.
 	RootKey []byte `protobuf:"bytes,1,opt,name=root_key,json=rootKey,proto3" json:"root_key,omitempty"`
 	// The Ed25519 signature, by the previous root key, over the bytes of
-	// "tobenamed.agent.v1alpha1.RootKeyRotation" followed by root_key.
+	// "shadouf.agent.v1alpha1.RootKeyRotation" followed by root_key.
 	Signature     []byte `protobuf:"bytes,2,opt,name=signature,proto3" json:"signature,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -521,7 +521,7 @@ type RootKeyRotation struct {
 
 func (x *RootKeyRotation) Reset() {
 	*x = RootKeyRotation{}
-	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[5]
+	mi := &file_shadouf_agent_v1alpha1_enrollment_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -533,7 +533,7 @@ func (x *RootKeyRotation) String() string {
 func (*RootKeyRotation) ProtoMessage() {}
 
 func (x *RootKeyRotation) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[5]
+	mi := &file_shadouf_agent_v1alpha1_enrollment_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -546,7 +546,7 @@ func (x *RootKeyRotation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RootKeyRotation.ProtoReflect.Descriptor instead.
 func (*RootKeyRotation) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{5}
+	return file_shadouf_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *RootKeyRotation) GetRootKey() []byte {
@@ -577,7 +577,7 @@ type SupportedProtocolMajors struct {
 
 func (x *SupportedProtocolMajors) Reset() {
 	*x = SupportedProtocolMajors{}
-	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[6]
+	mi := &file_shadouf_agent_v1alpha1_enrollment_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -589,7 +589,7 @@ func (x *SupportedProtocolMajors) String() string {
 func (*SupportedProtocolMajors) ProtoMessage() {}
 
 func (x *SupportedProtocolMajors) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes[6]
+	mi := &file_shadouf_agent_v1alpha1_enrollment_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -602,7 +602,7 @@ func (x *SupportedProtocolMajors) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SupportedProtocolMajors.ProtoReflect.Descriptor instead.
 func (*SupportedProtocolMajors) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{6}
+	return file_shadouf_agent_v1alpha1_enrollment_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *SupportedProtocolMajors) GetMin() uint32 {
@@ -619,17 +619,17 @@ func (x *SupportedProtocolMajors) GetMax() uint32 {
 	return 0
 }
 
-var File_tobenamed_agent_v1alpha1_enrollment_proto protoreflect.FileDescriptor
+var File_shadouf_agent_v1alpha1_enrollment_proto protoreflect.FileDescriptor
 
-const file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc = "" +
+const file_shadouf_agent_v1alpha1_enrollment_proto_rawDesc = "" +
 	"\n" +
-	")tobenamed/agent/v1alpha1/enrollment.proto\x12\x18tobenamed.agent.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\"^\n" +
+	"'shadouf/agent/v1alpha1/enrollment.proto\x12\x16shadouf.agent.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\"^\n" +
 	"\rEnrollRequest\x12\x19\n" +
 	"\btoken_id\x18\x01 \x01(\tR\atokenId\x122\n" +
 	"\x15enrollment_public_key\x18\x02 \x01(\fR\x13enrollmentPublicKey\"j\n" +
 	"\x0eEnrollResponse\x12#\n" +
 	"\renrollment_id\x18\x01 \x01(\tR\fenrollmentId\x123\n" +
-	"\x16control_plane_root_key\x18\x02 \x01(\fR\x13controlPlaneRootKey\"\xc7\x02\n" +
+	"\x16control_plane_root_key\x18\x02 \x01(\fR\x13controlPlaneRootKey\"\xc5\x02\n" +
 	"\x16RegisterReplicaRequest\x12#\n" +
 	"\renrollment_id\x18\x01 \x01(\tR\fenrollmentId\x12\x1d\n" +
 	"\n" +
@@ -637,17 +637,17 @@ const file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc = "" +
 	"\x12replica_public_key\x18\x03 \x01(\fR\x10replicaPublicKey\x12*\n" +
 	"\x11replica_key_proof\x18\x04 \x01(\fR\x0freplicaKeyProof\x12'\n" +
 	"\x0fprotocol_majors\x18\x05 \x03(\rR\x0eprotocolMajors\x12\x1a\n" +
-	"\bfeatures\x18\x06 \x03(\tR\bfeatures\x12J\n" +
-	"\fcapabilities\x18\a \x01(\v2&.tobenamed.agent.v1alpha1.CapabilitiesR\fcapabilities\"\xa8\x02\n" +
+	"\bfeatures\x18\x06 \x03(\tR\bfeatures\x12H\n" +
+	"\fcapabilities\x18\a \x01(\v2$.shadouf.agent.v1alpha1.CapabilitiesR\fcapabilities\"\xa6\x02\n" +
 	"\x17RegisterReplicaResponse\x12%\n" +
-	"\x0eprotocol_major\x18\x01 \x01(\rR\rprotocolMajor\x12O\n" +
-	"\x0eroot_key_chain\x18\x02 \x03(\v2).tobenamed.agent.v1alpha1.RootKeyRotationR\frootKeyChain\x12H\n" +
+	"\x0eprotocol_major\x18\x01 \x01(\rR\rprotocolMajor\x12M\n" +
+	"\x0eroot_key_chain\x18\x02 \x03(\v2'.shadouf.agent.v1alpha1.RootKeyRotationR\frootKeyChain\x12H\n" +
 	"\x12heartbeat_interval\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\x11heartbeatInterval\x12K\n" +
-	"\x14replica_key_lifetime\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\x12replicaKeyLifetime\"\xee\x02\n" +
-	"\fCapabilities\x12H\n" +
-	"\fbackend_type\x18\x01 \x01(\x0e2%.tobenamed.agent.v1alpha1.BackendTypeR\vbackendType\x12\x16\n" +
-	"\x06region\x18\x02 \x01(\tR\x06region\x12L\n" +
-	"\rarchitectures\x18\x03 \x03(\x0e2&.tobenamed.agent.v1alpha1.ArchitectureR\rarchitectures\x121\n" +
+	"\x14replica_key_lifetime\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\x12replicaKeyLifetime\"\xea\x02\n" +
+	"\fCapabilities\x12F\n" +
+	"\fbackend_type\x18\x01 \x01(\x0e2#.shadouf.agent.v1alpha1.BackendTypeR\vbackendType\x12\x16\n" +
+	"\x06region\x18\x02 \x01(\tR\x06region\x12J\n" +
+	"\rarchitectures\x18\x03 \x03(\x0e2$.shadouf.agent.v1alpha1.ArchitectureR\rarchitectures\x121\n" +
 	"\x15max_unit_memory_bytes\x18\x04 \x01(\x03R\x12maxUnitMemoryBytes\x12@\n" +
 	"\x1dmax_unit_ephemeral_disk_bytes\x18\x05 \x01(\x03R\x19maxUnitEphemeralDiskBytes\x12\x14\n" +
 	"\x05build\x18\x06 \x01(\tR\x05build\x12#\n" +
@@ -665,49 +665,49 @@ const file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc = "" +
 	"\fArchitecture\x12\x1c\n" +
 	"\x18ARCHITECTURE_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12ARCHITECTURE_AMD64\x10\x01\x12\x16\n" +
-	"\x12ARCHITECTURE_ARM64\x10\x022\xe8\x01\n" +
-	"\x11EnrollmentService\x12[\n" +
-	"\x06Enroll\x12'.tobenamed.agent.v1alpha1.EnrollRequest\x1a(.tobenamed.agent.v1alpha1.EnrollResponse\x12v\n" +
-	"\x0fRegisterReplica\x120.tobenamed.agent.v1alpha1.RegisterReplicaRequest\x1a1.tobenamed.agent.v1alpha1.RegisterReplicaResponseB\x81\x02\n" +
-	"\x1ccom.tobenamed.agent.v1alpha1B\x0fEnrollmentProtoP\x01ZNgithub.com/shadouf/shadouf/internal/gen/tobenamed/agent/v1alpha1;agentv1alpha1\xa2\x02\x03TAX\xaa\x02\x18Tobenamed.Agent.V1alpha1\xca\x02\x18Tobenamed\\Agent\\V1alpha1\xe2\x02$Tobenamed\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x1aTobenamed::Agent::V1alpha1b\x06proto3"
+	"\x12ARCHITECTURE_ARM64\x10\x022\xe0\x01\n" +
+	"\x11EnrollmentService\x12W\n" +
+	"\x06Enroll\x12%.shadouf.agent.v1alpha1.EnrollRequest\x1a&.shadouf.agent.v1alpha1.EnrollResponse\x12r\n" +
+	"\x0fRegisterReplica\x12..shadouf.agent.v1alpha1.RegisterReplicaRequest\x1a/.shadouf.agent.v1alpha1.RegisterReplicaResponseB\xf5\x01\n" +
+	"\x1acom.shadouf.agent.v1alpha1B\x0fEnrollmentProtoP\x01ZLgithub.com/shadouf/shadouf/internal/gen/shadouf/agent/v1alpha1;agentv1alpha1\xa2\x02\x03SAX\xaa\x02\x16Shadouf.Agent.V1alpha1\xca\x02\x16Shadouf\\Agent\\V1alpha1\xe2\x02\"Shadouf\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x18Shadouf::Agent::V1alpha1b\x06proto3"
 
 var (
-	file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescOnce sync.Once
-	file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescData []byte
+	file_shadouf_agent_v1alpha1_enrollment_proto_rawDescOnce sync.Once
+	file_shadouf_agent_v1alpha1_enrollment_proto_rawDescData []byte
 )
 
-func file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescGZIP() []byte {
-	file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescOnce.Do(func() {
-		file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc)))
+func file_shadouf_agent_v1alpha1_enrollment_proto_rawDescGZIP() []byte {
+	file_shadouf_agent_v1alpha1_enrollment_proto_rawDescOnce.Do(func() {
+		file_shadouf_agent_v1alpha1_enrollment_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_shadouf_agent_v1alpha1_enrollment_proto_rawDesc), len(file_shadouf_agent_v1alpha1_enrollment_proto_rawDesc)))
 	})
-	return file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescData
+	return file_shadouf_agent_v1alpha1_enrollment_proto_rawDescData
 }
 
-var file_tobenamed_agent_v1alpha1_enrollment_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
-var file_tobenamed_agent_v1alpha1_enrollment_proto_goTypes = []any{
-	(BackendType)(0),                // 0: tobenamed.agent.v1alpha1.BackendType
-	(Architecture)(0),               // 1: tobenamed.agent.v1alpha1.Architecture
-	(*EnrollRequest)(nil),           // 2: tobenamed.agent.v1alpha1.EnrollRequest
-	(*EnrollResponse)(nil),          // 3: tobenamed.agent.v1alpha1.EnrollResponse
-	(*RegisterReplicaRequest)(nil),  // 4: tobenamed.agent.v1alpha1.RegisterReplicaRequest
-	(*RegisterReplicaResponse)(nil), // 5: tobenamed.agent.v1alpha1.RegisterReplicaResponse
-	(*Capabilities)(nil),            // 6: tobenamed.agent.v1alpha1.Capabilities
-	(*RootKeyRotation)(nil),         // 7: tobenamed.agent.v1alpha1.RootKeyRotation
-	(*SupportedProtocolMajors)(nil), // 8: tobenamed.agent.v1alpha1.SupportedProtocolMajors
+var file_shadouf_agent_v1alpha1_enrollment_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_shadouf_agent_v1alpha1_enrollment_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_shadouf_agent_v1alpha1_enrollment_proto_goTypes = []any{
+	(BackendType)(0),                // 0: shadouf.agent.v1alpha1.BackendType
+	(Architecture)(0),               // 1: shadouf.agent.v1alpha1.Architecture
+	(*EnrollRequest)(nil),           // 2: shadouf.agent.v1alpha1.EnrollRequest
+	(*EnrollResponse)(nil),          // 3: shadouf.agent.v1alpha1.EnrollResponse
+	(*RegisterReplicaRequest)(nil),  // 4: shadouf.agent.v1alpha1.RegisterReplicaRequest
+	(*RegisterReplicaResponse)(nil), // 5: shadouf.agent.v1alpha1.RegisterReplicaResponse
+	(*Capabilities)(nil),            // 6: shadouf.agent.v1alpha1.Capabilities
+	(*RootKeyRotation)(nil),         // 7: shadouf.agent.v1alpha1.RootKeyRotation
+	(*SupportedProtocolMajors)(nil), // 8: shadouf.agent.v1alpha1.SupportedProtocolMajors
 	(*durationpb.Duration)(nil),     // 9: google.protobuf.Duration
 }
-var file_tobenamed_agent_v1alpha1_enrollment_proto_depIdxs = []int32{
-	6, // 0: tobenamed.agent.v1alpha1.RegisterReplicaRequest.capabilities:type_name -> tobenamed.agent.v1alpha1.Capabilities
-	7, // 1: tobenamed.agent.v1alpha1.RegisterReplicaResponse.root_key_chain:type_name -> tobenamed.agent.v1alpha1.RootKeyRotation
-	9, // 2: tobenamed.agent.v1alpha1.RegisterReplicaResponse.heartbeat_interval:type_name -> google.protobuf.Duration
-	9, // 3: tobenamed.agent.v1alpha1.RegisterReplicaResponse.replica_key_lifetime:type_name -> google.protobuf.Duration
-	0, // 4: tobenamed.agent.v1alpha1.Capabilities.backend_type:type_name -> tobenamed.agent.v1alpha1.BackendType
-	1, // 5: tobenamed.agent.v1alpha1.Capabilities.architectures:type_name -> tobenamed.agent.v1alpha1.Architecture
-	2, // 6: tobenamed.agent.v1alpha1.EnrollmentService.Enroll:input_type -> tobenamed.agent.v1alpha1.EnrollRequest
-	4, // 7: tobenamed.agent.v1alpha1.EnrollmentService.RegisterReplica:input_type -> tobenamed.agent.v1alpha1.RegisterReplicaRequest
-	3, // 8: tobenamed.agent.v1alpha1.EnrollmentService.Enroll:output_type -> tobenamed.agent.v1alpha1.EnrollResponse
-	5, // 9: tobenamed.agent.v1alpha1.EnrollmentService.RegisterReplica:output_type -> tobenamed.agent.v1alpha1.RegisterReplicaResponse
+var file_shadouf_agent_v1alpha1_enrollment_proto_depIdxs = []int32{
+	6, // 0: shadouf.agent.v1alpha1.RegisterReplicaRequest.capabilities:type_name -> shadouf.agent.v1alpha1.Capabilities
+	7, // 1: shadouf.agent.v1alpha1.RegisterReplicaResponse.root_key_chain:type_name -> shadouf.agent.v1alpha1.RootKeyRotation
+	9, // 2: shadouf.agent.v1alpha1.RegisterReplicaResponse.heartbeat_interval:type_name -> google.protobuf.Duration
+	9, // 3: shadouf.agent.v1alpha1.RegisterReplicaResponse.replica_key_lifetime:type_name -> google.protobuf.Duration
+	0, // 4: shadouf.agent.v1alpha1.Capabilities.backend_type:type_name -> shadouf.agent.v1alpha1.BackendType
+	1, // 5: shadouf.agent.v1alpha1.Capabilities.architectures:type_name -> shadouf.agent.v1alpha1.Architecture
+	2, // 6: shadouf.agent.v1alpha1.EnrollmentService.Enroll:input_type -> shadouf.agent.v1alpha1.EnrollRequest
+	4, // 7: shadouf.agent.v1alpha1.EnrollmentService.RegisterReplica:input_type -> shadouf.agent.v1alpha1.RegisterReplicaRequest
+	3, // 8: shadouf.agent.v1alpha1.EnrollmentService.Enroll:output_type -> shadouf.agent.v1alpha1.EnrollResponse
+	5, // 9: shadouf.agent.v1alpha1.EnrollmentService.RegisterReplica:output_type -> shadouf.agent.v1alpha1.RegisterReplicaResponse
 	8, // [8:10] is the sub-list for method output_type
 	6, // [6:8] is the sub-list for method input_type
 	6, // [6:6] is the sub-list for extension type_name
@@ -715,27 +715,27 @@ var file_tobenamed_agent_v1alpha1_enrollment_proto_depIdxs = []int32{
 	0, // [0:6] is the sub-list for field type_name
 }
 
-func init() { file_tobenamed_agent_v1alpha1_enrollment_proto_init() }
-func file_tobenamed_agent_v1alpha1_enrollment_proto_init() {
-	if File_tobenamed_agent_v1alpha1_enrollment_proto != nil {
+func init() { file_shadouf_agent_v1alpha1_enrollment_proto_init() }
+func file_shadouf_agent_v1alpha1_enrollment_proto_init() {
+	if File_shadouf_agent_v1alpha1_enrollment_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_shadouf_agent_v1alpha1_enrollment_proto_rawDesc), len(file_shadouf_agent_v1alpha1_enrollment_proto_rawDesc)),
 			NumEnums:      2,
 			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_tobenamed_agent_v1alpha1_enrollment_proto_goTypes,
-		DependencyIndexes: file_tobenamed_agent_v1alpha1_enrollment_proto_depIdxs,
-		EnumInfos:         file_tobenamed_agent_v1alpha1_enrollment_proto_enumTypes,
-		MessageInfos:      file_tobenamed_agent_v1alpha1_enrollment_proto_msgTypes,
+		GoTypes:           file_shadouf_agent_v1alpha1_enrollment_proto_goTypes,
+		DependencyIndexes: file_shadouf_agent_v1alpha1_enrollment_proto_depIdxs,
+		EnumInfos:         file_shadouf_agent_v1alpha1_enrollment_proto_enumTypes,
+		MessageInfos:      file_shadouf_agent_v1alpha1_enrollment_proto_msgTypes,
 	}.Build()
-	File_tobenamed_agent_v1alpha1_enrollment_proto = out.File
-	file_tobenamed_agent_v1alpha1_enrollment_proto_goTypes = nil
-	file_tobenamed_agent_v1alpha1_enrollment_proto_depIdxs = nil
+	File_shadouf_agent_v1alpha1_enrollment_proto = out.File
+	file_shadouf_agent_v1alpha1_enrollment_proto_goTypes = nil
+	file_shadouf_agent_v1alpha1_enrollment_proto_depIdxs = nil
 }

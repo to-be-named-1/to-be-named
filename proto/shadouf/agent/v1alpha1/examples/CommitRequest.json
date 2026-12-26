@@ -7,7 +7,7 @@
       },
       "commitUnit": "out_0",
       "request": {
-        "type": "tobenamed.unit.v1alpha1.CommitRequest",
+        "type": "shadouf.unit.v1alpha1.CommitRequest",
         "major": 1,
         "data": "RkdISUpLTE1OT1BRUlNUVVZXWFlaW1xd"
       }
@@ -19,7 +19,7 @@
       },
       "commitUnit": "out_1",
       "request": {
-        "type": "tobenamed.unit.v1alpha1.CommitRequest",
+        "type": "shadouf.unit.v1alpha1.CommitRequest",
         "major": 1,
         "data": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcY"
       }

@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        (unknown)
-// source: tobenamed/agent/v1alpha1/work.proto
+// source: shadouf/agent/v1alpha1/work.proto
 
 package agentv1alpha1
 
@@ -64,11 +64,11 @@ func (x StopReason) String() string {
 }
 
 func (StopReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_tobenamed_agent_v1alpha1_work_proto_enumTypes[0].Descriptor()
+	return file_shadouf_agent_v1alpha1_work_proto_enumTypes[0].Descriptor()
 }
 
 func (StopReason) Type() protoreflect.EnumType {
-	return &file_tobenamed_agent_v1alpha1_work_proto_enumTypes[0]
+	return &file_shadouf_agent_v1alpha1_work_proto_enumTypes[0]
 }
 
 func (x StopReason) Number() protoreflect.EnumNumber {
@@ -77,7 +77,7 @@ func (x StopReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use StopReason.Descriptor instead.
 func (StopReason) EnumDescriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_work_proto_rawDescGZIP(), []int{0}
+	return file_shadouf_agent_v1alpha1_work_proto_rawDescGZIP(), []int{0}
 }
 
 // Work offered to one replica, which claims it or lets the offer time out, after which it is offered to the next
@@ -96,7 +96,7 @@ type Offer struct {
 
 func (x *Offer) Reset() {
 	*x = Offer{}
-	mi := &file_tobenamed_agent_v1alpha1_work_proto_msgTypes[0]
+	mi := &file_shadouf_agent_v1alpha1_work_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -108,7 +108,7 @@ func (x *Offer) String() string {
 func (*Offer) ProtoMessage() {}
 
 func (x *Offer) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_work_proto_msgTypes[0]
+	mi := &file_shadouf_agent_v1alpha1_work_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -121,7 +121,7 @@ func (x *Offer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Offer.ProtoReflect.Descriptor instead.
 func (*Offer) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_work_proto_rawDescGZIP(), []int{0}
+	return file_shadouf_agent_v1alpha1_work_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *Offer) GetHolder() *LeaseHolder {
@@ -149,14 +149,14 @@ func (x *Offer) GetRequiredFeatures() []string {
 type Stop struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Holder        *LeaseHolder           `protobuf:"bytes,1,opt,name=holder,proto3" json:"holder,omitempty"`
-	Reason        StopReason             `protobuf:"varint,2,opt,name=reason,proto3,enum=tobenamed.agent.v1alpha1.StopReason" json:"reason,omitempty"`
+	Reason        StopReason             `protobuf:"varint,2,opt,name=reason,proto3,enum=shadouf.agent.v1alpha1.StopReason" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Stop) Reset() {
 	*x = Stop{}
-	mi := &file_tobenamed_agent_v1alpha1_work_proto_msgTypes[1]
+	mi := &file_shadouf_agent_v1alpha1_work_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -168,7 +168,7 @@ func (x *Stop) String() string {
 func (*Stop) ProtoMessage() {}
 
 func (x *Stop) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_work_proto_msgTypes[1]
+	mi := &file_shadouf_agent_v1alpha1_work_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -181,7 +181,7 @@ func (x *Stop) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Stop.ProtoReflect.Descriptor instead.
 func (*Stop) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_work_proto_rawDescGZIP(), []int{1}
+	return file_shadouf_agent_v1alpha1_work_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *Stop) GetHolder() *LeaseHolder {
@@ -208,7 +208,7 @@ type Drain struct {
 
 func (x *Drain) Reset() {
 	*x = Drain{}
-	mi := &file_tobenamed_agent_v1alpha1_work_proto_msgTypes[2]
+	mi := &file_shadouf_agent_v1alpha1_work_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -220,7 +220,7 @@ func (x *Drain) String() string {
 func (*Drain) ProtoMessage() {}
 
 func (x *Drain) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_work_proto_msgTypes[2]
+	mi := &file_shadouf_agent_v1alpha1_work_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -233,21 +233,21 @@ func (x *Drain) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Drain.ProtoReflect.Descriptor instead.
 func (*Drain) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_work_proto_rawDescGZIP(), []int{2}
+	return file_shadouf_agent_v1alpha1_work_proto_rawDescGZIP(), []int{2}
 }
 
-var File_tobenamed_agent_v1alpha1_work_proto protoreflect.FileDescriptor
+var File_shadouf_agent_v1alpha1_work_proto protoreflect.FileDescriptor
 
-const file_tobenamed_agent_v1alpha1_work_proto_rawDesc = "" +
+const file_shadouf_agent_v1alpha1_work_proto_rawDesc = "" +
 	"\n" +
-	"#tobenamed/agent/v1alpha1/work.proto\x12\x18tobenamed.agent.v1alpha1\x1a&tobenamed/agent/v1alpha1/attempt.proto\"\xb3\x01\n" +
-	"\x05Offer\x12=\n" +
-	"\x06holder\x18\x01 \x01(\v2%.tobenamed.agent.v1alpha1.LeaseHolderR\x06holder\x12>\n" +
-	"\asession\x18\x02 \x01(\v2$.tobenamed.agent.v1alpha1.SessionRefR\asession\x12+\n" +
-	"\x11required_features\x18\x03 \x03(\tR\x10requiredFeatures\"\x83\x01\n" +
-	"\x04Stop\x12=\n" +
-	"\x06holder\x18\x01 \x01(\v2%.tobenamed.agent.v1alpha1.LeaseHolderR\x06holder\x12<\n" +
-	"\x06reason\x18\x02 \x01(\x0e2$.tobenamed.agent.v1alpha1.StopReasonR\x06reason\"\a\n" +
+	"!shadouf/agent/v1alpha1/work.proto\x12\x16shadouf.agent.v1alpha1\x1a$shadouf/agent/v1alpha1/attempt.proto\"\xaf\x01\n" +
+	"\x05Offer\x12;\n" +
+	"\x06holder\x18\x01 \x01(\v2#.shadouf.agent.v1alpha1.LeaseHolderR\x06holder\x12<\n" +
+	"\asession\x18\x02 \x01(\v2\".shadouf.agent.v1alpha1.SessionRefR\asession\x12+\n" +
+	"\x11required_features\x18\x03 \x03(\tR\x10requiredFeatures\"\x7f\n" +
+	"\x04Stop\x12;\n" +
+	"\x06holder\x18\x01 \x01(\v2#.shadouf.agent.v1alpha1.LeaseHolderR\x06holder\x12:\n" +
+	"\x06reason\x18\x02 \x01(\x0e2\".shadouf.agent.v1alpha1.StopReasonR\x06reason\"\a\n" +
 	"\x05Drain*\x8c\x01\n" +
 	"\n" +
 	"StopReason\x12\x1b\n" +
@@ -255,36 +255,36 @@ const file_tobenamed_agent_v1alpha1_work_proto_rawDesc = "" +
 	"\x14STOP_REASON_CANCELED\x10\x01\x12\x19\n" +
 	"\x15STOP_REASON_PREEMPTED\x10\x02\x12\x16\n" +
 	"\x12STOP_REASON_FENCED\x10\x03\x12\x14\n" +
-	"\x10STOP_REASON_LOST\x10\x04B\xfb\x01\n" +
-	"\x1ccom.tobenamed.agent.v1alpha1B\tWorkProtoP\x01ZNgithub.com/shadouf/shadouf/internal/gen/tobenamed/agent/v1alpha1;agentv1alpha1\xa2\x02\x03TAX\xaa\x02\x18Tobenamed.Agent.V1alpha1\xca\x02\x18Tobenamed\\Agent\\V1alpha1\xe2\x02$Tobenamed\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x1aTobenamed::Agent::V1alpha1b\x06proto3"
+	"\x10STOP_REASON_LOST\x10\x04B\xef\x01\n" +
+	"\x1acom.shadouf.agent.v1alpha1B\tWorkProtoP\x01ZLgithub.com/shadouf/shadouf/internal/gen/shadouf/agent/v1alpha1;agentv1alpha1\xa2\x02\x03SAX\xaa\x02\x16Shadouf.Agent.V1alpha1\xca\x02\x16Shadouf\\Agent\\V1alpha1\xe2\x02\"Shadouf\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x18Shadouf::Agent::V1alpha1b\x06proto3"
 
 var (
-	file_tobenamed_agent_v1alpha1_work_proto_rawDescOnce sync.Once
-	file_tobenamed_agent_v1alpha1_work_proto_rawDescData []byte
+	file_shadouf_agent_v1alpha1_work_proto_rawDescOnce sync.Once
+	file_shadouf_agent_v1alpha1_work_proto_rawDescData []byte
 )
 
-func file_tobenamed_agent_v1alpha1_work_proto_rawDescGZIP() []byte {
-	file_tobenamed_agent_v1alpha1_work_proto_rawDescOnce.Do(func() {
-		file_tobenamed_agent_v1alpha1_work_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_work_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_work_proto_rawDesc)))
+func file_shadouf_agent_v1alpha1_work_proto_rawDescGZIP() []byte {
+	file_shadouf_agent_v1alpha1_work_proto_rawDescOnce.Do(func() {
+		file_shadouf_agent_v1alpha1_work_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_shadouf_agent_v1alpha1_work_proto_rawDesc), len(file_shadouf_agent_v1alpha1_work_proto_rawDesc)))
 	})
-	return file_tobenamed_agent_v1alpha1_work_proto_rawDescData
+	return file_shadouf_agent_v1alpha1_work_proto_rawDescData
 }
 
-var file_tobenamed_agent_v1alpha1_work_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_tobenamed_agent_v1alpha1_work_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
-var file_tobenamed_agent_v1alpha1_work_proto_goTypes = []any{
-	(StopReason)(0),     // 0: tobenamed.agent.v1alpha1.StopReason
-	(*Offer)(nil),       // 1: tobenamed.agent.v1alpha1.Offer
-	(*Stop)(nil),        // 2: tobenamed.agent.v1alpha1.Stop
-	(*Drain)(nil),       // 3: tobenamed.agent.v1alpha1.Drain
-	(*LeaseHolder)(nil), // 4: tobenamed.agent.v1alpha1.LeaseHolder
-	(*SessionRef)(nil),  // 5: tobenamed.agent.v1alpha1.SessionRef
+var file_shadouf_agent_v1alpha1_work_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_shadouf_agent_v1alpha1_work_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_shadouf_agent_v1alpha1_work_proto_goTypes = []any{
+	(StopReason)(0),     // 0: shadouf.agent.v1alpha1.StopReason
+	(*Offer)(nil),       // 1: shadouf.agent.v1alpha1.Offer
+	(*Stop)(nil),        // 2: shadouf.agent.v1alpha1.Stop
+	(*Drain)(nil),       // 3: shadouf.agent.v1alpha1.Drain
+	(*LeaseHolder)(nil), // 4: shadouf.agent.v1alpha1.LeaseHolder
+	(*SessionRef)(nil),  // 5: shadouf.agent.v1alpha1.SessionRef
 }
-var file_tobenamed_agent_v1alpha1_work_proto_depIdxs = []int32{
-	4, // 0: tobenamed.agent.v1alpha1.Offer.holder:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
-	5, // 1: tobenamed.agent.v1alpha1.Offer.session:type_name -> tobenamed.agent.v1alpha1.SessionRef
-	4, // 2: tobenamed.agent.v1alpha1.Stop.holder:type_name -> tobenamed.agent.v1alpha1.LeaseHolder
-	0, // 3: tobenamed.agent.v1alpha1.Stop.reason:type_name -> tobenamed.agent.v1alpha1.StopReason
+var file_shadouf_agent_v1alpha1_work_proto_depIdxs = []int32{
+	4, // 0: shadouf.agent.v1alpha1.Offer.holder:type_name -> shadouf.agent.v1alpha1.LeaseHolder
+	5, // 1: shadouf.agent.v1alpha1.Offer.session:type_name -> shadouf.agent.v1alpha1.SessionRef
+	4, // 2: shadouf.agent.v1alpha1.Stop.holder:type_name -> shadouf.agent.v1alpha1.LeaseHolder
+	0, // 3: shadouf.agent.v1alpha1.Stop.reason:type_name -> shadouf.agent.v1alpha1.StopReason
 	4, // [4:4] is the sub-list for method output_type
 	4, // [4:4] is the sub-list for method input_type
 	4, // [4:4] is the sub-list for extension type_name
@@ -292,28 +292,28 @@ var file_tobenamed_agent_v1alpha1_work_proto_depIdxs = []int32{
 	0, // [0:4] is the sub-list for field type_name
 }
 
-func init() { file_tobenamed_agent_v1alpha1_work_proto_init() }
-func file_tobenamed_agent_v1alpha1_work_proto_init() {
-	if File_tobenamed_agent_v1alpha1_work_proto != nil {
+func init() { file_shadouf_agent_v1alpha1_work_proto_init() }
+func file_shadouf_agent_v1alpha1_work_proto_init() {
+	if File_shadouf_agent_v1alpha1_work_proto != nil {
 		return
 	}
-	file_tobenamed_agent_v1alpha1_attempt_proto_init()
+	file_shadouf_agent_v1alpha1_attempt_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_work_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_work_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_shadouf_agent_v1alpha1_work_proto_rawDesc), len(file_shadouf_agent_v1alpha1_work_proto_rawDesc)),
 			NumEnums:      1,
 			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
-		GoTypes:           file_tobenamed_agent_v1alpha1_work_proto_goTypes,
-		DependencyIndexes: file_tobenamed_agent_v1alpha1_work_proto_depIdxs,
-		EnumInfos:         file_tobenamed_agent_v1alpha1_work_proto_enumTypes,
-		MessageInfos:      file_tobenamed_agent_v1alpha1_work_proto_msgTypes,
+		GoTypes:           file_shadouf_agent_v1alpha1_work_proto_goTypes,
+		DependencyIndexes: file_shadouf_agent_v1alpha1_work_proto_depIdxs,
+		EnumInfos:         file_shadouf_agent_v1alpha1_work_proto_enumTypes,
+		MessageInfos:      file_shadouf_agent_v1alpha1_work_proto_msgTypes,
 	}.Build()
-	File_tobenamed_agent_v1alpha1_work_proto = out.File
-	file_tobenamed_agent_v1alpha1_work_proto_goTypes = nil
-	file_tobenamed_agent_v1alpha1_work_proto_depIdxs = nil
+	File_shadouf_agent_v1alpha1_work_proto = out.File
+	file_shadouf_agent_v1alpha1_work_proto_goTypes = nil
+	file_shadouf_agent_v1alpha1_work_proto_depIdxs = nil
 }

@@ -1,9 +1,9 @@
 syntax = "proto3";
 
-package tobenamed.agent.v1alpha1;
+package shadouf.agent.v1alpha1;
 
 import "google/protobuf/duration.proto";
-import "tobenamed/agent/v1alpha1/attempt.proto";
+import "shadouf/agent/v1alpha1/attempt.proto";
 
 // The launch part of a unit specification, read by the agent: what it needs to start the unit's container or
 // to run the attempt in its session.

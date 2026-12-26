@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        (unknown)
-// source: tobenamed/agent/v1alpha1/launch.proto
+// source: shadouf/agent/v1alpha1/launch.proto
 
 package agentv1alpha1
 
@@ -58,11 +58,11 @@ func (x ScopeAccess) String() string {
 }
 
 func (ScopeAccess) Descriptor() protoreflect.EnumDescriptor {
-	return file_tobenamed_agent_v1alpha1_launch_proto_enumTypes[0].Descriptor()
+	return file_shadouf_agent_v1alpha1_launch_proto_enumTypes[0].Descriptor()
 }
 
 func (ScopeAccess) Type() protoreflect.EnumType {
-	return &file_tobenamed_agent_v1alpha1_launch_proto_enumTypes[0]
+	return &file_shadouf_agent_v1alpha1_launch_proto_enumTypes[0]
 }
 
 func (x ScopeAccess) Number() protoreflect.EnumNumber {
@@ -71,7 +71,7 @@ func (x ScopeAccess) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ScopeAccess.Descriptor instead.
 func (ScopeAccess) EnumDescriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_launch_proto_rawDescGZIP(), []int{0}
+	return file_shadouf_agent_v1alpha1_launch_proto_rawDescGZIP(), []int{0}
 }
 
 // The launch part of a unit specification, read by the agent: what it needs to start the unit's container or
@@ -105,7 +105,7 @@ type LaunchSpec struct {
 
 func (x *LaunchSpec) Reset() {
 	*x = LaunchSpec{}
-	mi := &file_tobenamed_agent_v1alpha1_launch_proto_msgTypes[0]
+	mi := &file_shadouf_agent_v1alpha1_launch_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -117,7 +117,7 @@ func (x *LaunchSpec) String() string {
 func (*LaunchSpec) ProtoMessage() {}
 
 func (x *LaunchSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_launch_proto_msgTypes[0]
+	mi := &file_shadouf_agent_v1alpha1_launch_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -130,7 +130,7 @@ func (x *LaunchSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LaunchSpec.ProtoReflect.Descriptor instead.
 func (*LaunchSpec) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_launch_proto_rawDescGZIP(), []int{0}
+	return file_shadouf_agent_v1alpha1_launch_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *LaunchSpec) GetImage() string {
@@ -209,7 +209,7 @@ type Resources struct {
 
 func (x *Resources) Reset() {
 	*x = Resources{}
-	mi := &file_tobenamed_agent_v1alpha1_launch_proto_msgTypes[1]
+	mi := &file_shadouf_agent_v1alpha1_launch_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -221,7 +221,7 @@ func (x *Resources) String() string {
 func (*Resources) ProtoMessage() {}
 
 func (x *Resources) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_launch_proto_msgTypes[1]
+	mi := &file_shadouf_agent_v1alpha1_launch_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -234,7 +234,7 @@ func (x *Resources) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Resources.ProtoReflect.Descriptor instead.
 func (*Resources) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_launch_proto_rawDescGZIP(), []int{1}
+	return file_shadouf_agent_v1alpha1_launch_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *Resources) GetCpuMillis() int64 {
@@ -271,14 +271,14 @@ type CredentialScope struct {
 	StorageTarget *StorageTarget         `protobuf:"bytes,1,opt,name=storage_target,json=storageTarget,proto3" json:"storage_target,omitempty"`
 	// The prefix under the storage target's base location, with "/" as separator.
 	Prefix        string      `protobuf:"bytes,2,opt,name=prefix,proto3" json:"prefix,omitempty"`
-	Access        ScopeAccess `protobuf:"varint,3,opt,name=access,proto3,enum=tobenamed.agent.v1alpha1.ScopeAccess" json:"access,omitempty"`
+	Access        ScopeAccess `protobuf:"varint,3,opt,name=access,proto3,enum=shadouf.agent.v1alpha1.ScopeAccess" json:"access,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CredentialScope) Reset() {
 	*x = CredentialScope{}
-	mi := &file_tobenamed_agent_v1alpha1_launch_proto_msgTypes[2]
+	mi := &file_shadouf_agent_v1alpha1_launch_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -290,7 +290,7 @@ func (x *CredentialScope) String() string {
 func (*CredentialScope) ProtoMessage() {}
 
 func (x *CredentialScope) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_launch_proto_msgTypes[2]
+	mi := &file_shadouf_agent_v1alpha1_launch_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -303,7 +303,7 @@ func (x *CredentialScope) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CredentialScope.ProtoReflect.Descriptor instead.
 func (*CredentialScope) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_launch_proto_rawDescGZIP(), []int{2}
+	return file_shadouf_agent_v1alpha1_launch_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *CredentialScope) GetStorageTarget() *StorageTarget {
@@ -343,7 +343,7 @@ type StorageTarget struct {
 
 func (x *StorageTarget) Reset() {
 	*x = StorageTarget{}
-	mi := &file_tobenamed_agent_v1alpha1_launch_proto_msgTypes[3]
+	mi := &file_shadouf_agent_v1alpha1_launch_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -355,7 +355,7 @@ func (x *StorageTarget) String() string {
 func (*StorageTarget) ProtoMessage() {}
 
 func (x *StorageTarget) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_launch_proto_msgTypes[3]
+	mi := &file_shadouf_agent_v1alpha1_launch_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -368,7 +368,7 @@ func (x *StorageTarget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StorageTarget.ProtoReflect.Descriptor instead.
 func (*StorageTarget) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_launch_proto_rawDescGZIP(), []int{3}
+	return file_shadouf_agent_v1alpha1_launch_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *StorageTarget) GetStorageTargetId() string {
@@ -404,7 +404,7 @@ type StagingPrefix struct {
 
 func (x *StagingPrefix) Reset() {
 	*x = StagingPrefix{}
-	mi := &file_tobenamed_agent_v1alpha1_launch_proto_msgTypes[4]
+	mi := &file_shadouf_agent_v1alpha1_launch_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -416,7 +416,7 @@ func (x *StagingPrefix) String() string {
 func (*StagingPrefix) ProtoMessage() {}
 
 func (x *StagingPrefix) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_launch_proto_msgTypes[4]
+	mi := &file_shadouf_agent_v1alpha1_launch_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -429,7 +429,7 @@ func (x *StagingPrefix) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StagingPrefix.ProtoReflect.Descriptor instead.
 func (*StagingPrefix) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_launch_proto_rawDescGZIP(), []int{4}
+	return file_shadouf_agent_v1alpha1_launch_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *StagingPrefix) GetStorageTargetId() string {
@@ -446,21 +446,21 @@ func (x *StagingPrefix) GetPrefix() string {
 	return ""
 }
 
-var File_tobenamed_agent_v1alpha1_launch_proto protoreflect.FileDescriptor
+var File_shadouf_agent_v1alpha1_launch_proto protoreflect.FileDescriptor
 
-const file_tobenamed_agent_v1alpha1_launch_proto_rawDesc = "" +
+const file_shadouf_agent_v1alpha1_launch_proto_rawDesc = "" +
 	"\n" +
-	"%tobenamed/agent/v1alpha1/launch.proto\x12\x18tobenamed.agent.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\x1a&tobenamed/agent/v1alpha1/attempt.proto\"\xfe\x03\n" +
+	"#shadouf/agent/v1alpha1/launch.proto\x12\x16shadouf.agent.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\x1a$shadouf/agent/v1alpha1/attempt.proto\"\xf6\x03\n" +
 	"\n" +
 	"LaunchSpec\x12\x14\n" +
-	"\x05image\x18\x01 \x01(\tR\x05image\x12A\n" +
-	"\tresources\x18\x02 \x01(\v2#.tobenamed.agent.v1alpha1.ResourcesR\tresources\x123\n" +
-	"\atimeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\atimeout\x12V\n" +
-	"\x11credential_scopes\x18\x04 \x03(\v2).tobenamed.agent.v1alpha1.CredentialScopeR\x10credentialScopes\x12\x1f\n" +
+	"\x05image\x18\x01 \x01(\tR\x05image\x12?\n" +
+	"\tresources\x18\x02 \x01(\v2!.shadouf.agent.v1alpha1.ResourcesR\tresources\x123\n" +
+	"\atimeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\atimeout\x12T\n" +
+	"\x11credential_scopes\x18\x04 \x03(\v2'.shadouf.agent.v1alpha1.CredentialScopeR\x10credentialScopes\x12\x1f\n" +
 	"\vsecret_refs\x18\x05 \x03(\tR\n" +
-	"secretRefs\x12R\n" +
-	"\x10staging_prefixes\x18\x06 \x03(\v2'.tobenamed.agent.v1alpha1.StagingPrefixR\x0fstagingPrefixes\x12>\n" +
-	"\asession\x18\a \x01(\v2$.tobenamed.agent.v1alpha1.SessionRefR\asession\x12\x1d\n" +
+	"secretRefs\x12P\n" +
+	"\x10staging_prefixes\x18\x06 \x03(\v2%.shadouf.agent.v1alpha1.StagingPrefixR\x0fstagingPrefixes\x12<\n" +
+	"\asession\x18\a \x01(\v2\".shadouf.agent.v1alpha1.SessionRefR\asession\x12\x1d\n" +
 	"\n" +
 	"token_hash\x18\b \x01(\fR\ttokenHash\x126\n" +
 	"\x17max_concurrent_attempts\x18\t \x01(\rR\x15maxConcurrentAttempts\"\x93\x01\n" +
@@ -469,15 +469,15 @@ const file_tobenamed_agent_v1alpha1_launch_proto_rawDesc = "" +
 	"cpu_millis\x18\x01 \x01(\x03R\tcpuMillis\x12!\n" +
 	"\fmemory_bytes\x18\x02 \x01(\x03R\vmemoryBytes\x120\n" +
 	"\x14ephemeral_disk_bytes\x18\x03 \x01(\x03R\x12ephemeralDiskBytes\x12\x12\n" +
-	"\x04gpus\x18\x04 \x01(\x03R\x04gpus\"\xb8\x01\n" +
-	"\x0fCredentialScope\x12N\n" +
-	"\x0estorage_target\x18\x01 \x01(\v2'.tobenamed.agent.v1alpha1.StorageTargetR\rstorageTarget\x12\x16\n" +
-	"\x06prefix\x18\x02 \x01(\tR\x06prefix\x12=\n" +
-	"\x06access\x18\x03 \x01(\x0e2%.tobenamed.agent.v1alpha1.ScopeAccessR\x06access\"\xee\x01\n" +
+	"\x04gpus\x18\x04 \x01(\x03R\x04gpus\"\xb4\x01\n" +
+	"\x0fCredentialScope\x12L\n" +
+	"\x0estorage_target\x18\x01 \x01(\v2%.shadouf.agent.v1alpha1.StorageTargetR\rstorageTarget\x12\x16\n" +
+	"\x06prefix\x18\x02 \x01(\tR\x06prefix\x12;\n" +
+	"\x06access\x18\x03 \x01(\x0e2#.shadouf.agent.v1alpha1.ScopeAccessR\x06access\"\xec\x01\n" +
 	"\rStorageTarget\x12*\n" +
 	"\x11storage_target_id\x18\x01 \x01(\tR\x0fstorageTargetId\x12!\n" +
-	"\fstorage_kind\x18\x02 \x01(\tR\vstorageKind\x12Q\n" +
-	"\blocation\x18\x03 \x03(\v25.tobenamed.agent.v1alpha1.StorageTarget.LocationEntryR\blocation\x1a;\n" +
+	"\fstorage_kind\x18\x02 \x01(\tR\vstorageKind\x12O\n" +
+	"\blocation\x18\x03 \x03(\v23.shadouf.agent.v1alpha1.StorageTarget.LocationEntryR\blocation\x1a;\n" +
 	"\rLocationEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"S\n" +
@@ -487,43 +487,43 @@ const file_tobenamed_agent_v1alpha1_launch_proto_rawDesc = "" +
 	"\vScopeAccess\x12\x1c\n" +
 	"\x18SCOPE_ACCESS_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11SCOPE_ACCESS_READ\x10\x01\x12\x16\n" +
-	"\x12SCOPE_ACCESS_WRITE\x10\x02B\xfd\x01\n" +
-	"\x1ccom.tobenamed.agent.v1alpha1B\vLaunchProtoP\x01ZNgithub.com/shadouf/shadouf/internal/gen/tobenamed/agent/v1alpha1;agentv1alpha1\xa2\x02\x03TAX\xaa\x02\x18Tobenamed.Agent.V1alpha1\xca\x02\x18Tobenamed\\Agent\\V1alpha1\xe2\x02$Tobenamed\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x1aTobenamed::Agent::V1alpha1b\x06proto3"
+	"\x12SCOPE_ACCESS_WRITE\x10\x02B\xf1\x01\n" +
+	"\x1acom.shadouf.agent.v1alpha1B\vLaunchProtoP\x01ZLgithub.com/shadouf/shadouf/internal/gen/shadouf/agent/v1alpha1;agentv1alpha1\xa2\x02\x03SAX\xaa\x02\x16Shadouf.Agent.V1alpha1\xca\x02\x16Shadouf\\Agent\\V1alpha1\xe2\x02\"Shadouf\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x18Shadouf::Agent::V1alpha1b\x06proto3"
 
 var (
-	file_tobenamed_agent_v1alpha1_launch_proto_rawDescOnce sync.Once
-	file_tobenamed_agent_v1alpha1_launch_proto_rawDescData []byte
+	file_shadouf_agent_v1alpha1_launch_proto_rawDescOnce sync.Once
+	file_shadouf_agent_v1alpha1_launch_proto_rawDescData []byte
 )
 
-func file_tobenamed_agent_v1alpha1_launch_proto_rawDescGZIP() []byte {
-	file_tobenamed_agent_v1alpha1_launch_proto_rawDescOnce.Do(func() {
-		file_tobenamed_agent_v1alpha1_launch_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_launch_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_launch_proto_rawDesc)))
+func file_shadouf_agent_v1alpha1_launch_proto_rawDescGZIP() []byte {
+	file_shadouf_agent_v1alpha1_launch_proto_rawDescOnce.Do(func() {
+		file_shadouf_agent_v1alpha1_launch_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_shadouf_agent_v1alpha1_launch_proto_rawDesc), len(file_shadouf_agent_v1alpha1_launch_proto_rawDesc)))
 	})
-	return file_tobenamed_agent_v1alpha1_launch_proto_rawDescData
+	return file_shadouf_agent_v1alpha1_launch_proto_rawDescData
 }
 
-var file_tobenamed_agent_v1alpha1_launch_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_tobenamed_agent_v1alpha1_launch_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
-var file_tobenamed_agent_v1alpha1_launch_proto_goTypes = []any{
-	(ScopeAccess)(0),            // 0: tobenamed.agent.v1alpha1.ScopeAccess
-	(*LaunchSpec)(nil),          // 1: tobenamed.agent.v1alpha1.LaunchSpec
-	(*Resources)(nil),           // 2: tobenamed.agent.v1alpha1.Resources
-	(*CredentialScope)(nil),     // 3: tobenamed.agent.v1alpha1.CredentialScope
-	(*StorageTarget)(nil),       // 4: tobenamed.agent.v1alpha1.StorageTarget
-	(*StagingPrefix)(nil),       // 5: tobenamed.agent.v1alpha1.StagingPrefix
-	nil,                         // 6: tobenamed.agent.v1alpha1.StorageTarget.LocationEntry
+var file_shadouf_agent_v1alpha1_launch_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_shadouf_agent_v1alpha1_launch_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_shadouf_agent_v1alpha1_launch_proto_goTypes = []any{
+	(ScopeAccess)(0),            // 0: shadouf.agent.v1alpha1.ScopeAccess
+	(*LaunchSpec)(nil),          // 1: shadouf.agent.v1alpha1.LaunchSpec
+	(*Resources)(nil),           // 2: shadouf.agent.v1alpha1.Resources
+	(*CredentialScope)(nil),     // 3: shadouf.agent.v1alpha1.CredentialScope
+	(*StorageTarget)(nil),       // 4: shadouf.agent.v1alpha1.StorageTarget
+	(*StagingPrefix)(nil),       // 5: shadouf.agent.v1alpha1.StagingPrefix
+	nil,                         // 6: shadouf.agent.v1alpha1.StorageTarget.LocationEntry
 	(*durationpb.Duration)(nil), // 7: google.protobuf.Duration
-	(*SessionRef)(nil),          // 8: tobenamed.agent.v1alpha1.SessionRef
+	(*SessionRef)(nil),          // 8: shadouf.agent.v1alpha1.SessionRef
 }
-var file_tobenamed_agent_v1alpha1_launch_proto_depIdxs = []int32{
-	2, // 0: tobenamed.agent.v1alpha1.LaunchSpec.resources:type_name -> tobenamed.agent.v1alpha1.Resources
-	7, // 1: tobenamed.agent.v1alpha1.LaunchSpec.timeout:type_name -> google.protobuf.Duration
-	3, // 2: tobenamed.agent.v1alpha1.LaunchSpec.credential_scopes:type_name -> tobenamed.agent.v1alpha1.CredentialScope
-	5, // 3: tobenamed.agent.v1alpha1.LaunchSpec.staging_prefixes:type_name -> tobenamed.agent.v1alpha1.StagingPrefix
-	8, // 4: tobenamed.agent.v1alpha1.LaunchSpec.session:type_name -> tobenamed.agent.v1alpha1.SessionRef
-	4, // 5: tobenamed.agent.v1alpha1.CredentialScope.storage_target:type_name -> tobenamed.agent.v1alpha1.StorageTarget
-	0, // 6: tobenamed.agent.v1alpha1.CredentialScope.access:type_name -> tobenamed.agent.v1alpha1.ScopeAccess
-	6, // 7: tobenamed.agent.v1alpha1.StorageTarget.location:type_name -> tobenamed.agent.v1alpha1.StorageTarget.LocationEntry
+var file_shadouf_agent_v1alpha1_launch_proto_depIdxs = []int32{
+	2, // 0: shadouf.agent.v1alpha1.LaunchSpec.resources:type_name -> shadouf.agent.v1alpha1.Resources
+	7, // 1: shadouf.agent.v1alpha1.LaunchSpec.timeout:type_name -> google.protobuf.Duration
+	3, // 2: shadouf.agent.v1alpha1.LaunchSpec.credential_scopes:type_name -> shadouf.agent.v1alpha1.CredentialScope
+	5, // 3: shadouf.agent.v1alpha1.LaunchSpec.staging_prefixes:type_name -> shadouf.agent.v1alpha1.StagingPrefix
+	8, // 4: shadouf.agent.v1alpha1.LaunchSpec.session:type_name -> shadouf.agent.v1alpha1.SessionRef
+	4, // 5: shadouf.agent.v1alpha1.CredentialScope.storage_target:type_name -> shadouf.agent.v1alpha1.StorageTarget
+	0, // 6: shadouf.agent.v1alpha1.CredentialScope.access:type_name -> shadouf.agent.v1alpha1.ScopeAccess
+	6, // 7: shadouf.agent.v1alpha1.StorageTarget.location:type_name -> shadouf.agent.v1alpha1.StorageTarget.LocationEntry
 	8, // [8:8] is the sub-list for method output_type
 	8, // [8:8] is the sub-list for method input_type
 	8, // [8:8] is the sub-list for extension type_name
@@ -531,28 +531,28 @@ var file_tobenamed_agent_v1alpha1_launch_proto_depIdxs = []int32{
 	0, // [0:8] is the sub-list for field type_name
 }
 
-func init() { file_tobenamed_agent_v1alpha1_launch_proto_init() }
-func file_tobenamed_agent_v1alpha1_launch_proto_init() {
-	if File_tobenamed_agent_v1alpha1_launch_proto != nil {
+func init() { file_shadouf_agent_v1alpha1_launch_proto_init() }
+func file_shadouf_agent_v1alpha1_launch_proto_init() {
+	if File_shadouf_agent_v1alpha1_launch_proto != nil {
 		return
 	}
-	file_tobenamed_agent_v1alpha1_attempt_proto_init()
+	file_shadouf_agent_v1alpha1_attempt_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_launch_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_launch_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_shadouf_agent_v1alpha1_launch_proto_rawDesc), len(file_shadouf_agent_v1alpha1_launch_proto_rawDesc)),
 			NumEnums:      1,
 			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
-		GoTypes:           file_tobenamed_agent_v1alpha1_launch_proto_goTypes,
-		DependencyIndexes: file_tobenamed_agent_v1alpha1_launch_proto_depIdxs,
-		EnumInfos:         file_tobenamed_agent_v1alpha1_launch_proto_enumTypes,
-		MessageInfos:      file_tobenamed_agent_v1alpha1_launch_proto_msgTypes,
+		GoTypes:           file_shadouf_agent_v1alpha1_launch_proto_goTypes,
+		DependencyIndexes: file_shadouf_agent_v1alpha1_launch_proto_depIdxs,
+		EnumInfos:         file_shadouf_agent_v1alpha1_launch_proto_enumTypes,
+		MessageInfos:      file_shadouf_agent_v1alpha1_launch_proto_msgTypes,
 	}.Build()
-	File_tobenamed_agent_v1alpha1_launch_proto = out.File
-	file_tobenamed_agent_v1alpha1_launch_proto_goTypes = nil
-	file_tobenamed_agent_v1alpha1_launch_proto_depIdxs = nil
+	File_shadouf_agent_v1alpha1_launch_proto = out.File
+	file_shadouf_agent_v1alpha1_launch_proto_goTypes = nil
+	file_shadouf_agent_v1alpha1_launch_proto_depIdxs = nil
 }

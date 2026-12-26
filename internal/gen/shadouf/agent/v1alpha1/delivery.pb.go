@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        (unknown)
-// source: tobenamed/agent/v1alpha1/delivery.proto
+// source: shadouf/agent/v1alpha1/delivery.proto
 
 package agentv1alpha1
 
@@ -69,11 +69,11 @@ func (x DeliveryStatus) String() string {
 }
 
 func (DeliveryStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_tobenamed_agent_v1alpha1_delivery_proto_enumTypes[0].Descriptor()
+	return file_shadouf_agent_v1alpha1_delivery_proto_enumTypes[0].Descriptor()
 }
 
 func (DeliveryStatus) Type() protoreflect.EnumType {
-	return &file_tobenamed_agent_v1alpha1_delivery_proto_enumTypes[0]
+	return &file_shadouf_agent_v1alpha1_delivery_proto_enumTypes[0]
 }
 
 func (x DeliveryStatus) Number() protoreflect.EnumNumber {
@@ -82,14 +82,14 @@ func (x DeliveryStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DeliveryStatus.Descriptor instead.
 func (DeliveryStatus) EnumDescriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_delivery_proto_rawDescGZIP(), []int{0}
+	return file_shadouf_agent_v1alpha1_delivery_proto_rawDescGZIP(), []int{0}
 }
 
 // How the control plane handled one state-bearing message, shared by the answers of every state-bearing call.
 // A message is answered with its call's own result only when its status is applied.
 type Delivery struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
-	Status DeliveryStatus         `protobuf:"varint,1,opt,name=status,proto3,enum=tobenamed.agent.v1alpha1.DeliveryStatus" json:"status,omitempty"`
+	Status DeliveryStatus         `protobuf:"varint,1,opt,name=status,proto3,enum=shadouf.agent.v1alpha1.DeliveryStatus" json:"status,omitempty"`
 	// The attempt's last applied sequence number, set when the status is not applied.
 	LastAppliedSequence uint64 `protobuf:"varint,2,opt,name=last_applied_sequence,json=lastAppliedSequence,proto3" json:"last_applied_sequence,omitempty"`
 	unknownFields       protoimpl.UnknownFields
@@ -98,7 +98,7 @@ type Delivery struct {
 
 func (x *Delivery) Reset() {
 	*x = Delivery{}
-	mi := &file_tobenamed_agent_v1alpha1_delivery_proto_msgTypes[0]
+	mi := &file_shadouf_agent_v1alpha1_delivery_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -110,7 +110,7 @@ func (x *Delivery) String() string {
 func (*Delivery) ProtoMessage() {}
 
 func (x *Delivery) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_delivery_proto_msgTypes[0]
+	mi := &file_shadouf_agent_v1alpha1_delivery_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -123,7 +123,7 @@ func (x *Delivery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Delivery.ProtoReflect.Descriptor instead.
 func (*Delivery) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_delivery_proto_rawDescGZIP(), []int{0}
+	return file_shadouf_agent_v1alpha1_delivery_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *Delivery) GetStatus() DeliveryStatus {
@@ -140,13 +140,13 @@ func (x *Delivery) GetLastAppliedSequence() uint64 {
 	return 0
 }
 
-var File_tobenamed_agent_v1alpha1_delivery_proto protoreflect.FileDescriptor
+var File_shadouf_agent_v1alpha1_delivery_proto protoreflect.FileDescriptor
 
-const file_tobenamed_agent_v1alpha1_delivery_proto_rawDesc = "" +
+const file_shadouf_agent_v1alpha1_delivery_proto_rawDesc = "" +
 	"\n" +
-	"'tobenamed/agent/v1alpha1/delivery.proto\x12\x18tobenamed.agent.v1alpha1\"\x80\x01\n" +
-	"\bDelivery\x12@\n" +
-	"\x06status\x18\x01 \x01(\x0e2(.tobenamed.agent.v1alpha1.DeliveryStatusR\x06status\x122\n" +
+	"%shadouf/agent/v1alpha1/delivery.proto\x12\x16shadouf.agent.v1alpha1\"~\n" +
+	"\bDelivery\x12>\n" +
+	"\x06status\x18\x01 \x01(\x0e2&.shadouf.agent.v1alpha1.DeliveryStatusR\x06status\x122\n" +
 	"\x15last_applied_sequence\x18\x02 \x01(\x04R\x13lastAppliedSequence*\xd2\x01\n" +
 	"\x0eDeliveryStatus\x12\x1f\n" +
 	"\x1bDELIVERY_STATUS_UNSPECIFIED\x10\x00\x12\x1b\n" +
@@ -154,29 +154,29 @@ const file_tobenamed_agent_v1alpha1_delivery_proto_rawDesc = "" +
 	"\x1fDELIVERY_STATUS_ALREADY_APPLIED\x10\x02\x12\x1c\n" +
 	"\x18DELIVERY_STATUS_CONFLICT\x10\x03\x12 \n" +
 	"\x1cDELIVERY_STATUS_OUT_OF_ORDER\x10\x04\x12\x1d\n" +
-	"\x19DELIVERY_STATUS_NOT_OWNER\x10\x05B\xff\x01\n" +
-	"\x1ccom.tobenamed.agent.v1alpha1B\rDeliveryProtoP\x01ZNgithub.com/shadouf/shadouf/internal/gen/tobenamed/agent/v1alpha1;agentv1alpha1\xa2\x02\x03TAX\xaa\x02\x18Tobenamed.Agent.V1alpha1\xca\x02\x18Tobenamed\\Agent\\V1alpha1\xe2\x02$Tobenamed\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x1aTobenamed::Agent::V1alpha1b\x06proto3"
+	"\x19DELIVERY_STATUS_NOT_OWNER\x10\x05B\xf3\x01\n" +
+	"\x1acom.shadouf.agent.v1alpha1B\rDeliveryProtoP\x01ZLgithub.com/shadouf/shadouf/internal/gen/shadouf/agent/v1alpha1;agentv1alpha1\xa2\x02\x03SAX\xaa\x02\x16Shadouf.Agent.V1alpha1\xca\x02\x16Shadouf\\Agent\\V1alpha1\xe2\x02\"Shadouf\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x18Shadouf::Agent::V1alpha1b\x06proto3"
 
 var (
-	file_tobenamed_agent_v1alpha1_delivery_proto_rawDescOnce sync.Once
-	file_tobenamed_agent_v1alpha1_delivery_proto_rawDescData []byte
+	file_shadouf_agent_v1alpha1_delivery_proto_rawDescOnce sync.Once
+	file_shadouf_agent_v1alpha1_delivery_proto_rawDescData []byte
 )
 
-func file_tobenamed_agent_v1alpha1_delivery_proto_rawDescGZIP() []byte {
-	file_tobenamed_agent_v1alpha1_delivery_proto_rawDescOnce.Do(func() {
-		file_tobenamed_agent_v1alpha1_delivery_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_delivery_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_delivery_proto_rawDesc)))
+func file_shadouf_agent_v1alpha1_delivery_proto_rawDescGZIP() []byte {
+	file_shadouf_agent_v1alpha1_delivery_proto_rawDescOnce.Do(func() {
+		file_shadouf_agent_v1alpha1_delivery_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_shadouf_agent_v1alpha1_delivery_proto_rawDesc), len(file_shadouf_agent_v1alpha1_delivery_proto_rawDesc)))
 	})
-	return file_tobenamed_agent_v1alpha1_delivery_proto_rawDescData
+	return file_shadouf_agent_v1alpha1_delivery_proto_rawDescData
 }
 
-var file_tobenamed_agent_v1alpha1_delivery_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_tobenamed_agent_v1alpha1_delivery_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
-var file_tobenamed_agent_v1alpha1_delivery_proto_goTypes = []any{
-	(DeliveryStatus)(0), // 0: tobenamed.agent.v1alpha1.DeliveryStatus
-	(*Delivery)(nil),    // 1: tobenamed.agent.v1alpha1.Delivery
+var file_shadouf_agent_v1alpha1_delivery_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_shadouf_agent_v1alpha1_delivery_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_shadouf_agent_v1alpha1_delivery_proto_goTypes = []any{
+	(DeliveryStatus)(0), // 0: shadouf.agent.v1alpha1.DeliveryStatus
+	(*Delivery)(nil),    // 1: shadouf.agent.v1alpha1.Delivery
 }
-var file_tobenamed_agent_v1alpha1_delivery_proto_depIdxs = []int32{
-	0, // 0: tobenamed.agent.v1alpha1.Delivery.status:type_name -> tobenamed.agent.v1alpha1.DeliveryStatus
+var file_shadouf_agent_v1alpha1_delivery_proto_depIdxs = []int32{
+	0, // 0: shadouf.agent.v1alpha1.Delivery.status:type_name -> shadouf.agent.v1alpha1.DeliveryStatus
 	1, // [1:1] is the sub-list for method output_type
 	1, // [1:1] is the sub-list for method input_type
 	1, // [1:1] is the sub-list for extension type_name
@@ -184,27 +184,27 @@ var file_tobenamed_agent_v1alpha1_delivery_proto_depIdxs = []int32{
 	0, // [0:1] is the sub-list for field type_name
 }
 
-func init() { file_tobenamed_agent_v1alpha1_delivery_proto_init() }
-func file_tobenamed_agent_v1alpha1_delivery_proto_init() {
-	if File_tobenamed_agent_v1alpha1_delivery_proto != nil {
+func init() { file_shadouf_agent_v1alpha1_delivery_proto_init() }
+func file_shadouf_agent_v1alpha1_delivery_proto_init() {
+	if File_shadouf_agent_v1alpha1_delivery_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_delivery_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_delivery_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_shadouf_agent_v1alpha1_delivery_proto_rawDesc), len(file_shadouf_agent_v1alpha1_delivery_proto_rawDesc)),
 			NumEnums:      1,
 			NumMessages:   1,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
-		GoTypes:           file_tobenamed_agent_v1alpha1_delivery_proto_goTypes,
-		DependencyIndexes: file_tobenamed_agent_v1alpha1_delivery_proto_depIdxs,
-		EnumInfos:         file_tobenamed_agent_v1alpha1_delivery_proto_enumTypes,
-		MessageInfos:      file_tobenamed_agent_v1alpha1_delivery_proto_msgTypes,
+		GoTypes:           file_shadouf_agent_v1alpha1_delivery_proto_goTypes,
+		DependencyIndexes: file_shadouf_agent_v1alpha1_delivery_proto_depIdxs,
+		EnumInfos:         file_shadouf_agent_v1alpha1_delivery_proto_enumTypes,
+		MessageInfos:      file_shadouf_agent_v1alpha1_delivery_proto_msgTypes,
 	}.Build()
-	File_tobenamed_agent_v1alpha1_delivery_proto = out.File
-	file_tobenamed_agent_v1alpha1_delivery_proto_goTypes = nil
-	file_tobenamed_agent_v1alpha1_delivery_proto_depIdxs = nil
+	File_shadouf_agent_v1alpha1_delivery_proto = out.File
+	file_shadouf_agent_v1alpha1_delivery_proto_goTypes = nil
+	file_shadouf_agent_v1alpha1_delivery_proto_depIdxs = nil
 }

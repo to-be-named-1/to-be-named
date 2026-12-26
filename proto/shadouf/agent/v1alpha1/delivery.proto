@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package tobenamed.agent.v1alpha1;
+package shadouf.agent.v1alpha1;
 
 // How the control plane handled one state-bearing message, shared by the answers of every state-bearing call.
 // A message is answered with its call's own result only when its status is applied.

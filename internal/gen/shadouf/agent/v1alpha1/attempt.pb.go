@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        (unknown)
-// source: tobenamed/agent/v1alpha1/attempt.proto
+// source: shadouf/agent/v1alpha1/attempt.proto
 
 package agentv1alpha1
 
@@ -58,11 +58,11 @@ func (x AttemptPhase) String() string {
 }
 
 func (AttemptPhase) Descriptor() protoreflect.EnumDescriptor {
-	return file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes[0].Descriptor()
+	return file_shadouf_agent_v1alpha1_attempt_proto_enumTypes[0].Descriptor()
 }
 
 func (AttemptPhase) Type() protoreflect.EnumType {
-	return &file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes[0]
+	return &file_shadouf_agent_v1alpha1_attempt_proto_enumTypes[0]
 }
 
 func (x AttemptPhase) Number() protoreflect.EnumNumber {
@@ -71,7 +71,7 @@ func (x AttemptPhase) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use AttemptPhase.Descriptor instead.
 func (AttemptPhase) EnumDescriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{0}
+	return file_shadouf_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{0}
 }
 
 // The sub-state of an attempt within its phase: offered while pending; starting, running or committing while
@@ -115,11 +115,11 @@ func (x AttemptSubState) String() string {
 }
 
 func (AttemptSubState) Descriptor() protoreflect.EnumDescriptor {
-	return file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes[1].Descriptor()
+	return file_shadouf_agent_v1alpha1_attempt_proto_enumTypes[1].Descriptor()
 }
 
 func (AttemptSubState) Type() protoreflect.EnumType {
-	return &file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes[1]
+	return &file_shadouf_agent_v1alpha1_attempt_proto_enumTypes[1]
 }
 
 func (x AttemptSubState) Number() protoreflect.EnumNumber {
@@ -128,7 +128,7 @@ func (x AttemptSubState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use AttemptSubState.Descriptor instead.
 func (AttemptSubState) EnumDescriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{1}
+	return file_shadouf_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{1}
 }
 
 // How an attempt ended.
@@ -181,11 +181,11 @@ func (x AttemptOutcome) String() string {
 }
 
 func (AttemptOutcome) Descriptor() protoreflect.EnumDescriptor {
-	return file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes[2].Descriptor()
+	return file_shadouf_agent_v1alpha1_attempt_proto_enumTypes[2].Descriptor()
 }
 
 func (AttemptOutcome) Type() protoreflect.EnumType {
-	return &file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes[2]
+	return &file_shadouf_agent_v1alpha1_attempt_proto_enumTypes[2]
 }
 
 func (x AttemptOutcome) Number() protoreflect.EnumNumber {
@@ -194,7 +194,7 @@ func (x AttemptOutcome) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use AttemptOutcome.Descriptor instead.
 func (AttemptOutcome) EnumDescriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{2}
+	return file_shadouf_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{2}
 }
 
 // Why an attempt failed.
@@ -239,11 +239,11 @@ func (x FailureClass) String() string {
 }
 
 func (FailureClass) Descriptor() protoreflect.EnumDescriptor {
-	return file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes[3].Descriptor()
+	return file_shadouf_agent_v1alpha1_attempt_proto_enumTypes[3].Descriptor()
 }
 
 func (FailureClass) Type() protoreflect.EnumType {
-	return &file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes[3]
+	return &file_shadouf_agent_v1alpha1_attempt_proto_enumTypes[3]
 }
 
 func (x FailureClass) Number() protoreflect.EnumNumber {
@@ -252,7 +252,7 @@ func (x FailureClass) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use FailureClass.Descriptor instead.
 func (FailureClass) EnumDescriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{3}
+	return file_shadouf_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{3}
 }
 
 // Identifies an attempt in every message about it.
@@ -268,7 +268,7 @@ type AttemptRef struct {
 
 func (x *AttemptRef) Reset() {
 	*x = AttemptRef{}
-	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[0]
+	mi := &file_shadouf_agent_v1alpha1_attempt_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -280,7 +280,7 @@ func (x *AttemptRef) String() string {
 func (*AttemptRef) ProtoMessage() {}
 
 func (x *AttemptRef) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[0]
+	mi := &file_shadouf_agent_v1alpha1_attempt_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -293,7 +293,7 @@ func (x *AttemptRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttemptRef.ProtoReflect.Descriptor instead.
 func (*AttemptRef) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{0}
+	return file_shadouf_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *AttemptRef) GetTenantId() string {
@@ -324,7 +324,7 @@ type SessionRef struct {
 
 func (x *SessionRef) Reset() {
 	*x = SessionRef{}
-	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[1]
+	mi := &file_shadouf_agent_v1alpha1_attempt_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -336,7 +336,7 @@ func (x *SessionRef) String() string {
 func (*SessionRef) ProtoMessage() {}
 
 func (x *SessionRef) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[1]
+	mi := &file_shadouf_agent_v1alpha1_attempt_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -349,7 +349,7 @@ func (x *SessionRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SessionRef.ProtoReflect.Descriptor instead.
 func (*SessionRef) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{1}
+	return file_shadouf_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *SessionRef) GetTenantId() string {
@@ -380,7 +380,7 @@ type LeaseHolder struct {
 
 func (x *LeaseHolder) Reset() {
 	*x = LeaseHolder{}
-	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[2]
+	mi := &file_shadouf_agent_v1alpha1_attempt_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -392,7 +392,7 @@ func (x *LeaseHolder) String() string {
 func (*LeaseHolder) ProtoMessage() {}
 
 func (x *LeaseHolder) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[2]
+	mi := &file_shadouf_agent_v1alpha1_attempt_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -405,7 +405,7 @@ func (x *LeaseHolder) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LeaseHolder.ProtoReflect.Descriptor instead.
 func (*LeaseHolder) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{2}
+	return file_shadouf_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *LeaseHolder) GetHolder() isLeaseHolder_Holder {
@@ -452,20 +452,20 @@ func (*LeaseHolder_Session) isLeaseHolder_Holder() {}
 // An attempt's state, as the control plane records it.
 type AttemptState struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Phase AttemptPhase           `protobuf:"varint,1,opt,name=phase,proto3,enum=tobenamed.agent.v1alpha1.AttemptPhase" json:"phase,omitempty"`
+	Phase AttemptPhase           `protobuf:"varint,1,opt,name=phase,proto3,enum=shadouf.agent.v1alpha1.AttemptPhase" json:"phase,omitempty"`
 	// Set while the phase is pending or active.
-	SubState AttemptSubState `protobuf:"varint,2,opt,name=sub_state,json=subState,proto3,enum=tobenamed.agent.v1alpha1.AttemptSubState" json:"sub_state,omitempty"`
+	SubState AttemptSubState `protobuf:"varint,2,opt,name=sub_state,json=subState,proto3,enum=shadouf.agent.v1alpha1.AttemptSubState" json:"sub_state,omitempty"`
 	// Set once the phase is ended.
-	Outcome AttemptOutcome `protobuf:"varint,3,opt,name=outcome,proto3,enum=tobenamed.agent.v1alpha1.AttemptOutcome" json:"outcome,omitempty"`
+	Outcome AttemptOutcome `protobuf:"varint,3,opt,name=outcome,proto3,enum=shadouf.agent.v1alpha1.AttemptOutcome" json:"outcome,omitempty"`
 	// Set when the outcome is failed.
-	FailureClass  FailureClass `protobuf:"varint,4,opt,name=failure_class,json=failureClass,proto3,enum=tobenamed.agent.v1alpha1.FailureClass" json:"failure_class,omitempty"`
+	FailureClass  FailureClass `protobuf:"varint,4,opt,name=failure_class,json=failureClass,proto3,enum=shadouf.agent.v1alpha1.FailureClass" json:"failure_class,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AttemptState) Reset() {
 	*x = AttemptState{}
-	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[3]
+	mi := &file_shadouf_agent_v1alpha1_attempt_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -477,7 +477,7 @@ func (x *AttemptState) String() string {
 func (*AttemptState) ProtoMessage() {}
 
 func (x *AttemptState) ProtoReflect() protoreflect.Message {
-	mi := &file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[3]
+	mi := &file_shadouf_agent_v1alpha1_attempt_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -490,7 +490,7 @@ func (x *AttemptState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttemptState.ProtoReflect.Descriptor instead.
 func (*AttemptState) Descriptor() ([]byte, []int) {
-	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{3}
+	return file_shadouf_agent_v1alpha1_attempt_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *AttemptState) GetPhase() AttemptPhase {
@@ -521,11 +521,11 @@ func (x *AttemptState) GetFailureClass() FailureClass {
 	return FailureClass_FAILURE_CLASS_UNSPECIFIED
 }
 
-var File_tobenamed_agent_v1alpha1_attempt_proto protoreflect.FileDescriptor
+var File_shadouf_agent_v1alpha1_attempt_proto protoreflect.FileDescriptor
 
-const file_tobenamed_agent_v1alpha1_attempt_proto_rawDesc = "" +
+const file_shadouf_agent_v1alpha1_attempt_proto_rawDesc = "" +
 	"\n" +
-	"&tobenamed/agent/v1alpha1/attempt.proto\x12\x18tobenamed.agent.v1alpha1\"H\n" +
+	"$shadouf/agent/v1alpha1/attempt.proto\x12\x16shadouf.agent.v1alpha1\"H\n" +
 	"\n" +
 	"AttemptRef\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1d\n" +
@@ -535,16 +535,16 @@ const file_tobenamed_agent_v1alpha1_attempt_proto_rawDesc = "" +
 	"SessionRef\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1d\n" +
 	"\n" +
-	"session_id\x18\x02 \x01(\tR\tsessionId\"\x9b\x01\n" +
-	"\vLeaseHolder\x12@\n" +
-	"\aattempt\x18\x01 \x01(\v2$.tobenamed.agent.v1alpha1.AttemptRefH\x00R\aattempt\x12@\n" +
-	"\asession\x18\x02 \x01(\v2$.tobenamed.agent.v1alpha1.SessionRefH\x00R\asessionB\b\n" +
-	"\x06holder\"\xa5\x02\n" +
-	"\fAttemptState\x12<\n" +
-	"\x05phase\x18\x01 \x01(\x0e2&.tobenamed.agent.v1alpha1.AttemptPhaseR\x05phase\x12F\n" +
-	"\tsub_state\x18\x02 \x01(\x0e2).tobenamed.agent.v1alpha1.AttemptSubStateR\bsubState\x12B\n" +
-	"\aoutcome\x18\x03 \x01(\x0e2(.tobenamed.agent.v1alpha1.AttemptOutcomeR\aoutcome\x12K\n" +
-	"\rfailure_class\x18\x04 \x01(\x0e2&.tobenamed.agent.v1alpha1.FailureClassR\ffailureClass*{\n" +
+	"session_id\x18\x02 \x01(\tR\tsessionId\"\x97\x01\n" +
+	"\vLeaseHolder\x12>\n" +
+	"\aattempt\x18\x01 \x01(\v2\".shadouf.agent.v1alpha1.AttemptRefH\x00R\aattempt\x12>\n" +
+	"\asession\x18\x02 \x01(\v2\".shadouf.agent.v1alpha1.SessionRefH\x00R\asessionB\b\n" +
+	"\x06holder\"\x9d\x02\n" +
+	"\fAttemptState\x12:\n" +
+	"\x05phase\x18\x01 \x01(\x0e2$.shadouf.agent.v1alpha1.AttemptPhaseR\x05phase\x12D\n" +
+	"\tsub_state\x18\x02 \x01(\x0e2'.shadouf.agent.v1alpha1.AttemptSubStateR\bsubState\x12@\n" +
+	"\aoutcome\x18\x03 \x01(\x0e2&.shadouf.agent.v1alpha1.AttemptOutcomeR\aoutcome\x12I\n" +
+	"\rfailure_class\x18\x04 \x01(\x0e2$.shadouf.agent.v1alpha1.FailureClassR\ffailureClass*{\n" +
 	"\fAttemptPhase\x12\x1d\n" +
 	"\x19ATTEMPT_PHASE_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15ATTEMPT_PHASE_PENDING\x10\x01\x12\x18\n" +
@@ -569,40 +569,40 @@ const file_tobenamed_agent_v1alpha1_attempt_proto_rawDesc = "" +
 	"\x1cFAILURE_CLASS_INFRASTRUCTURE\x10\x01\x12$\n" +
 	" FAILURE_CLASS_RESOURCE_EXHAUSTED\x10\x02\x12\x19\n" +
 	"\x15FAILURE_CLASS_TIMEOUT\x10\x03\x12\x1c\n" +
-	"\x18FAILURE_CLASS_TASK_ERROR\x10\x04B\xfe\x01\n" +
-	"\x1ccom.tobenamed.agent.v1alpha1B\fAttemptProtoP\x01ZNgithub.com/shadouf/shadouf/internal/gen/tobenamed/agent/v1alpha1;agentv1alpha1\xa2\x02\x03TAX\xaa\x02\x18Tobenamed.Agent.V1alpha1\xca\x02\x18Tobenamed\\Agent\\V1alpha1\xe2\x02$Tobenamed\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x1aTobenamed::Agent::V1alpha1b\x06proto3"
+	"\x18FAILURE_CLASS_TASK_ERROR\x10\x04B\xf2\x01\n" +
+	"\x1acom.shadouf.agent.v1alpha1B\fAttemptProtoP\x01ZLgithub.com/shadouf/shadouf/internal/gen/shadouf/agent/v1alpha1;agentv1alpha1\xa2\x02\x03SAX\xaa\x02\x16Shadouf.Agent.V1alpha1\xca\x02\x16Shadouf\\Agent\\V1alpha1\xe2\x02\"Shadouf\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x18Shadouf::Agent::V1alpha1b\x06proto3"
 
 var (
-	file_tobenamed_agent_v1alpha1_attempt_proto_rawDescOnce sync.Once
-	file_tobenamed_agent_v1alpha1_attempt_proto_rawDescData []byte
+	file_shadouf_agent_v1alpha1_attempt_proto_rawDescOnce sync.Once
+	file_shadouf_agent_v1alpha1_attempt_proto_rawDescData []byte
 )
 
-func file_tobenamed_agent_v1alpha1_attempt_proto_rawDescGZIP() []byte {
-	file_tobenamed_agent_v1alpha1_attempt_proto_rawDescOnce.Do(func() {
-		file_tobenamed_agent_v1alpha1_attempt_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_attempt_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_attempt_proto_rawDesc)))
+func file_shadouf_agent_v1alpha1_attempt_proto_rawDescGZIP() []byte {
+	file_shadouf_agent_v1alpha1_attempt_proto_rawDescOnce.Do(func() {
+		file_shadouf_agent_v1alpha1_attempt_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_shadouf_agent_v1alpha1_attempt_proto_rawDesc), len(file_shadouf_agent_v1alpha1_attempt_proto_rawDesc)))
 	})
-	return file_tobenamed_agent_v1alpha1_attempt_proto_rawDescData
+	return file_shadouf_agent_v1alpha1_attempt_proto_rawDescData
 }
 
-var file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
-var file_tobenamed_agent_v1alpha1_attempt_proto_goTypes = []any{
-	(AttemptPhase)(0),    // 0: tobenamed.agent.v1alpha1.AttemptPhase
-	(AttemptSubState)(0), // 1: tobenamed.agent.v1alpha1.AttemptSubState
-	(AttemptOutcome)(0),  // 2: tobenamed.agent.v1alpha1.AttemptOutcome
-	(FailureClass)(0),    // 3: tobenamed.agent.v1alpha1.FailureClass
-	(*AttemptRef)(nil),   // 4: tobenamed.agent.v1alpha1.AttemptRef
-	(*SessionRef)(nil),   // 5: tobenamed.agent.v1alpha1.SessionRef
-	(*LeaseHolder)(nil),  // 6: tobenamed.agent.v1alpha1.LeaseHolder
-	(*AttemptState)(nil), // 7: tobenamed.agent.v1alpha1.AttemptState
+var file_shadouf_agent_v1alpha1_attempt_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_shadouf_agent_v1alpha1_attempt_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_shadouf_agent_v1alpha1_attempt_proto_goTypes = []any{
+	(AttemptPhase)(0),    // 0: shadouf.agent.v1alpha1.AttemptPhase
+	(AttemptSubState)(0), // 1: shadouf.agent.v1alpha1.AttemptSubState
+	(AttemptOutcome)(0),  // 2: shadouf.agent.v1alpha1.AttemptOutcome
+	(FailureClass)(0),    // 3: shadouf.agent.v1alpha1.FailureClass
+	(*AttemptRef)(nil),   // 4: shadouf.agent.v1alpha1.AttemptRef
+	(*SessionRef)(nil),   // 5: shadouf.agent.v1alpha1.SessionRef
+	(*LeaseHolder)(nil),  // 6: shadouf.agent.v1alpha1.LeaseHolder
+	(*AttemptState)(nil), // 7: shadouf.agent.v1alpha1.AttemptState
 }
-var file_tobenamed_agent_v1alpha1_attempt_proto_depIdxs = []int32{
-	4, // 0: tobenamed.agent.v1alpha1.LeaseHolder.attempt:type_name -> tobenamed.agent.v1alpha1.AttemptRef
-	5, // 1: tobenamed.agent.v1alpha1.LeaseHolder.session:type_name -> tobenamed.agent.v1alpha1.SessionRef
-	0, // 2: tobenamed.agent.v1alpha1.AttemptState.phase:type_name -> tobenamed.agent.v1alpha1.AttemptPhase
-	1, // 3: tobenamed.agent.v1alpha1.AttemptState.sub_state:type_name -> tobenamed.agent.v1alpha1.AttemptSubState
-	2, // 4: tobenamed.agent.v1alpha1.AttemptState.outcome:type_name -> tobenamed.agent.v1alpha1.AttemptOutcome
-	3, // 5: tobenamed.agent.v1alpha1.AttemptState.failure_class:type_name -> tobenamed.agent.v1alpha1.FailureClass
+var file_shadouf_agent_v1alpha1_attempt_proto_depIdxs = []int32{
+	4, // 0: shadouf.agent.v1alpha1.LeaseHolder.attempt:type_name -> shadouf.agent.v1alpha1.AttemptRef
+	5, // 1: shadouf.agent.v1alpha1.LeaseHolder.session:type_name -> shadouf.agent.v1alpha1.SessionRef
+	0, // 2: shadouf.agent.v1alpha1.AttemptState.phase:type_name -> shadouf.agent.v1alpha1.AttemptPhase
+	1, // 3: shadouf.agent.v1alpha1.AttemptState.sub_state:type_name -> shadouf.agent.v1alpha1.AttemptSubState
+	2, // 4: shadouf.agent.v1alpha1.AttemptState.outcome:type_name -> shadouf.agent.v1alpha1.AttemptOutcome
+	3, // 5: shadouf.agent.v1alpha1.AttemptState.failure_class:type_name -> shadouf.agent.v1alpha1.FailureClass
 	6, // [6:6] is the sub-list for method output_type
 	6, // [6:6] is the sub-list for method input_type
 	6, // [6:6] is the sub-list for extension type_name
@@ -610,12 +610,12 @@ var file_tobenamed_agent_v1alpha1_attempt_proto_depIdxs = []int32{
 	0, // [0:6] is the sub-list for field type_name
 }
 
-func init() { file_tobenamed_agent_v1alpha1_attempt_proto_init() }
-func file_tobenamed_agent_v1alpha1_attempt_proto_init() {
-	if File_tobenamed_agent_v1alpha1_attempt_proto != nil {
+func init() { file_shadouf_agent_v1alpha1_attempt_proto_init() }
+func file_shadouf_agent_v1alpha1_attempt_proto_init() {
+	if File_shadouf_agent_v1alpha1_attempt_proto != nil {
 		return
 	}
-	file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes[2].OneofWrappers = []any{
+	file_shadouf_agent_v1alpha1_attempt_proto_msgTypes[2].OneofWrappers = []any{
 		(*LeaseHolder_Attempt)(nil),
 		(*LeaseHolder_Session)(nil),
 	}
@@ -623,18 +623,18 @@ func file_tobenamed_agent_v1alpha1_attempt_proto_init() {
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tobenamed_agent_v1alpha1_attempt_proto_rawDesc), len(file_tobenamed_agent_v1alpha1_attempt_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_shadouf_agent_v1alpha1_attempt_proto_rawDesc), len(file_shadouf_agent_v1alpha1_attempt_proto_rawDesc)),
 			NumEnums:      4,
 			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
-		GoTypes:           file_tobenamed_agent_v1alpha1_attempt_proto_goTypes,
-		DependencyIndexes: file_tobenamed_agent_v1alpha1_attempt_proto_depIdxs,
-		EnumInfos:         file_tobenamed_agent_v1alpha1_attempt_proto_enumTypes,
-		MessageInfos:      file_tobenamed_agent_v1alpha1_attempt_proto_msgTypes,
+		GoTypes:           file_shadouf_agent_v1alpha1_attempt_proto_goTypes,
+		DependencyIndexes: file_shadouf_agent_v1alpha1_attempt_proto_depIdxs,
+		EnumInfos:         file_shadouf_agent_v1alpha1_attempt_proto_enumTypes,
+		MessageInfos:      file_shadouf_agent_v1alpha1_attempt_proto_msgTypes,
 	}.Build()
-	File_tobenamed_agent_v1alpha1_attempt_proto = out.File
-	file_tobenamed_agent_v1alpha1_attempt_proto_goTypes = nil
-	file_tobenamed_agent_v1alpha1_attempt_proto_depIdxs = nil
+	File_shadouf_agent_v1alpha1_attempt_proto = out.File
+	file_shadouf_agent_v1alpha1_attempt_proto_goTypes = nil
+	file_shadouf_agent_v1alpha1_attempt_proto_depIdxs = nil
 }
