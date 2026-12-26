@@ -26,9 +26,8 @@ def pyproject(member: str) -> dict[str, Any]:
 
 
 def module(member: str) -> str:
-    # A member whose module sits in a shared namespace, such as ir.schema, names it apart from its distribution.
-    config = pyproject(member)
-    return config.get("tool", {}).get("uv", {}).get("build-backend", {}).get("module-name", config["project"]["name"])
+    # Every member's module sits in the namespace shadouf, so each names it apart from its distribution.
+    return pyproject(member)["tool"]["uv"]["build-backend"]["module-name"]
 
 
 def allowed(member: str) -> set[str]:

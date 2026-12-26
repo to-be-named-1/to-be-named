@@ -1,7 +1,7 @@
 from collections.abc import Mapping, Sequence
 from typing import Annotated, Literal
 
-from sdk.nodes import Maximum, Minimum, Pattern, node
+from shadouf.sdk.nodes import Maximum, Minimum, Pattern, node
 
 
 @node()

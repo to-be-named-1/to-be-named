@@ -1,6 +1,6 @@
 from typing import Literal
 
-from sdk.nodes import node
+from shadouf.sdk.nodes import node
 
 FAST = "fast"
 

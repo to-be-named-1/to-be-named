@@ -1,4 +1,4 @@
-from ir.schema import schema
+from shadouf.ir.schema import schema
 
 
 def test_reads_the_ir_schema_from_its_package() -> None:

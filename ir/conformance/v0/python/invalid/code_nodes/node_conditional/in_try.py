@@ -1,7 +1,7 @@
-from sdk.nodes import ArrowStream
+from shadouf.sdk.nodes import ArrowStream
 
 try:
-    from sdk.nodes import node
+    from shadouf.sdk.nodes import node
 except ImportError:
 
     def node(**arguments):

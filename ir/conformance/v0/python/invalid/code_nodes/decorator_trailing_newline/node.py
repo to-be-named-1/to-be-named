@@ -1,5 +1,5 @@
 import ibis
-from sdk.nodes import Plan, node
+from shadouf.sdk.nodes import Plan, node
 
 
 @node(tags=["joins\n"])

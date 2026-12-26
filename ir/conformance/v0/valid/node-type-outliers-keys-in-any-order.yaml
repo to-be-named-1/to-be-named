@@ -18,7 +18,7 @@ outputs:
 inputs:
   data: { type: tabular }
 modes: [batch]
-entry_point: nodes.outliers:outliers
+entry_point: shadouf.nodes.outliers:outliers
 image: platform-base
 language: python
 title: Flag outliers

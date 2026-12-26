@@ -4,7 +4,7 @@ default uses it, also when its import cannot work."""
 import sys
 from datetime import timedelta
 
-from sdk.nodes import ArrowStream, node
+from shadouf.sdk.nodes import ArrowStream, node
 
 if sys.platform == "win32":
     from datetime import date as Day

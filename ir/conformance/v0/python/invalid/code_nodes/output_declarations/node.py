@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from sdk.nodes import ArrowStream, Value, node
+from shadouf.sdk.nodes import ArrowStream, Value, node
 
 
 @node()

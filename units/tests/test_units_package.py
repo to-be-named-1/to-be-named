@@ -1,4 +1,4 @@
-import units
+from shadouf import units
 
 
 def test_imports() -> None:

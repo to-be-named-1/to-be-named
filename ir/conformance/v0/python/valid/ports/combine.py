@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from sdk.nodes import ArrowStream, MemoryClass, node
+from shadouf.sdk.nodes import ArrowStream, MemoryClass, node
 
 
 @node(version=1, memory_class=MemoryClass.FIXED)

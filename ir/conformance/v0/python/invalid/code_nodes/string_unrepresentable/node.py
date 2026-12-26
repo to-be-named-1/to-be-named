@@ -3,7 +3,7 @@
 from collections.abc import Mapping, Sequence
 from typing import Annotated, Literal
 
-from sdk.nodes import ArrowStream, Column, Pattern, Title, node
+from shadouf.sdk.nodes import ArrowStream, Column, Pattern, Title, node
 
 
 @node()

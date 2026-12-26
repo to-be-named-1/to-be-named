@@ -6,7 +6,7 @@ from datetime import date
 from datetime import timedelta as length
 from typing import Annotated
 
-from sdk.nodes import MemoryClass, Title, node
+from shadouf.sdk.nodes import MemoryClass, Title, node
 
 type Waits = Sequence[Annotated[length, Title("A wait")]]
 

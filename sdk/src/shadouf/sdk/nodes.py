@@ -9,9 +9,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Never
 
-from ir.reader import Gpu, MemoryClass, Plan
-
-from sdk.formats import ArrowStream
+from shadouf.ir.reader import Gpu, MemoryClass, Plan
+from shadouf.sdk.formats import ArrowStream
 
 if TYPE_CHECKING:
     import ibis

@@ -1,4 +1,4 @@
-import implementations
+from shadouf import implementations
 
 
 def test_imports() -> None:

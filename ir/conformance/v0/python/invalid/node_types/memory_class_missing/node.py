@@ -1,4 +1,4 @@
-from sdk.nodes import ArrowStream, node
+from shadouf.sdk.nodes import ArrowStream, node
 
 
 @node(version=1, title="Roll up")

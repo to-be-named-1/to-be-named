@@ -1,7 +1,7 @@
 # An enum of the root's own, named like the SDK's, is not the SDK's.
 from enum import StrEnum
 
-from sdk.nodes import ArrowStream, node
+from shadouf.sdk.nodes import ArrowStream, node
 
 
 class Plan(StrEnum):

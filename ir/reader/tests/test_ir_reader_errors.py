@@ -1,6 +1,6 @@
 from pathlib import PurePosixPath
 
-from ir.reader import Code, ContractError, Diagnostic
+from shadouf.ir.reader import Code, ContractError, Diagnostic
 
 
 def test_contract_error_lists_its_diagnostics() -> None:

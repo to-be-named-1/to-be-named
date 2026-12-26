@@ -21,12 +21,12 @@ from typing import Any
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
-from ir.schema import schema
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 
-from sdk.reading import read
+from shadouf.ir.schema import schema
+from shadouf.sdk.reading import read
 
 HEADER = """from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -35,7 +35,7 @@ from typing import Annotated, Literal
 
 import ibis
 import polars
-from sdk.nodes import (
+from shadouf.sdk.nodes import (
     ArrowStream, Binding, Column, ColumnSelector, Gpu, Grouping, Maximum, MemoryClass, Minimum, Order, Pattern, Plan,
     Secret, SecretHandle, Seed, SideEffectTarget, Title, Value, node,
 )

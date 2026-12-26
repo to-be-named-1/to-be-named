@@ -1,7 +1,7 @@
 import sys
 
 if sys.version_info >= (3, 14):
-    from sdk.nodes import node
+    from shadouf.sdk.nodes import node
 else:
     node = None
 

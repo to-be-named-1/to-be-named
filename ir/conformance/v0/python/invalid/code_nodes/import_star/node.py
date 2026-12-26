@@ -1,4 +1,4 @@
-from sdk.nodes import *
+from shadouf.sdk.nodes import *
 import pandas as pd
 
 

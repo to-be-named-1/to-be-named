@@ -1,6 +1,6 @@
 """The reader of Python node code: node types and code nodes read into their contracts without executing them."""
 
-from ir.reader.contract import (
+from shadouf.ir.reader.contract import (
     DOCUMENT_FIELDS,
     IR_VERSION,
     CodeNodeContract,
@@ -11,8 +11,8 @@ from ir.reader.contract import (
     Output,
     Plan,
 )
-from ir.reader.errors import Code, ContractError, Diagnostic, ReaderError
-from ir.reader.reading import Kind, Reading, read
+from shadouf.ir.reader.errors import Code, ContractError, Diagnostic, ReaderError
+from shadouf.ir.reader.reading import Kind, Reading, read
 
 __all__ = [
     "DOCUMENT_FIELDS",

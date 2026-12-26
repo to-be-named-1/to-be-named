@@ -1,4 +1,4 @@
-from sdk.nodes import ArrowStream, node
+from shadouf.sdk.nodes import ArrowStream, node
 
 
 @node(dialects=["snowflake"])

@@ -14,8 +14,8 @@ from enum import StrEnum
 from pathlib import Path, PurePosixPath
 from typing import Any, Literal, cast, overload
 
-from ir.reader.contract import CodeNodeContract, Gpu, Input, Json, MemoryClass, NodeTypeContract, Output, Plan
-from ir.reader.errors import Code, ContractError, Diagnostic
+from shadouf.ir.reader.contract import CodeNodeContract, Gpu, Input, Json, MemoryClass, NodeTypeContract, Output, Plan
+from shadouf.ir.reader.errors import Code, ContractError, Diagnostic
 
 _IDENTIFIER = re.compile(r"[a-z][a-z0-9_]{0,62}")
 _NOT_IDENTIFIERS = frozenset(
@@ -50,18 +50,28 @@ _KNOWN = {
     "polars.DataFrame": "polars_frame",
     "pyarrow.Table": "arrow",
     "pandas.DataFrame": "pandas",
-    "sdk.nodes.ArrowStream": "arrow_stream",
-    "sdk.nodes.node": "node",
-    "sdk.nodes.Value": "Value",
-    "sdk.nodes.SecretHandle": "SecretHandle",
+    "shadouf.sdk.nodes.ArrowStream": "arrow_stream",
+    "shadouf.sdk.nodes.node": "node",
+    "shadouf.sdk.nodes.Value": "Value",
+    "shadouf.sdk.nodes.SecretHandle": "SecretHandle",
     **{
-        f"sdk.nodes.{marker}": marker
+        f"shadouf.sdk.nodes.{marker}": marker
         for marker in (
             "Minimum Maximum Pattern Title Column ColumnSelector Binding Secret Grouping Order Seed SideEffectTarget"
         ).split()
     },
 }
-_RECOGNIZED_MODULES = ("sdk", "typing", "collections", "datetime", "dataclasses", "ibis", "polars", "pyarrow", "pandas")
+_RECOGNIZED_MODULES = (
+    "shadouf",
+    "typing",
+    "collections",
+    "datetime",
+    "dataclasses",
+    "ibis",
+    "polars",
+    "pyarrow",
+    "pandas",
+)
 _PRIMITIVES = {
     "str": {"type": "string"},
     "int": {"type": "integer"},
@@ -79,7 +89,7 @@ _PLAN_NAMES = {Plan.IBIS: "an Ibis plan", Plan.POLARS: "a Polars plan"}
 _TABLE_NAMES = {
     "ibis": "ibis.Table",
     "polars_lazy": "polars.LazyFrame",
-    "arrow_stream": "sdk.nodes.ArrowStream",
+    "arrow_stream": "shadouf.sdk.nodes.ArrowStream",
     "arrow": "pyarrow.Table",
     "polars_frame": "polars.DataFrame",
     "pandas": "pandas.DataFrame",
@@ -623,7 +633,7 @@ class _Reader:
     def _may_be_node(self, module: _Module, expression: ast.expr) -> bool:
         """Say whether any binding of a name that does not resolve makes it stand for `node`.
 
-        Example: `node` after `try: from sdk.nodes import node` -> True.
+        Example: `node` after `try: from shadouf.sdk.nodes import node` -> True.
         """
         return any(self.known(meaning) == "node" for meaning in self._meanings(module, expression, ()))
 
@@ -1075,11 +1085,11 @@ class _Reader:
     def _member(self, scope: _Scope, module: _Module, argument: str, expression: ast.expr) -> StrEnum | None:
         """Read a decorator argument written as a member of the SDK's enum for it, statically.
 
-        Example: `MemoryClass.SPILLING` after `from sdk.nodes import MemoryClass` -> MemoryClass.SPILLING;
+        Example: `MemoryClass.SPILLING` after `from shadouf.sdk.nodes import MemoryClass` -> MemoryClass.SPILLING;
         `"spilling"` -> None, with decorator.invalid_value.
         """
         vocabulary = _VOCABULARIES[argument]
-        prefix = f"sdk.nodes.{vocabulary.__name__}."
+        prefix = f"shadouf.sdk.nodes.{vocabulary.__name__}."
         if isinstance(expression, ast.Name | ast.Attribute):
             mark = len(self.diagnostics)
             symbol = self.resolve(scope, module, expression, ())

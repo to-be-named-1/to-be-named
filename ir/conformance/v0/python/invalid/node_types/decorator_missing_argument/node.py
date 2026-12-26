@@ -1,4 +1,4 @@
-from sdk.nodes import ArrowStream, MemoryClass, node
+from shadouf.sdk.nodes import ArrowStream, MemoryClass, node
 
 
 @node(title="Roll up", memory_class=MemoryClass.NON_SPILLING)

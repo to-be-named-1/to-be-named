@@ -5,7 +5,7 @@ name: log
 version: 1
 implements: tabular@1
 image: platform-base
-entry_point: implementations.tabular.log:Log
+entry_point: shadouf.implementations.tabular.log:Log
 capabilities: [describe, open]
 categories: [files]
 settings:

@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from sdk.nodes import node
+from shadouf.sdk.nodes import node
 
 YEAR = 2026
 

@@ -8,7 +8,7 @@ tags: [running_total, finance]
 language: python
 plan: polars
 image: platform-base
-entry_point: nodes.capped_balance:build
+entry_point: shadouf.nodes.capped_balance:build
 modes: [batch]
 inputs:
   movements: { type: tabular }

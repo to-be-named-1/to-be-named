@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import Annotated
 
 import polars as pl
-from sdk.nodes import Column, ColumnSelector, Grouping, MemoryClass, Order, Plan, node
+from shadouf.sdk.nodes import Column, ColumnSelector, Grouping, MemoryClass, Order, Plan, node
 
 
 @dataclass(frozen=True)

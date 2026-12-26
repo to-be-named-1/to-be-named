@@ -1,7 +1,7 @@
 import ibis
 import pkg.common
 from pkg.common import Operator
-from sdk.nodes import MemoryClass, Plan, node
+from shadouf.sdk.nodes import MemoryClass, Plan, node
 
 
 @node(plan=Plan.IBIS, version=1, memory_class=MemoryClass.FIXED)

@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 from typing import Annotated
 
-from sdk.nodes import Binding, Column, Maximum, Pattern, Seed
+from shadouf.sdk.nodes import Binding, Column, Maximum, Pattern, Seed
 
 type Unsupported = bytes
 type Misplaced = Annotated[int, Pattern("a")]

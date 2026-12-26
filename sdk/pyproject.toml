@@ -1,11 +1,11 @@
 [project]
-name = "sdk"
+name = "shadouf-sdk"
 version = "0.0.0"
 description = "The Python SDK: the interfaces node code follows and the generation of node-type documents and IR."
 requires-python = ">=3.14"
 dependencies = [
-    "ir-schema",
-    "ir-reader",
+    "shadouf-ir-schema",
+    "shadouf-ir-reader",
     "pyarrow>=26.0.1",
     "duckdb>=2.0.1,<3",
     "polars>=2.1.0,<3",
@@ -14,20 +14,23 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-ir-schema = { workspace = true }
-ir-reader = { workspace = true }
+shadouf-ir-schema = { workspace = true }
+shadouf-ir-reader = { workspace = true }
 
 [project.optional-dependencies]
 ibis = ["ibis-framework>=12.0.0,<13"]
+
+[tool.uv.build-backend]
+module-name = "shadouf.sdk"
 
 [tool.ruff]
 extend = "../pyproject.toml"
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
-"units".msg = "sdk never imports units: the runtime depends on the sdk."
-"nodes".msg = "sdk never imports nodes: plugins depend on the sdk."
-"connectors".msg = "sdk never imports connectors: plugins depend on the sdk."
-"implementations".msg = "sdk never imports implementations: plugins depend on the sdk."
+"shadouf.units".msg = "shadouf.sdk never imports shadouf.units: the runtime depends on the sdk."
+"shadouf.nodes".msg = "shadouf.sdk never imports shadouf.nodes: plugins depend on the sdk."
+"shadouf.connectors".msg = "shadouf.sdk never imports shadouf.connectors: plugins depend on the sdk."
+"shadouf.implementations".msg = "shadouf.sdk never imports shadouf.implementations: plugins depend on the sdk."
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14"]
