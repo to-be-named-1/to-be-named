@@ -1,7 +1,7 @@
 name: Task
 description: One to three days of work with one owner.
 type: Task
-projects: ["to-be-named-1/1"]
+projects: ["shadouf/1"]
 body:
   - type: textarea
     id: work

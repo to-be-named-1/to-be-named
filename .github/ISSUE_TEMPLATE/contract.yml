@@ -1,7 +1,7 @@
 name: Contract
 description: A schema or API shared by streams; others are blocked by it.
 type: Contract
-projects: ["to-be-named-1/1"]
+projects: ["shadouf/1"]
 body:
   - type: dropdown
     id: kind
