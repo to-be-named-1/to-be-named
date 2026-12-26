@@ -13,7 +13,7 @@ Amended by [68. Single reader of Python node code](0068-single-reader-of-python-
 
 ## Context
 
-[D56](0056-ir-documents-and-identifiers.md) placed the schema in the control plane's authoring context, which embeds it, and gave the SDK the schema published with each release. The schema and its conformance corpus now have several readers: the control plane validates documents against the schema, the SDK writes node-type documents from it, and both the SDK's reader and the compiler's reader of code nodes are tested against the corpus ([D63](0063-python-node-sdk.md)). A Python package ships only files within it, and Go embeds only files within its package's folder.
+[D56](0056-ir-documents-and-identifiers.md) placed the schema in the control plane's authoring context, which embeds it, and gave the SDK the schema published with each release. The schema and its conformance corpus now have several readers: the control plane validates documents against the schema, the SDK writes node-type documents from it, and the reader of code nodes, which the SDK and the compiler share, is tested against the corpus ([D63](0063-python-node-sdk.md), [D68](0068-single-reader-of-python-node-code.md)). A Python package ships only files within it, and Go embeds only files within its package's folder.
 
 ## Decision
 

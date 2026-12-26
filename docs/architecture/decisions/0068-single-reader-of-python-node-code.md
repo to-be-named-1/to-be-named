@@ -1,7 +1,7 @@
 # 68. Single reader of Python node code
 
 Date: 2026-11-23
-Applies to: platform.controlPlane
+Applies to: platform.controlPlane, platform.unitRuntime, platform.derivationUnit
 
 ## Status
 

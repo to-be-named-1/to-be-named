@@ -17,3 +17,15 @@ platform.webApp -> platform.bundledObjectStorage "Uploads files directly to, thr
         "decisions" "D4, D21"
     }
 }
+
+platform.webApp -> objectStorage "Reads attempts' log chunks from, through pre-signed URLs" "S3 API over HTTPS" {
+    properties {
+        "decisions" "D65"
+    }
+}
+
+platform.webApp -> platform.bundledObjectStorage "Reads attempts' log chunks from, through pre-signed URLs" "S3 API over HTTPS" {
+    properties {
+        "decisions" "D65"
+    }
+}

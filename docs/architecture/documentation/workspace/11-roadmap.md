@@ -18,13 +18,14 @@ Development begins with the slice set by [D29]({workspace}/decisions/Platform#29
 
 ### After the first slice
 
-From [D29]({workspace}/decisions/Platform#29): the other five dataset families, HPC agents and cloud batch, warehouse pushdown with connection policy, and the remaining deployment topologies. From [D89]({workspace}/decisions/Platform#89): Kubernetes, the Iceberg and manifest projections, control flow beyond run rules with conditions, what a failed read check does other than fail, built-in node types beyond those the slice's workflows need, and configuring the settings of pools; any of them is taken back into the first slice while it is built if its schedule leaves room. The license is chosen before the repository is made public ([D5]({workspace}/decisions/Platform#5)).
+From [D29]({workspace}/decisions/Platform#29): the other five dataset families, HPC agents and cloud batch, warehouse pushdown with connection policy, and the remaining deployment topologies. From [D89]({workspace}/decisions/Platform#89): Kubernetes, the Iceberg and manifest projections, control flow beyond run rules with conditions, what a failed read check does other than fail, built-in node types beyond those the slice's workflows need, and configuring the settings of pools; any of them is taken back into the first slice while it is built if its schedule leaves room. The license is chosen before the first public release or the first external contribution, whichever comes first ([D5]({workspace}/decisions/Platform#5)).
 
-The model tags as Later the elements the first slice does not build or use: the CLI, the session unit, the command unit and the maintenance unit's publication and projection jobs; the Kubernetes cluster, the Iceberg catalog, the HPC scheduler, the cloud batch service, warehouses, the lakehouse catalog, notification channels and the CI system.
+The model tags as Later the elements the first slice does not build or use: the CLI, the session unit, the command unit and the maintenance unit's publication, projection, integrity check, restore and acceptance jobs; the Kubernetes cluster, the Iceberg catalog, the HPC scheduler, the cloud batch service, warehouses, the lakehouse catalog, notification channels and the CI system.
 
 ### Phasing set by decisions
 
 - Comments are not preserved on canvas write-back in the first slice ([D44]({workspace}/decisions/Platform#44), [CORE 1.6](03-capabilities-core.md)).
+- A Python SDK for authoring workflows, which generates IR in one direction, follows the first slice ([D41]({workspace}/decisions/Platform#41)).
 - The first slice targets 10,000 task runs per run ([D43]({workspace}/decisions/Platform#43), [CORE 2.3](03-capabilities-core.md)).
 - The backend and region of every attempt, and the location of every artifact, are recorded from the first release ([D26]({workspace}/decisions/Platform#26), [CORE 2.21](03-capabilities-core.md)).
 - Six dataset families are supported in the first release; the first development slice supports the tabular family only ([D17]({workspace}/decisions/Platform#17), [D29]({workspace}/decisions/Platform#29), [CORE 6.15](03-capabilities-core.md)).

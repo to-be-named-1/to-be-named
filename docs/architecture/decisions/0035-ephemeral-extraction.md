@@ -16,8 +16,6 @@ Amended by [81. File revisions and read checks](0081-file-revisions-and-read-che
 
 **Ephemeral extraction** (D35). Requiring every unversionable source to be copied was rejected: not every team needs reproducibility, and copying terabytes into the customer's own storage is a cost the platform should not impose. Storage is an explicit choice and versioning a property of the source; an ephemeral read of a versioned source loses nothing, and an ephemeral read of an unversioned source keeps complete provenance and read positions, losing only re-execution, verification and caching.
 
-As first recorded, the decision presented referenced-by-version, copied and ephemeral as three exclusive modes and left the default open; version and storage are independent, and the storage choice is always explicit.
-
 ## Decision
 
 No source is copied unless its author chooses to copy it. A read from an external source may be **ephemeral**: performed at run time, with nothing stored unless a downstream output is, and fusable into the transformations that follow. Not every team needs reproducibility, and copying terabytes into the customer's storage because a source is unversionable is not a cost the platform imposes ([D36](0036-data-engineering-practice-first-reproducibility-by-choice.md)).
@@ -30,4 +28,4 @@ No source is copied unless its author chooses to copy it. A read from an externa
 - **Still recorded.** Every read records its provenance, the source version where one exists, and the range of positions consumed where the extraction strategy provides one, so lineage stays complete and incremental cursors work under either storage choice ([DE 1.2]({workspace}/documentation#4)).
 - **Deletes.** Detecting hard deletes by comparing snapshots needs the previous snapshot's keys; for an ephemeral read of an unversioned source this is available only if a compact key set is retained per run.
 - **Where copies live.** Under bring-your-own-compute, a copy is written to the customer's own storage target ([D4](0004-datasets-as-first-class-objects.md), [D22](0022-deployment-topologies.md)), never to vendor infrastructure; only the fully managed topology stores it with the vendor. The cost an ephemeral read avoids is therefore the customer's own storage.
-- **Probed versions.** Amended by [D49](0049-source-probes.md): where a source can be read as of a probed position, its version is fixed at run start by a source probe rather than discovered when a unit reads, so every read in the run uses the same version and nodes reading it are cacheable before the run.
+- **Probed versions.** Where a source can be read as of a probed position, its version is fixed at run start by a source probe ([D49](0049-source-probes.md)).

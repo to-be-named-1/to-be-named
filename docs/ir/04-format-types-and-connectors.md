@@ -11,8 +11,7 @@ The SDK generates the documents of format types from descriptor classes, which n
 How these documents and node-type documents depend on one another, which additions are plugin work and which need a release of the platform, and what a plugin ships with, are described in the platform documentation, `docs/architecture/documentation/platform/08-crosscutting-concepts.md`, under Extensibility.
 
 - `name` is an identifier ([Documents](01-documents.md)), such as `tabular` or `bam`. Names qualified by a publisher are left to plugin identity ([D56](../architecture/decisions/0056-ir-documents-and-identifiers.md)). A third party publishes a format type only in a bundle with at least one implementation that passes the type's conformance suite ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)).
-- `version` is an integer of at least 1. A document refers to a format type as `name@version`, such as `tabular@1`. A published version of a format type, an implementation or a connector never changes; any change is a new version ([D94](../architecture/decisions/0094-plugin-classes-and-the-values-they-exchange.md)).
-- A published version MUST NOT change, its image included; any change produces a new version.
+- `version` is an integer of at least 1. A document refers to a format type as `name@version`, such as `tabular@1`. A published version of a format type, an implementation or a connector MUST NOT change, its image included; any change produces a new version ([D94](../architecture/decisions/0094-plugin-classes-and-the-values-they-exchange.md)).
 - `title` and `description` are for display and search only.
 
 This chapter does not cover how Python annotations map onto a format type's forms, which [Node types](03-node-types.md) states for tables only; where format-type documents are published; the byte encoding of canonical contracts and the hash that identifies them; what a range of an item is; compatibility between versions of a format type; or sharded items.
@@ -139,7 +138,7 @@ A pattern is a path relative to a partition's location, in which `{item}` stands
 
 Engines read the data in place where the storage kind lists them and `engine_read` names an engine format they read, and `open` delivers it elsewhere ([D85](../architecture/decisions/0085-reading-and-writing-through-implementations.md)). Without `open`, which only an implementation of a type without a hub may lack, the runtime reads the item form from the roles of the items that the manifest or, for external data, discovery lists. Without `encode` or `engine_write`, outputs arrive as item forms in the implementation's own encoding, and an output in a decoded form can be bound only to a dataset whose implementation has one of them ([D69](../architecture/decisions/0069-format-types-and-their-implementations.md)).
 
-A reader MUST reject an implementation in the `files` category whose `patterns` name a role neither its type nor its `roles` declare, or omit a required role, any implementation whose `settings` break the profile of parameter schemas, and an implementation without `open` of a type that names a hub.
+A reader MUST reject an implementation in the `files` category whose `patterns` name a role neither its type's item forms nor its `roles` declare, or omit a required role, any implementation whose `settings` break the profile of parameter schemas, and an implementation without `open` of a type that names a hub.
 
 ## Connector documents
 

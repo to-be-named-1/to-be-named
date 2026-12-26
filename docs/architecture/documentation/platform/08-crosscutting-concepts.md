@@ -41,9 +41,9 @@ A research group aligns and calls variants for 40 sequencing samples on its own 
 
 > *Diagram: Genomics flow: FASTQ files are read in place and aligned, variant-called and converted by containers on the customer's HPC cluster, fanned out by sample and by genomic region; the Parquet results are joined with an uploaded clinical file on DuckDB and reported in Python on the customer's Kubernetes cluster.*
 >
-> **Genomics plan.** One workflow, three runtimes (container commands, Ibis on DuckDB, Python) and three ways of parallelizing: by item (40 samples), by split within an item (24 regions read through the BAM index), and a single unit for the join and report. Each unit's backend is chosen separately, all of it on customer infrastructure.
+> **Genomics plan.** One workflow, three kinds of code (container commands, Ibis on DuckDB, Python) and three ways of parallelizing: by item (40 samples), by split within an item (24 regions read through the BAM index), and a single unit for the join and report. Each unit's backend is chosen separately, all of it on customer infrastructure.
 
-| Step | Runtime and backend | Parallelism and reason |
+| Step | Code and backend | Parallelism and reason |
 |---|---|---|
 | Align | BWA container command, HPC agent | Fan-out by item: one unit per sample. The FASTQ files are registered in place rather than uploaded ([D4]({workspace}/decisions/Platform#4)). |
 | Call variants | GATK container command, HPC agent | Fan-out by split: the BAM implementation reports splits through the BAM index, giving 24 regions per sample ([CORE 6.19]({workspace}/documentation#3)). BAM and index travel together as one file group ([CORE 6.16]({workspace}/documentation#3)). |
@@ -173,7 +173,7 @@ An element is plugin work where a plugin's document or code defines it, and the 
 | Layer | Element | What it consists of |
 |---|---|---|
 | Plugin | Node type | Its document, its code in one of the languages of node code, ports that name format types, and its image ([D57]({workspace}/decisions/Platform#57), [D63]({workspace}/decisions/Platform#63)) |
-| Plugin | Format type | Its document (roles, links, item forms, contract schema, size measures, hub and preview kinds), its descriptor module with its forms for each language, and its conformance suite ([D18]({workspace}/decisions/Platform#18), [D69]({workspace}/decisions/Platform#69)) |
+| Plugin | Format type | Its document (item forms with the roles of their files, links, contract schema, size measures, hub and preview kinds), its descriptor module with its forms for each language, and its conformance suite ([D18]({workspace}/decisions/Platform#18), [D69]({workspace}/decisions/Platform#69), [D98]({workspace}/decisions/Platform#98)) |
 | Plugin | Format implementation | Its document (the type it implements, its categories and storage kinds, patterns, settings, the contracts it stores and its engine formats) and its class, whose bases list the protocols of its capabilities; its storage mapping and the options it gives engines are in its code ([D69]({workspace}/decisions/Platform#69), [D74]({workspace}/decisions/Platform#74)) |
 | Plugin | Connector | Its document (the storage kinds it serves, each with its category, address schema and the engines that read and write there themselves, and its connection settings) and its class; connectors that serve one storage kind declare it alike ([D70]({workspace}/decisions/Platform#70)) |
 | Platform vocabulary | Engines | DuckDB and Polars ([D25]({workspace}/decisions/Platform#25), [D32]({workspace}/decisions/Platform#32)) |

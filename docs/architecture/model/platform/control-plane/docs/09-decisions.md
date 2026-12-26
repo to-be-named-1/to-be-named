@@ -3,14 +3,14 @@
 | Decision | What it settles for this container |
 |---|---|
 | [D1]({workspace}/decisions/Platform#1) | Nodes are not the unit of dispatch: the planner fuses them into execution units |
-| [D2]({workspace}/decisions/Platform#2) | Structured control flow: the compiler checks it, and loops unroll into an acyclic run trace |
+| [D2]({workspace}/decisions/Platform#2) | Structured control flow: the compiler checks it, and the run trace stays acyclic, a loop running unrolled or inside one unit |
 | [D3]({workspace}/decisions/Platform#3) | The platform's own IR and orchestrator: the control plane owns control flow and state and dispatches units to backends; a whole workflow without loops can be exported to Argo or Airflow |
 | [D4]({workspace}/decisions/Platform#4) | Datasets as domain objects with versions, partitions and owners; managed or external; storage targets; uploads |
 | [D5]({workspace}/decisions/Platform#5) | Tenant identifier on every entity; capabilities likely to be commercial (authentication, access policy, audit sinks, AI providers) behind extension interfaces |
 | [D7]({workspace}/decisions/Platform#7) | Tiers per run from the weakest node on each path, static ceilings, Reproducible only through verification, decay |
 | [D8]({workspace}/decisions/Platform#8) | Hybrid cache keys chained through nodes, lookups only at unit boundaries, expected reuse before the run and the authoritative lookup at task-run creation |
 | [D9]({workspace}/decisions/Platform#9) | Cache reuse within a project by default, across a tenant's projects by opt-in under the permission check, never across tenants |
-| [D10]({workspace}/decisions/Platform#10) | Column-level lineage derived for SQL and declarative nodes, task-level across custom code, declared mappings labeled |
+| [D10]({workspace}/decisions/Platform#10) | Column-level lineage derived wherever a node's work can be analyzed, otherwise declared or task-level, each column labeled |
 | [D12]({workspace}/decisions/Platform#12) | The streaming seams: a neutral execution concept, health from lease renewal, execution modes declared by node types, recorded position ranges, caching as a policy |
 | [D13]({workspace}/decisions/Platform#13) | Partitioning and intervals validated against each other, single producers, partition dependency functions |
 | [D14]({workspace}/decisions/Platform#14) | Inputs resolved once per run under snapshot isolation, pinning and coherent reads, protection of inputs in use |
@@ -51,7 +51,7 @@
 | [D52]({workspace}/decisions/Platform#52) | Agent identity proven by message signatures on every request and response |
 | [D55]({workspace}/decisions/Platform#55) | Commits to table-format storage targets made after the platform's commit, by publication units, in version order |
 | [D56]({workspace}/decisions/Platform#56) | The envelope and IR version of every committed document, identifiers and generated node keys, node identity across renames, the YAML subset and its data model, and the schema the compiler embeds and validates against |
-| [D57]({workspace}/decisions/Platform#57) | The node-type contract the compiler and planner read: runtimes, ports, typed parameters and the checks on expressions in them, memory classes that node types state, contracts of code nodes derived from their code, derived contracts and compiled plans obtained from the data plane, engine overrides after hard constraints, and how a fused unit's request is combined |
+| [D57]({workspace}/decisions/Platform#57) | The node-type contract the compiler and planner read: languages and plans, ports, typed parameters and the checks on expressions in them, memory classes that node types state, contracts of code nodes derived from their code, derived contracts and compiled plans obtained from the data plane, engine overrides after hard constraints, and how a fused unit's request is combined |
 | [D59]({workspace}/decisions/Platform#59) | Column lineage recorded per run and per column, derived, declared or task-level, which the provenance read model serves |
 | [D62]({workspace}/decisions/Platform#62) | Sources read through dataset references, observed contracts recorded per environment binding at registration and checked at run start, inputs of compiled plans named in derivation requests, publication by binding outputs to datasets, and no location parameters |
 | [D63]({workspace}/decisions/Platform#63) | The Python interface the compiler reads statically, value outputs of plan nodes as expressions, and every output's size measures available to expressions |

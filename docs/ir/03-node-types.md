@@ -110,6 +110,8 @@ A **duration** is a string of `P`, then days (`D`), hours (`H`), minutes (`M`) a
 
 A reader MUST hold a duration to these rules, not to those that a JSON Schema library has for the format, which refuse fractions and accept months.
 
+A **date** is written as the `full-date` of [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339), `YYYY-MM-DD`, the text that JSON Schema's format `date` names.
+
 The platform adds four formats:
 
 | `format` | On | Meaning |
