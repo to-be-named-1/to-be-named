@@ -40,7 +40,7 @@ controlPlane = container "Control-plane server" "Compiles, plans, schedules and 
                 "roles" "api, worker"
             }
         }
-        codeReader = component "Node-code reader" "Reads Python code nodes into contracts with the reader of node code, in a worker process the server owns, within limits." "Python, ir.reader" {
+        codeReader = component "Node-code reader" "Reads Python code nodes into contracts with the reader of node code, in a worker process the server owns, within limits." "Python, shadouf.ir.reader" {
             properties {
                 "roles" "api, worker"
             }

@@ -111,7 +111,7 @@ version: 1
 title: BAM
 implements: bam@1
 image: platform-base
-entry_point: implementations.bam.bam:Bam
+entry_point: shadouf.implementations.bam.bam:Bam
 capabilities: [describe, preview, splits]
 categories: [files]
 patterns:
@@ -149,7 +149,7 @@ name: files
 version: 1
 title: Files on object stores and filesystems
 image: platform-base
-entry_point: connectors.files:Files
+entry_point: shadouf.connectors.files:Files
 capabilities: [list, read, write, engine_config, discover, probe]
 storage_kinds:
   s3:

@@ -89,6 +89,7 @@ The make targets run Structurizr as the host user, so that on Linux it can write
 - Documentation describes the target architecture and never says what is not yet built; phasing lives in the roadmap section only.
 - Figures are text first; an image is an SVG or PNG beside its editable source. Diagrams are embedded with `![](embed:view-key)`.
 - Register: neutral third person, American spelling.
+- Python modules are named in full, such as `shadouf.sdk.testing`. The product is called "the platform" in prose; its name, Shadouf, appears in titles and identifiers ([D99](architecture/decisions/0099-the-products-name-and-the-names-derived-from-it.md)).
 - The documentation never names comparable software or compares the platform with it. Software the platform runs on, integrates with or exports to is named as technology.
 
 ### IR specification
