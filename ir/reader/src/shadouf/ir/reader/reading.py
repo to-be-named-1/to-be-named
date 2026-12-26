@@ -61,8 +61,10 @@ _KNOWN = {
         ).split()
     },
 }
+# Modules whose names a reader recognizes rather than looks for in the root. The SDK is named in full: the namespace
+# shadouf also holds the platform's plugin packages, such as shadouf.nodes, which a root may contain.
 _RECOGNIZED_MODULES = (
-    "shadouf",
+    "shadouf.sdk",
     "typing",
     "collections",
     "datetime",
@@ -539,6 +541,8 @@ class _Reader:
                 match owner:
                     case _Known(path=path):
                         return _Known(f"{path}.{attribute}")
+                    case _RootModule(name=name) if _recognized(f"{name}.{attribute}"):
+                        return _Known(f"{name}.{attribute}")
                     case _RootModule(name=name):
                         return self._resolve_in(scope, name, attribute, expression, stack)
                     case None:
@@ -579,14 +583,15 @@ class _Reader:
             return None
         match bindings[0]:
             case _Import(module=target):
-                if target.split(".")[0] in _RECOGNIZED_MODULES:
+                if _recognized(target):
                     return _Known(target)
-                if self.module_named(target) is not None:
+                # `import shadouf.sdk.nodes` binds shadouf, which holds the SDK whether or not the root holds it.
+                if self.module_named(target) is not None or _holds_recognized(target):
                     return _RootModule(target)
                 self.report(scope, at, Code.IMPORT_OUTSIDE_ROOT, f"{target} is neither recognized nor within the root")
                 return None
             case _ImportFrom(module=source, name=imported):
-                if source.split(".")[0] in _RECOGNIZED_MODULES:
+                if _recognized(f"{source}.{imported}"):
                     return _Known(f"{source}.{imported}")
                 return self._resolve_in(scope, source, imported, at, stack)
             case _Definition(node=node):
@@ -607,7 +612,9 @@ class _Reader:
         """
         module = self.module_named(source)
         if module is None:
-            self.report(scope, at, Code.IMPORT_OUTSIDE_ROOT, f"{source} is neither recognized nor within the root")
+            # Of a namespace that holds a recognized module, such as shadouf, name the module sought in it.
+            missing = f"{source}.{name}" if _holds_recognized(source) else source
+            self.report(scope, at, Code.IMPORT_OUTSIDE_ROOT, f"{missing} is neither recognized nor within the root")
             return None
         if name in module.bindings or name in module.conditional:
             return self._resolve_name(scope, module, name, at, stack)
@@ -653,6 +660,8 @@ class _Reader:
                 for owner in self._meanings(module, value, stack):
                     if isinstance(owner, _Known):
                         found.append(_Known(f"{owner.path}.{attribute}"))
+                    elif _recognized(f"{owner.name}.{attribute}"):
+                        found.append(_Known(f"{owner.name}.{attribute}"))
                     else:
                         found += self._meanings_in(owner.name, attribute, stack)
                 return found
@@ -669,10 +678,10 @@ class _Reader:
         for binding in (*module.bindings.get(name, ()), *module.conditional.get(name, ())):
             match binding:
                 case _Import(module=target):
-                    recognized = target.split(".")[0] in _RECOGNIZED_MODULES
+                    recognized = _recognized(target)
                     found.append(_Known(target) if recognized else _RootModule(target))
                 case _ImportFrom(module=source, name=imported):
-                    if source.split(".")[0] in _RECOGNIZED_MODULES:
+                    if _recognized(f"{source}.{imported}"):
                         found.append(_Known(f"{source}.{imported}"))
                     else:
                         found += self._meanings_in(source, imported, stack)
@@ -1568,6 +1577,22 @@ def _is_type_checking(test: ast.expr) -> bool:
     return (isinstance(test, ast.Name) and test.id == "TYPE_CHECKING") or (
         isinstance(test, ast.Attribute) and test.attr == "TYPE_CHECKING"
     )
+
+
+def _recognized(name: str) -> bool:
+    """Say whether a dotted name is a recognized module or lies within one.
+
+    Example: "shadouf.sdk.nodes.node" -> True; "typing.Literal" -> True; "shadouf.nodes.common" -> False.
+    """
+    return any(name == module or name.startswith(f"{module}.") for module in _RECOGNIZED_MODULES)
+
+
+def _holds_recognized(name: str) -> bool:
+    """Say whether a recognized module lies within a dotted name that is not one itself.
+
+    Example: "shadouf" -> True, since it holds shadouf.sdk; "pkg" -> False.
+    """
+    return any(module.startswith(f"{name}.") for module in _RECOGNIZED_MODULES)
 
 
 def _is_identifier(name: str) -> bool:

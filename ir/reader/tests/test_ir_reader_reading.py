@@ -294,6 +294,27 @@ def test_rejects_a_relative_import_in_the_roots_own_init(tmp_path: Path) -> None
     assert [(d.path.as_posix(), d.code) for d in reading.diagnostics] == [("__init__.py", Code.IMPORT_OUTSIDE_ROOT)]
 
 
+@pytest.mark.parametrize(
+    ("imports", "annotation"),
+    [
+        ("from shadouf import units", "units.Mode"),
+        ("import shadouf.units as units", "units.Mode"),
+        ("import shadouf.sdk.nodes", "shadouf.units.Mode"),
+    ],
+)
+def test_names_the_module_of_the_namespace_that_is_outside_the_root(
+    tmp_path: Path, imports: str, annotation: str
+) -> None:
+    (tmp_path / "node.py").write_text(
+        f"{imports}\nfrom shadouf.sdk.nodes import node\n\n\n@node()\ndef pick(*, mode: {annotation}) -> None: ...\n"
+    )
+
+    (diagnostic,) = read(tmp_path, kind="code_node").diagnostics
+
+    assert diagnostic.code == Code.IMPORT_OUTSIDE_ROOT
+    assert diagnostic.message.startswith("shadouf.units is neither recognized nor within the root")
+
+
 def test_finds_a_module_in_the_order_python_looks_for_it(tmp_path: Path) -> None:
     (tmp_path / "pkg").mkdir()
     (tmp_path / "pkg.py").write_text('from typing import Literal\n\ntype Mode = Literal["module"]\n')
