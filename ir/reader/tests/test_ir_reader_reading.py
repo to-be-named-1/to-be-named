@@ -315,6 +315,30 @@ def test_names_the_module_of_the_namespace_that_is_outside_the_root(
     assert diagnostic.message.startswith("shadouf.units is neither recognized nor within the root")
 
 
+@pytest.mark.parametrize(
+    ("imports", "codes"),
+    [
+        ("import pkg.common\nimport pkg.sizes", set[Code]()),
+        ("import pkg.common, pkg.sizes", set[Code]()),
+        ("import pkg\nimport pkg.common\nimport pkg.sizes", set[Code]()),
+        ("import pkg.common\nimport pkg.sizes\nimport pkg.common as pkg", {Code.NAME_REBOUND}),
+        ("import pkg.common\ntry:\n    import pkg.sizes\nexcept ImportError:\n    pass", {Code.NAME_CONDITIONAL}),
+    ],
+)
+def test_binds_a_package_once_for_its_imports_without_as(tmp_path: Path, imports: str, codes: set[Code]) -> None:
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "common.py").write_text('from typing import Literal\n\ntype Mode = Literal["a"]\n')
+    (tmp_path / "pkg" / "sizes.py").write_text('from typing import Literal\n\ntype Size = Literal["s"]\n')
+    (tmp_path / "node.py").write_text(
+        f"{imports}\nfrom shadouf.sdk.nodes import node\n\n\n"
+        '@node()\ndef pick(*, mode: pkg.common.Mode = "a", size: pkg.sizes.Size = "s") -> None: ...\n'
+    )
+
+    reading = read(tmp_path, [tmp_path / "node.py"], kind="code_node")
+
+    assert {diagnostic.code for diagnostic in reading.diagnostics} == codes
+
+
 def test_finds_a_module_in_the_order_python_looks_for_it(tmp_path: Path) -> None:
     (tmp_path / "pkg").mkdir()
     (tmp_path / "pkg.py").write_text('from typing import Literal\n\ntype Mode = Literal["module"]\n')

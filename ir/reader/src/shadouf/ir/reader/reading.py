@@ -176,6 +176,7 @@ def read(root: Path, paths: Iterable[Path] | None = None, *, kind: Kind) -> Read
 class _Import:
     module: str
     node: ast.AST
+    bare: bool = False
 
 
 @dataclass(frozen=True)
@@ -408,7 +409,7 @@ class _Reader:
         """Record how each top-level name of a module is bound, without resolving any of them.
 
         Example: `import pyarrow as pa` -> bindings["pa"] == [_Import("pyarrow")]; the same in a `try` ->
-        conditional["pa"] == [_Import("pyarrow")].
+        conditional["pa"] == [_Import("pyarrow")]; `import pkg.a` and `import pkg.b` -> one binding of pkg.
         """
         scope = _Scope(module)
         bindings = module.conditional if conditional else module.bindings
@@ -420,9 +421,13 @@ class _Reader:
             match statement:
                 case ast.Import(names=names):
                     for alias in names:
-                        bound = alias.asname or alias.name.split(".")[0]
-                        target = alias.name if alias.asname else alias.name.split(".")[0]
-                        add(bound, _Import(target, statement))
+                        if alias.asname:
+                            add(alias.asname, _Import(alias.name, statement))
+                            continue
+                        bound = alias.name.split(".")[0]
+                        # Python binds the top-level package to the same module for every import without `as`.
+                        if not any(isinstance(b, _Import) and b.bare for b in bindings.get(bound, ())):
+                            add(bound, _Import(bound, statement, bare=True))
                 case ast.ImportFrom(names=names):
                     source = self._absolute(module, statement)
                     if source is None and not conditional:
