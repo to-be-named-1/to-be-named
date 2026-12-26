@@ -5,9 +5,10 @@ name: tabular
 version: 1
 title: Tables
 description: Rows of named, typed columns.
-roles:
-  data: { kind: primary, required: true, count: one }
-item_forms: [parquet]
+item_forms:
+  parquet:
+    files:
+      data: { required: true, count: one }
 contract:
   type: object
   required: [columns]

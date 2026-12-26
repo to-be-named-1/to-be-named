@@ -7,7 +7,7 @@ title: BAM
 implements: bam@1
 image: platform-base
 entry_point: implementations.bam.bam:Bam
-capabilities: [validate, metadata, preview, splits]
+capabilities: [describe, preview, splits]
 categories: [files]
 patterns:
   alignment: "{item}.bam"

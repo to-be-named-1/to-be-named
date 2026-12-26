@@ -1,10 +1,11 @@
-# Invalid: a role states its kind, whether it is required and its count.
-# Fails: at '/roles/data': missing property 'count'
+# Invalid: a role states whether it is required and its count.
+# Fails: at '/item_forms/example/files/data': missing property 'count'
 ir_version: 0
 kind: format_type
 name: example
 version: 1
-roles:
-  data: { kind: primary, required: true }
-item_forms: [example]
+item_forms:
+  example:
+    files:
+      data: { required: true }
 contract: { type: object }

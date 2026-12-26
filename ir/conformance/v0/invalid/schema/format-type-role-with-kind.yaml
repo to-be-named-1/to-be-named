@@ -1,0 +1,11 @@
+# Invalid: a role has no kind.
+# Fails: at '/item_forms/example/files/data': additional properties 'kind' not allowed
+ir_version: 0
+kind: format_type
+name: example
+version: 1
+item_forms:
+  example:
+    files:
+      data: { kind: primary, required: true, count: one }
+contract: { type: object }

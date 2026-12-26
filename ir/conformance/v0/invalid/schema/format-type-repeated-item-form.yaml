@@ -1,9 +1,0 @@
-# Invalid: a format type lists each item form once, and one that lists item forms has roles.
-# Fails: at '': properties 'roles' required, if 'item_forms' exists
-# Fails: at '/item_forms': items at 0 and 1 are equal
-ir_version: 0
-kind: format_type
-name: example
-version: 1
-item_forms: [parquet, parquet]
-contract: { type: object }

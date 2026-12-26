@@ -7,5 +7,5 @@ version: 1
 implements: tabular
 image: platform-base
 entry_point: example:Example
-capabilities: [validate, metadata]
+capabilities: [describe]
 categories: [files]

@@ -46,8 +46,7 @@
       "type": "array",
       "items": {
         "enum": [
-          "validate",
-          "metadata",
+          "describe",
           "open",
           "encode",
           "preview",
@@ -58,18 +57,9 @@
         ]
       },
       "uniqueItems": true,
-      "allOf": [
-        {
-          "contains": {
-            "const": "validate"
-          }
-        },
-        {
-          "contains": {
-            "const": "metadata"
-          }
-        }
-      ]
+      "contains": {
+        "const": "describe"
+      }
     },
     "categories": {
       "type": "array",
