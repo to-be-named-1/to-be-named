@@ -154,8 +154,8 @@ const file_tobenamed_agent_v1alpha1_delivery_proto_rawDesc = "" +
 	"\x1fDELIVERY_STATUS_ALREADY_APPLIED\x10\x02\x12\x1c\n" +
 	"\x18DELIVERY_STATUS_CONFLICT\x10\x03\x12 \n" +
 	"\x1cDELIVERY_STATUS_OUT_OF_ORDER\x10\x04\x12\x1d\n" +
-	"\x19DELIVERY_STATUS_NOT_OWNER\x10\x05B\x89\x02\n" +
-	"\x1ccom.tobenamed.agent.v1alpha1B\rDeliveryProtoP\x01ZXgithub.com/to-be-named-1/to-be-named/internal/gen/tobenamed/agent/v1alpha1;agentv1alpha1\xa2\x02\x03TAX\xaa\x02\x18Tobenamed.Agent.V1alpha1\xca\x02\x18Tobenamed\\Agent\\V1alpha1\xe2\x02$Tobenamed\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x1aTobenamed::Agent::V1alpha1b\x06proto3"
+	"\x19DELIVERY_STATUS_NOT_OWNER\x10\x05B\xff\x01\n" +
+	"\x1ccom.tobenamed.agent.v1alpha1B\rDeliveryProtoP\x01ZNgithub.com/shadouf/shadouf/internal/gen/tobenamed/agent/v1alpha1;agentv1alpha1\xa2\x02\x03TAX\xaa\x02\x18Tobenamed.Agent.V1alpha1\xca\x02\x18Tobenamed\\Agent\\V1alpha1\xe2\x02$Tobenamed\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x1aTobenamed::Agent::V1alpha1b\x06proto3"
 
 var (
 	file_tobenamed_agent_v1alpha1_delivery_proto_rawDescOnce sync.Once

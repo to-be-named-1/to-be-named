@@ -668,8 +668,8 @@ const file_tobenamed_agent_v1alpha1_enrollment_proto_rawDesc = "" +
 	"\x12ARCHITECTURE_ARM64\x10\x022\xe8\x01\n" +
 	"\x11EnrollmentService\x12[\n" +
 	"\x06Enroll\x12'.tobenamed.agent.v1alpha1.EnrollRequest\x1a(.tobenamed.agent.v1alpha1.EnrollResponse\x12v\n" +
-	"\x0fRegisterReplica\x120.tobenamed.agent.v1alpha1.RegisterReplicaRequest\x1a1.tobenamed.agent.v1alpha1.RegisterReplicaResponseB\x8b\x02\n" +
-	"\x1ccom.tobenamed.agent.v1alpha1B\x0fEnrollmentProtoP\x01ZXgithub.com/to-be-named-1/to-be-named/internal/gen/tobenamed/agent/v1alpha1;agentv1alpha1\xa2\x02\x03TAX\xaa\x02\x18Tobenamed.Agent.V1alpha1\xca\x02\x18Tobenamed\\Agent\\V1alpha1\xe2\x02$Tobenamed\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x1aTobenamed::Agent::V1alpha1b\x06proto3"
+	"\x0fRegisterReplica\x120.tobenamed.agent.v1alpha1.RegisterReplicaRequest\x1a1.tobenamed.agent.v1alpha1.RegisterReplicaResponseB\x81\x02\n" +
+	"\x1ccom.tobenamed.agent.v1alpha1B\x0fEnrollmentProtoP\x01ZNgithub.com/shadouf/shadouf/internal/gen/tobenamed/agent/v1alpha1;agentv1alpha1\xa2\x02\x03TAX\xaa\x02\x18Tobenamed.Agent.V1alpha1\xca\x02\x18Tobenamed\\Agent\\V1alpha1\xe2\x02$Tobenamed\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x1aTobenamed::Agent::V1alpha1b\x06proto3"
 
 var (
 	file_tobenamed_agent_v1alpha1_enrollment_proto_rawDescOnce sync.Once

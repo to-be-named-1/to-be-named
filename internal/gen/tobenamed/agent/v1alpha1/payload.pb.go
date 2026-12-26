@@ -95,8 +95,8 @@ const file_tobenamed_agent_v1alpha1_payload_proto_rawDesc = "" +
 	"\aPayload\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x14\n" +
 	"\x05major\x18\x02 \x01(\rR\x05major\x12\x12\n" +
-	"\x04data\x18\x03 \x01(\fR\x04dataB\x88\x02\n" +
-	"\x1ccom.tobenamed.agent.v1alpha1B\fPayloadProtoP\x01ZXgithub.com/to-be-named-1/to-be-named/internal/gen/tobenamed/agent/v1alpha1;agentv1alpha1\xa2\x02\x03TAX\xaa\x02\x18Tobenamed.Agent.V1alpha1\xca\x02\x18Tobenamed\\Agent\\V1alpha1\xe2\x02$Tobenamed\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x1aTobenamed::Agent::V1alpha1b\x06proto3"
+	"\x04data\x18\x03 \x01(\fR\x04dataB\xfe\x01\n" +
+	"\x1ccom.tobenamed.agent.v1alpha1B\fPayloadProtoP\x01ZNgithub.com/shadouf/shadouf/internal/gen/tobenamed/agent/v1alpha1;agentv1alpha1\xa2\x02\x03TAX\xaa\x02\x18Tobenamed.Agent.V1alpha1\xca\x02\x18Tobenamed\\Agent\\V1alpha1\xe2\x02$Tobenamed\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x1aTobenamed::Agent::V1alpha1b\x06proto3"
 
 var (
 	file_tobenamed_agent_v1alpha1_payload_proto_rawDescOnce sync.Once

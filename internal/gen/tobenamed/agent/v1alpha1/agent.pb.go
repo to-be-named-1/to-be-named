@@ -2756,9 +2756,9 @@ const file_tobenamed_agent_v1alpha1_agent_proto_rawDesc = "" +
 	"\x10CommitCheckpoint\x121.tobenamed.agent.v1alpha1.CommitCheckpointRequest\x1a2.tobenamed.agent.v1alpha1.CommitCheckpointResponse\x12v\n" +
 	"\x0fCheckSideEffect\x120.tobenamed.agent.v1alpha1.CheckSideEffectRequest\x1a1.tobenamed.agent.v1alpha1.CheckSideEffectResponse\x12[\n" +
 	"\x06Commit\x12'.tobenamed.agent.v1alpha1.CommitRequest\x1a(.tobenamed.agent.v1alpha1.CommitResponse\x12d\n" +
-	"\tReportEnd\x12*.tobenamed.agent.v1alpha1.ReportEndRequest\x1a+.tobenamed.agent.v1alpha1.ReportEndResponseB\x86\x02\n" +
+	"\tReportEnd\x12*.tobenamed.agent.v1alpha1.ReportEndRequest\x1a+.tobenamed.agent.v1alpha1.ReportEndResponseB\xfc\x01\n" +
 	"\x1ccom.tobenamed.agent.v1alpha1B\n" +
-	"AgentProtoP\x01ZXgithub.com/to-be-named-1/to-be-named/internal/gen/tobenamed/agent/v1alpha1;agentv1alpha1\xa2\x02\x03TAX\xaa\x02\x18Tobenamed.Agent.V1alpha1\xca\x02\x18Tobenamed\\Agent\\V1alpha1\xe2\x02$Tobenamed\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x1aTobenamed::Agent::V1alpha1b\x06proto3"
+	"AgentProtoP\x01ZNgithub.com/shadouf/shadouf/internal/gen/tobenamed/agent/v1alpha1;agentv1alpha1\xa2\x02\x03TAX\xaa\x02\x18Tobenamed.Agent.V1alpha1\xca\x02\x18Tobenamed\\Agent\\V1alpha1\xe2\x02$Tobenamed\\Agent\\V1alpha1\\GPBMetadata\xea\x02\x1aTobenamed::Agent::V1alpha1b\x06proto3"
 
 var (
 	file_tobenamed_agent_v1alpha1_agent_proto_rawDescOnce sync.Once

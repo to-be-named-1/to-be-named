@@ -7,7 +7,7 @@ package agentv1alpha1connect
 import (
 	connect "connectrpc.com/connect/v2"
 	context "context"
-	v1alpha1 "github.com/to-be-named-1/to-be-named/internal/gen/tobenamed/agent/v1alpha1"
+	v1alpha1 "github.com/shadouf/shadouf/internal/gen/tobenamed/agent/v1alpha1"
 	sync "sync"
 )
 

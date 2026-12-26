@@ -12,7 +12,7 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/reflect/protoregistry"
 
-	_ "github.com/to-be-named-1/to-be-named/internal/gen/tobenamed/agent/v1alpha1"
+	_ "github.com/shadouf/shadouf/internal/gen/tobenamed/agent/v1alpha1"
 )
 
 // Every package directory under proto/ may hold an examples/ folder with one <Message>.json file per message,

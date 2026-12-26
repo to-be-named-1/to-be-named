@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"net/url"
 
-	base "github.com/to-be-named-1/to-be-named/internal/config"
-	"github.com/to-be-named-1/to-be-named/internal/logging"
+	base "github.com/shadouf/shadouf/internal/config"
+	"github.com/shadouf/shadouf/internal/logging"
 )
 
 const EnvPrefix = "AGENT_"
